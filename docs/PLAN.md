@@ -16,13 +16,15 @@
 - **Difusión**: enlaces para compartir escenarios, widget incrustable, publicación automática en Telegram y Bluesky (opcional) y avisos al momento cuando un resultado mueve 5 puntos o más una probabilidad.
 - **Directo al minuto** (opcional): servicio gratuito en Cloudflare Workers ya escrito y probado (`worker/`); la web lo usa durante los partidos y, si falla, vuelve a lo de GitHub.
 - **Legal y privacidad**: borradores en `docs/legal/`; la web no usa cookies ni servicios de terceros.
+- **En marcha desde el 10 de diciembre**: web pública en GitHub Pages, datos de football-data.org (plan gratuito: los marcadores llegan con retraso), «Vigilante del directo» que hace de reloj, Google Search Console con el sitemap enviado, canal de Telegram @simuliga con bot que publica solo y cuenta de Bluesky @simuliga.bsky.social con la presentación fijada.
+- **Páginas para buscadores por pregunta**: «¿Quién gana la Liga?», «¿Quién va a la Champions?» y «¿Quién baja a Segunda?», con la cifra del día, la evolución y preguntas frecuentes. Las publicaciones en redes y los avisos enlazan a la página de su tema.
 
 ## Fase 0: esta semana (antes de la jornada 17, del 11 al 14 de diciembre)
 
 1. **Nombre definitivo.** «Simuliga» es provisional. Otras ideas: «Las 100.000 Ligas», «Probaliga», «Jornada Infinita». Antes de elegir, comprueba que el dominio `.es` o `.com` está libre y busca la marca en la OEPM (<https://www.oepm.es>).
-2. **Ponerlo en marcha** siguiendo el README: clave de football-data.org (12 €/mes para el directo), repositorio público, secreto y GitHub Pages.
+2. ~~**Ponerlo en marcha**~~ Hecho el 10 de diciembre. Con el plan gratuito de football-data.org los marcadores llegan con retraso; el plan de 12 €/mes los da en directo.
 3. **Vigilar el primer partido real** (viernes 11, Elche – Sevilla). Comprueba que `live.json` cambia durante el partido y que, tras el final, llega el «Nuevos datos oficiales». Si falla, en la pestaña Actions de GitHub se ve el error.
-4. **Crear cuentas** con el mismo nombre en X, Instagram, TikTok y Bluesky.
+4. **Crear cuentas** con el mismo nombre en X, Instagram y TikTok (Telegram y Bluesky ya están).
 
 ## Fase 1: semanas 1 a 6 (conseguir público)
 
