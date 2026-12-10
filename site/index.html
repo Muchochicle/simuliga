@@ -159,6 +159,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #tabla th{font-size:14px;color:var(--mut);font-weight:600;text-align:right;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap;vertical-align:bottom}
 #tabla th.l,#tabla td.l{text-align:left}
 #tabla td{padding:7px 8px;border-bottom:1px solid var(--rule)}
+@media (max-width:600px){#tabla th,#tabla td{padding:6px 4px;font-size:15px}#tabla .rng{display:none}}
+#retro td{white-space:nowrap}
 #tabla tr.z4 td{border-bottom:2px solid var(--mut)}
 #tabla tr.z17 td{border-bottom:2px solid var(--acc)}
 .tm{font-weight:600;white-space:nowrap}
@@ -173,7 +175,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="wrap">
   <h2>La tabla de las 100.000 ligas</h2>
   <p class="lede">Clasificación actual y cómo acaba la temporada en las simulaciones. La franja verde muestra en qué puesto termina cada equipo: cuanto más oscura la casilla, más veces acaba ahí.</p>
-  <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Equipo</th><th>PJ</th><th>Pts</th><th>Ataque</th><th>Defensa</th><th>Puntos finales</th><th>Campeón</th><th>Top 4</th><th>Descenso</th><th class="l">Puesto final, del 1.º al 20.º</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Equipo</th><th>PJ</th><th>Pts</th><th>Campeón</th><th>Top 4</th><th>Descenso</th><th>Puntos finales</th><th>Ataque</th><th>Defensa</th><th class="l">Puesto final, del 1.º al 20.º</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="key"><span>Ataque y defensa: goles que el modelo espera que marque y reciba por partido ante un rival medio</span><span>Puntos finales: media y rango del 80 % de las simulaciones</span><span>Línea gris: zona de Champions · línea roja: descenso</span></div>
 </div>
 </section>
@@ -349,7 +351,7 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
   </div>
 </div>
 </section>
-<footer class="band"><div class="wrap"><nav class="fnav"><a href="partido/index.html">Pronósticos de cada partido</a> · <a href="equipo/index.html">Probabilidades por equipo</a> · <a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a></nav>Simuliga. Las probabilidades son estimaciones de un modelo estadístico, no recomendaciones de apuesta. <span id="src"></span></div></footer>
+<footer class="band"><div class="wrap"><nav class="fnav"><a href="quien-gana-la-liga/">¿Quién gana la Liga?</a> · <a href="quien-va-a-la-champions/">¿Quién va a la Champions?</a> · <a href="quien-baja-a-segunda/">¿Quién baja a Segunda?</a> · <a href="partido/index.html">Pronósticos de cada partido</a> · <a href="equipo/index.html">Probabilidades por equipo</a> · <a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a></nav>Simuliga. Las probabilidades son estimaciones de un modelo estadístico, no recomendaciones de apuesta. <span id="src"></span></div></footer>
 <div id="toast" role="status"><button type="button" id="tclose" aria-label="Cerrar">×</button><div id="tbody"></div></div>
 
 <script src="sim.js"></script>
@@ -591,9 +593,9 @@ function table() {
   $('#tb').innerHTML = D.teams.map((t, i) => {
     const cells = t.pos.map((p, k) => `<i style="--p:${Math.round(Math.sqrt(p) * 100)}%" data-t="${esc(t.name)}" data-k="${k + 1}" data-p="${p}"></i>`).join('');
     return `<tr class="${i === 3 ? 'z4' : i === 16 ? 'z17' : ''}"><td class="l num">${i + 1}</td><td class="l tm"><a href="#equipo-${esc(t.id.toLowerCase())}" style="color:inherit">${esc(t.name)}</a></td><td class="num">${t.pj}</td><td class="num strong">${t.pts}</td>
-      <td class="num">${t.xgf != null ? nf2.format(t.xgf) : ''}</td><td class="num">${t.xga != null ? nf2.format(t.xga) : ''}</td>
-      <td class="num">${nf1.format(t.xpts)} <span class="rng">(${t.p10}–${t.p90})</span></td>
       <td class="num ${t.title > .5 ? 'strong' : ''}">${pct(t.title)}</td><td class="num ${t.top4 > .5 ? 'strong' : ''}">${pct(t.top4)}</td><td class="num ${t.releg > .5 ? 'strong' : ''}">${pct(t.releg)}</td>
+      <td class="num">${nf1.format(t.xpts)} <span class="rng">(${t.p10}–${t.p90})</span></td>
+      <td class="num">${t.xgf != null ? nf2.format(t.xgf) : ''}</td><td class="num">${t.xga != null ? nf2.format(t.xga) : ''}</td>
       <td class="l"><div class="hs">${cells}</div></td></tr>`;
   }).join('');
 }
