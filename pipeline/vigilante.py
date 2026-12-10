@@ -27,6 +27,8 @@ DONE_STATES = ('FINISHED', 'AWARDED')
 POLL_LIVE = 180        # segundos entre consultas durante los partidos
 MIN_GAP_LIVE = 300     # como mucho, una publicación cada 5 minutos solo por el minuto de juego
 BEFORE, AFTER = 10, 150  # ventana de partido: de 10 min antes a 150 min después del inicio
+LATE = 6 * 60            # con el plan gratuito los datos llegan con retraso: si ya debería haber
+                         # empezado y la API aún no lo dice, sigue mirando hasta 6 h después del inicio
 DAILY = dt.time(5, 30)   # repaso diario (UTC)
 POSTS = [(0, dt.time(8, 7), ['titulo', 'descenso']), (4, dt.time(9, 7), ['jornada']),  # (día de la semana, hora UTC, imágenes)
          ('partido', dt.time(10, 7), ['hoy'])]  # cualquier día con partido salvo el viernes (ya va la jornada)
@@ -43,6 +45,8 @@ def in_window(matches, now):
         if m['status'] in LIVE_STATES or (k and k - dt.timedelta(minutes=BEFORE) <= now <= k + dt.timedelta(minutes=AFTER)
                                           and m['status'] not in DONE_STATES + ('POSTPONED', 'CANCELLED', 'SUSPENDED')):
             return True
+        if k and m['status'] in ('TIMED', 'SCHEDULED') and k <= now <= k + dt.timedelta(minutes=LATE):
+            return True  # debería estar en juego o acabado y la API aún no lo refleja
     return False
 
 
