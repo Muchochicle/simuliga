@@ -3,13 +3,18 @@
 # Lunes: cómo queda la Liga. Viernes: la jornada como una quiniela. La lanza el «Vigilante del
 # directo» (los horarios de GitHub no son fiables en repositorios nuevos). También a mano.
 name: Publicar en redes
-run-name: "Publicar en redes: ${{ inputs.imagen || 'titulo' }}"
+run-name: "Publicar en redes: ${{ inputs.imagen || 'titulo' }}${{ inputs.redes && inputs.redes != 'todas' && format(' (solo {0})', inputs.redes) || '' }}"
 on:
   workflow_dispatch:
     inputs:
       imagen:
         description: 'titulo, champions, descenso, jornada u hoy (texto con los partidos del día)'
         default: 'titulo'
+      redes:
+        description: 'Dónde publicar'
+        type: choice
+        options: [todas, telegram, bluesky]
+        default: todas
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -27,6 +32,7 @@ jobs:
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          REDES: ${{ inputs.redes || 'todas' }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then IMG="${{ inputs.imagen }}";
           elif [ "${{ github.event.schedule }}" = "7 9 * * 5" ]; then IMG=jornada; else IMG=titulo; fi
