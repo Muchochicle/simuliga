@@ -30,6 +30,7 @@ pipeline/share.py      Imágenes y textos para redes -> site/share/ (lo llama bu
 pipeline/pages.py      Páginas estáticas por equipo -> site/equipo/ (lo llama build.py)
 pipeline/partidos.py   Páginas estáticas por partido -> site/partido/ (lo llama build.py)
 pipeline/temas.py      Páginas «¿Quién gana / va a la Champions / baja?» -> site/quien-*/ (lo llama build.py)
+pipeline/newsletter.py Correo semanal con Brevo (lo lanza el vigilante los lunes)
 pipeline/ledger.py     Registro de pronósticos; --backfill reconstruye los partidos ya jugados
 pipeline/social.py     Publica una imagen en Telegram y/o Bluesky (si hay secretos)
 pipeline/avisos.py     Aviso al momento cuando un resultado mueve mucho una probabilidad
@@ -96,6 +97,20 @@ Final: Elche 2-0 Sevilla
 ```
 
 Para probar sin publicar: `python pipeline/social.py titulo --dry-run` y `python pipeline/avisos.py --dry-run`.
+
+## Contador de visitas y newsletter (opcional)
+
+Se activan solos al rellenar estas **variables** del repositorio (Settings → Secrets and variables → Actions → Variables) y, para la newsletter, un **secreto**:
+
+| Nombre | Tipo | Qué es |
+|---|---|---|
+| `CF_BEACON` | variable | Código del contador de Cloudflare Web Analytics (gratis, sin cookies). Se añade a todas las páginas. |
+| `NEWSLETTER_URL` | variable | Página de alta de la newsletter (formulario de Brevo). Pone una caja «El resumen de LaLiga, cada lunes por correo» junto a la de Telegram. |
+| `BREVO_LIST_ID` | variable | Número de la lista de suscriptores en Brevo. |
+| `BREVO_SENDER_EMAIL` | variable | Remitente verificado en Brevo (por ejemplo `hola@simuliga.es`). |
+| `BREVO_API_KEY` | secreto | Clave de la API de Brevo. |
+
+La newsletter (`pipeline/newsletter.py`) sale los lunes a las 08:37 UTC: cómo queda la Liga, lo que más ha cambiado en 7 días, los resultados de la semana con lo que decía el modelo y los partidos que vienen. Para verla sin enviarla: `python pipeline/newsletter.py --dry-run correo.html`.
 
 ## Cómo funciona el directo
 
