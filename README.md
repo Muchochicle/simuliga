@@ -1,0 +1,132 @@
+# Simuliga
+
+Web en directo que juega el resto de LaLiga 100.000 veces con un modelo de goles y goles esperados (xG). Publica la probabilidad de cada equipo de ser campeón, entrar en el top 4 o descender. Durante la jornada marca los partidos que se están jugando, enseña lo que está en juego con cada resultado y vuelve a simular la temporada en cuanto termina cada partido.
+
+«Simuliga» es un nombre provisional.
+
+## Qué la diferencia
+
+- **En directo**: estado y marcador de cada partido. Mientras se juega, las cifras oficiales quedan congeladas, pero la web calcula con el marcador y el minuto quién gana el partido y cómo quedaría la Liga si sigue así. Al acabar, se recalcula todo.
+- **Lo que está en juego**: antes de cada partido se calcula cómo quedaría la Liga si gana el local, si hay empate o si gana el visitante. Durante el partido se resalta el escenario del marcador actual.
+- **Lo que cambió**: tras cada resultado, la web enseña qué probabilidades se han movido más.
+- **¿Y si…?**: cualquiera puede fijar resultados y volver a jugar la Liga en su navegador.
+- **Tu equipo**: cada club tiene su vista (`#equipo-bet`, `#equipo-rma`…) con su distribución de puestos, su evolución, el calendario que le queda y su dificultad.
+- **Para compartir**: con cada actualización se generan cuatro imágenes verticales para redes, un texto para cada una y un resumen para la newsletter (`site/share/`).
+- **Transparencia**: la web publica su fiabilidad frente a las casas de apuestas, incluidos sus fallos, y un registro de cómo va acertando esta temporada (`site/predictions.json`): cada pronóstico se guarda antes del partido.
+- **Para buscadores**: una página estática por equipo (`site/equipo/getafe.html`…) y otra por partido (`site/partido/elche-sevilla.html`): antes del partido, el pronóstico, los marcadores más probables y lo que se juega cada equipo; después, el resultado junto a lo que decía el modelo. Todas van en el `sitemap.xml`.
+- **Escenarios para compartir**: cada «¿Y si…?» tiene su enlace (`#ysi-rmabar1-mcfbarx`).
+- **Widget**: tarjeta para incrustar en otras webs (`widget.html#titulo`, `#descenso` o `#equipo-bet`); en «Para compartir» se genera el código.
+- **Privacidad**: sin cookies y sin servicios de terceros. La tipografía se sirve desde la propia web.
+
+## Qué hay dentro
+
+```
+pipeline/engine.py     Modelo Dixon-Coles con goles + xG y simulación con los desempates del reglamento
+pipeline/sources.py    Datos: historia con xG y cuotas, resultados de football-data.org, xG de la temporada
+pipeline/build.py      Reajusta el modelo, simula 100.000 temporadas, calcula lo que está en juego -> site/data.json
+pipeline/live.py       Estado de los partidos de hoy -> site/live.json (cada 5 minutos)
+pipeline/backtest.py   Prueba de fiabilidad -> site/backtest.json
+pipeline/share.py      Imágenes y textos para redes -> site/share/ (lo llama build.py)
+pipeline/pages.py      Páginas estáticas por equipo -> site/equipo/ (lo llama build.py)
+pipeline/partidos.py   Páginas estáticas por partido -> site/partido/ (lo llama build.py)
+pipeline/ledger.py     Registro de pronósticos; --backfill reconstruye los partidos ya jugados
+pipeline/social.py     Publica una imagen en Telegram y/o Bluesky (si hay secretos)
+pipeline/avisos.py     Aviso al momento cuando un resultado mueve mucho una probabilidad
+worker/                Directo al minuto en Cloudflare Workers (opcional; instrucciones en worker/LEEME.md)
+site/widget.html       Tarjeta para incrustar en otras webs
+docs/legal/            Borradores de aviso legal, privacidad y cookies
+pipeline/seo.py        robots.txt, sitemap.xml y vista previa con la dirección real (lo llama el flujo)
+pipeline/fonts/        Tipografía Barlow (licencia OFL) para las imágenes
+tests/                 Pruebas: reglamento de desempates en Python y JavaScript, coherencia del motor
+docs/PLAN.md           Plan de lanzamiento, contenidos, costes, ingresos y lista legal
+docs/LANZAMIENTO.md    Textos listos para las redes, respuestas a críticas, guion de vídeo y primera newsletter
+scripts/poner-en-marcha.sh  Sube el proyecto a GitHub y activa la web de una vez
+site/index.html        La web (sin dependencias)
+site/sim.js            El mismo motor en JavaScript (¿Y si…? y demo del directo)
+.github/workflows/directo.yml   La automatización
+.github/workflows/pruebas.yml   Ejecuta las pruebas cada vez que cambia el código
+.github/workflows/redes.yml     Publica en redes los lunes (cómo queda la Liga) y los viernes (la jornada)
+```
+
+## Ponerlo en marcha (unos 20 minutos)
+
+1. **Clave de datos**: regístrate en <https://www.football-data.org/client/register>. Para el directo de verdad, contrata el plan «Free w/ Livescores» (12 €/mes); con el plan gratuito los marcadores llegan con retraso.
+2. **Repositorio**: crea un repositorio **público** en GitHub y sube esta carpeta. En los repositorios públicos los minutos de GitHub Actions son gratis.
+3. **Secreto**: Settings → Secrets and variables → Actions → New repository secret. Nombre `FOOTBALL_DATA_TOKEN`, valor tu clave.
+4. **Pages**: Settings → Pages → Source: **GitHub Actions**.
+5. **Arranque**: Actions → «Simuliga en directo» → Run workflow. En unos 2 minutos tendrás la web en `https://TU_USUARIO.github.io/NOMBRE_REPO/`.
+6. **Dominio propio** (opcional, unos 10-15 € al año): Settings → Pages → Custom domain.
+
+**Atajo**: con [GitHub CLI](https://cli.github.com) instalado, `bash scripts/poner-en-marcha.sh` hace los pasos 2 a 5 de una vez (te pide la clave sin mostrarla y la guarda como secreto).
+
+Probar en tu ordenador sin clave:
+
+```bash
+pip install -r requirements.txt
+python pipeline/build.py --source local --force
+cd site && python -m http.server 8000          # http://localhost:8000 → botón «Ver demo del directo»
+```
+
+## Directo al minuto (opcional)
+
+Sin nada más, el marcador se actualiza cada 5-15 minutos. Con un pequeño servicio gratuito en Cloudflare se actualiza cada minuto: instrucciones en `worker/LEEME.md`. Al acabar, añade su dirección como variable `LIVE_URL` del repositorio.
+
+## Publicar en redes automáticamente (opcional)
+
+Añade estos secretos en el repositorio (Settings → Secrets and variables → Actions) y el flujo «Publicar en redes» publicará solo:
+
+- **Telegram**: crea un bot con @BotFather (te da `TELEGRAM_TOKEN`), añádelo como administrador de tu canal y usa el nombre del canal (por ejemplo `@simuliga`) como `TELEGRAM_CHAT`.
+- **Bluesky**: `BSKY_HANDLE` (por ejemplo `simuliga.bsky.social`) y una contraseña de aplicación creada en Ajustes → Privacidad y seguridad → Contraseñas de aplicación (`BSKY_APP_PASSWORD`). Nunca la contraseña principal.
+
+Con los mismos secretos, cada vez que acaba un partido que mueve 5 puntos o más una probabilidad (ganar la Liga, Champions o descenso), el bot publica un aviso corto al momento, por ejemplo:
+
+```
+Final: Elche 2-0 Sevilla
+
+↓ Elche, descenso: 42,7 % → 33,1 %
+```
+
+Para probar sin publicar: `python pipeline/social.py titulo --dry-run` y `python pipeline/avisos.py --dry-run`.
+
+## Cómo funciona el directo
+
+```
+cada 5 min  live.py ──► live.json cambia ───────────────────────► se publica la web (≈1 min)
+                    └─► ¿ha terminado un partido? ─► build.py ─► data.json nuevo ─► se publica
+el navegador consulta live.json y data.json cada 30 s y avisa cuando hay datos nuevos
+```
+
+- **Retraso real**: entre 5 y 15 minutos. GitHub ejecuta las tareas programadas como muy pronto cada 5 minutos, y en horas de mucha carga a veces las retrasa. La web lo avisa: al acabar un partido muestra «Final · recalculando con los nuevos datos, puede tardar unos minutos» y se actualiza sola, sin recargar, cuando están listos.
+- **Más rápido**: para tener el marcador al minuto, el siguiente paso sería un pequeño servicio en Cloudflare Workers (gratis) que consulte la API cada minuto y sirva `live.json`. La web ya está preparada: solo cambiaría la dirección de `live.json`.
+- **Seguridad**: si la clasificación calculada no coincide con la oficial (por ejemplo, porque la API aún no ha cerrado el partido), no se publica nada y se reintenta en la siguiente pasada.
+- **Sin directo**: si `live.json` no existe, la web deduce el estado por el horario del partido y muestra «En juego» sin marcador.
+
+## El modelo
+
+- **Fuerza de cada equipo**: ataque y defensa estimados con los partidos de Liga desde 2019. Goles y xG pesan a partes iguales; un partido de hace un año cuenta la mitad. A los recién ascendidos se les supone, de partida, el nivel de los equipos más flojos.
+- **Marcadores**: distribución de Poisson con ventaja de local y la corrección de Dixon-Coles para los marcadores cortos.
+- **Temporadas**: 100.000 simulaciones del calendario que falta, con los desempates del art. 201 del Reglamento General de la RFEF:
+  - Dos clubes empatados: diferencia de goles en sus partidos, diferencia general y goles a favor.
+  - Más de dos: puntos entre ellos, diferencia de goles entre ellos, diferencia general y goles a favor.
+  - Si un criterio separa a alguno, los que siguen empatados vuelven a empezar con las reglas de dos o de más clubes, según cuántos queden.
+  - El fair play no se modela: en su lugar se sortea.
+- **Cambio de temporada**: se detecta solo por la fecha (empieza en julio). Si sube un equipo con un nombre nuevo, `build.py` se para y dice qué línea añadir en `pipeline/sources.py`.
+- **Lo que está en juego**: tres simulaciones de 20.000 temporadas por partido (gana el local, empate o gana el visitante), con los mismos números aleatorios para que la diferencia sea solo el efecto del resultado.
+
+### Fiabilidad (1.140 partidos de 2023-24 a 2025-26, sin mirar el futuro)
+
+| | RPS (más bajo, mejor) | Log-loss |
+|---|---|---|
+| Simuliga (goles + xG) | 0,1933 | 0,969 |
+| El mismo modelo, solo goles | 0,1943 | 0,972 |
+| Cuotas de cierre de las casas de apuestas | 0,1888 | 0,954 |
+| Referencia (frecuencias medias de la Liga) | 0,2253 | 1,065 |
+
+El peso del xG se eligió con 2023-24 y 2024-25 y se comprobó en 2025-26, que se dejó aparte: también mejoraba ahí. También se probó una ventaja de local distinta para cada equipo; mejoraba 2025-26 pero empeoraba las temporadas de elección, así que se descartó. Las casas de apuestas siguen por delante; el xG recorta más o menos una quinta parte de la distancia. Punto débil conocido: el modelo se queda corto con los favoritos muy claros.
+
+## Datos y licencias, antes de monetizar
+
+- **Resultados y directo**: football-data.org. Su página de precios no dice si el uso comercial está permitido: pregúntalo por escrito antes de poner anuncios.
+- **xG**: ahora se usan los xG de Understat que publica el repositorio abierto `anthonyliao77/Football-Match-Prediction`. Es gratis, pero es una fuente no oficial, se actualiza cuando su autor quiere (hoy llega hasta el 31 de octubre) y no da derecho de uso comercial. Si falta el xG de un partido, el modelo usa solo los goles. Para un producto con ingresos, lo serio es una fuente con licencia: Sportmonks, por ejemplo, ofrece LaLiga con directo y xG como complemento de pago.
+- **Marcas**: usa solo los nombres de los equipos; nada de escudos, el logo de LaLiga ni fotos con derechos.
+- **Apuestas**: solo se pueden promocionar operadores con licencia de la DGOJ, y la ley de publicidad del juego se está reformando. Consulta con un abogado antes de hacer afiliación.

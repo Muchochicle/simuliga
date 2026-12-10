@@ -1,0 +1,124 @@
+"""Pruebas del reglamento de desempates y de la coherencia del motor. Ejecutar: python -m pytest tests"""
+import os, sys, json, subprocess
+import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+from engine import rank_table, simulate_season, score_matrix
+
+
+def tables(results, T):
+    pts = np.zeros(T, int); gf = np.zeros(T, int); ga = np.zeros(T, int)
+    hp = np.zeros((T, T), int); hg = np.zeros((T, T), int)
+    for i, j, x, y in results:
+        pi, pj = (3, 0) if x > y else (1, 1) if x == y else (0, 3)
+        pts[i] += pi; pts[j] += pj; gf[i] += x; ga[i] += y; gf[j] += y; ga[j] += x
+        hp[i, j] += pi; hp[j, i] += pj; hg[i, j] += x - y; hg[j, i] += y - x
+    return pts, hp, hg, gf - ga, gf
+
+
+def test_dos_equipos_manda_el_goal_average_particular():
+    # A (0) y B (1) acaban con 7 puntos. A tiene mucha mejor diferencia general (+15 frente a -1),
+    # pero B ganó el duelo directo (1-0 y 1-1): B va por delante.
+    A, B, C, D = 0, 1, 2, 3
+    r = [(A, B, 0, 1), (B, A, 1, 1), (A, C, 9, 0), (C, A, 0, 9), (B, C, 1, 0), (C, B, 1, 0),
+         (A, D, 0, 1), (D, A, 1, 0), (B, D, 0, 1), (D, B, 1, 0)]
+    pts, hp, hg, gd, gf = tables(r, 4)
+    assert pts[A] == pts[B] == 7 and gd[A] > gd[B]
+    order = rank_table(pts, hp, hg, gd, gf, np.zeros(4))
+    assert order.index(B) < order.index(A), order
+
+
+def test_tres_equipos_y_luego_duelo_directo_entre_los_dos_que_quedan():
+    # A, B y C acaban con 12 puntos. Entre ellos, A suma 12 y B y C 3: A queda primero.
+    # B y C siguen empatados: se aplica la regla de DOS clubes (su duelo directo, que gana B),
+    # aunque la diferencia de goles entre los tres favorecería a C.
+    A, B, C, D, E = 0, 1, 2, 3, 4
+    r = [(A, B, 5, 0), (B, A, 0, 5), (A, C, 1, 0), (C, A, 0, 1), (B, C, 2, 0), (C, B, 1, 0)]
+    r += [(B, D, 1, 0), (B, E, 1, 0), (D, B, 0, 1), (C, D, 1, 0), (C, E, 1, 0), (E, C, 0, 1), (A, D, 0, 1), (A, E, 0, 1), (D, A, 1, 0)]
+    pts, hp, hg, gd, gf = tables(r, 5)
+    assert pts[A] == pts[B] == pts[C] == 12, pts
+    assert hg[C, A] + hg[C, B] > hg[B, A] + hg[B, C]  # el criterio incompleto pondría a C delante de B
+    order = rank_table(pts, hp, hg, gd, gf, np.zeros(5))
+    assert order[:3] == [A, B, C], order
+
+
+def test_simulacion_con_empates_reales_es_coherente():
+    # 4 equipos iguales: muchos empates; las probabilidades de cada puesto deben sumar 1
+    teams = ['A', 'B', 'C', 'D']
+    rem = [(h, a) for h in teams for a in teams if h != a]
+    r = simulate_season(teams, [], rem, [score_matrix(1.2, 1.2, 0.0)] * len(rem), n_sims=5000, chunk=2500)
+    assert np.allclose(r['pos_dist'].sum(0), 1) and np.allclose(r['pos_dist'].sum(1), 1)
+    assert np.all(np.abs(r['pos_dist'] - 0.25) < 0.03)  # equipos idénticos -> reparto simétrico
+
+
+def test_javascript_aplica_el_mismo_reglamento():
+    js = os.path.join(ROOT, 'site', 'sim.js')
+    code = f"""
+const S = require({json.dumps(js)});
+const A=0,B=1,C=2,D=3,E=4, r=[[A,B,5,0],[B,A,0,5],[A,C,1,0],[C,A,0,1],[B,C,2,0],[C,B,1,0],[B,D,1,0],[B,E,1,0],[D,B,0,1],[C,D,1,0],[C,E,1,0],[E,C,0,1],[A,D,0,1],[A,E,0,1],[D,A,1,0]];
+const T=5, pts=new Int32Array(T), gf=new Int32Array(T), ga=new Int32Array(T), hp=new Int32Array(T*T), hg=new Int32Array(T*T);
+for (const [i,j,x,y] of r) {{ const pi=x>y?3:x===y?1:0, pj=x<y?3:x===y?1:0; pts[i]+=pi; pts[j]+=pj; gf[i]+=x; ga[i]+=y; gf[j]+=y; ga[j]+=x; hp[i*T+j]+=pi; hp[j*T+i]+=pj; hg[i*T+j]+=x-y; hg[j*T+i]+=y-x; }}
+console.log(JSON.stringify(S.rankTable(T, pts, gf, ga, hp, hg, new Float64Array(T))));
+"""
+    out = subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout.strip()
+    assert json.loads(out)[:3] == [0, 1, 2], out
+
+
+def test_directo_coherente_con_la_previa_y_con_el_final():
+    js = os.path.join(ROOT, 'site', 'sim.js')
+    code = f"""
+const S = require({json.dumps(js)});
+const t = M => {{ const p=[0,0,0]; for (let i=0;i<M.length;i++) {{ const a=Math.floor(i/11), b=i%11; p[a>b?0:a===b?1:2]+=M[i]; }} return p; }};
+const pre = t(S.scoreMatrix(1.4, 1.1, 0)), m0 = t(S.inplayMatrix(1.4, 1.1, 0, [0,0])), fin = t(S.inplayMatrix(1.4, 1.1, 93, [2,1]));
+console.log(JSON.stringify({{pre, m0, fin}}));
+"""
+    r = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+    assert max(abs(a - b) for a, b in zip(r['pre'], r['m0'])) < 0.005  # minuto 0 = previa
+    assert r['fin'][0] > 0.9  # 2-1 en el 93: casi seguro que gana el local
+
+
+def test_avisos_solo_de_partidos_recientes():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import avisos
+    d = {'generated': '2026-12-12T22:10:00+00:00', 'names': {'ELC': 'Elche', 'SEV': 'Sevilla', 'GET': 'Getafe'},
+         'changes': {'results': [{'h': 'ELC', 'a': 'SEV', 'hg': 2, 'ag': 0, 'date': '2026-12-11'}],
+                     'deltas': [{'team': 'ELC', 'metric': 'releg', 'before': 0.43, 'after': 0.33, 'd': -0.10}]}}
+    t, n = avisos.compose(d, 0.05, set())
+    assert t.startswith('Final: Elche 2-0 Sevilla') and len(n) == 1
+    assert avisos.compose(d, 0.05, {'2026-12-11:ELC-SEV'}) == (None, [])  # ya avisado
+    d['changes']['results'].append({'h': 'GET', 'a': 'SEV', 'hg': 0, 'ag': 0, 'date': '2026-12-01'})
+    t, n = avisos.compose(d, 0.05, set())
+    assert t is None and len(n) == 2  # mezcla con un partido viejo: se marca sin publicar
+    assert len(avisos.fit('x\n\n' + '\n'.join(['y' * 80] * 6), 'https://a.b/')) <= 300
+
+
+def test_servicio_directo_al_minuto():
+    code = """
+import w, { refresh } from %s;
+const store = {}; let writes = 0;
+const env = { FOOTBALL_DATA_TOKEN: 'x', LIVE: { get: async (k, t) => store[k] == null ? null : (t === 'json' ? JSON.parse(store[k]) : store[k]),
+                                               put: async (k, v) => { store[k] = v; writes++; } } };
+const api = { matches: [{ homeTeam: { id: 285 }, awayTeam: { id: 559 }, status: 'IN_PLAY', utcDate: 'u', minute: 37, score: { fullTime: { home: 1, away: 0 } } }] };
+const fetcher = async () => ({ ok: true, json: async () => api });
+const now = new Date('2026-12-11T20:40:00Z');
+const a = await refresh(env, now, fetcher), b = await refresh(env, now, fetcher);
+const body = JSON.parse(await (await w.fetch(new Request('https://x/live.json'), env)).text());
+console.log(JSON.stringify({ a, b, writes, m: body.matches[0] }));
+""" % json.dumps(os.path.join(ROOT, 'worker', 'directo.mjs'))
+    r = json.loads(subprocess.run(['node', '--input-type=module', '-e', code], capture_output=True, text=True, check=True).stdout)
+    assert r['a'] and not r['b'] and r['writes'] == 1  # sin cambios no se escribe
+    assert r['m'] == {'hid': 285, 'aid': 559, 'status': 'IN_PLAY', 'utc': 'u', 'score': [1, 0], 'minute': 37}
+
+
+def test_paginas_de_partido(tmp_path):
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import partidos
+    d = json.load(open(os.path.join(ROOT, 'site', 'data.json')))
+    rows = [dict(h='GET', a='VCF', date='2026-12-06', utc='2026-12-06T20:00:00Z', p=[0.45, 0.30, 0.25], src='previa', result=[0, 3])]
+    (tmp_path / 'partido').mkdir(); (tmp_path / 'partido' / 'viejo-partido.html').write_text('x')
+    made = partidos.generate(d, str(tmp_path), 'https://simuliga.es/', rows)
+    files = {p.name for p in (tmp_path / 'partido').iterdir()}
+    assert 'viejo-partido.html' not in files and 'index.html' in files and 'getafe-valencia.html' in files
+    assert len(made) == 1 + sum(1 for f in d['fixtures'] if f.get('when') and f.get('utc'))
+    s = (tmp_path / 'partido' / 'getafe-valencia.html').read_text()
+    assert 'era el Getafe (45 %) y no ganó' in s and 'https://simuliga.es/partido/getafe-valencia.html' in s

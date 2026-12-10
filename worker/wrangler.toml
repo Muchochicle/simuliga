@@ -1,0 +1,11 @@
+# Simuliga · directo al minuto. Instrucciones en worker/LEEME.md.
+name = "simuliga-directo"
+main = "directo.mjs"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "LIVE"
+id = "PON_AQUI_EL_ID_DEL_ESPACIO_KV"

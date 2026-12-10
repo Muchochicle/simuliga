@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simuliga · LaLiga en directo</title>
+<meta name="claude:search" content="Simulador en directo de LaLiga que juega el resto de la temporada 100.000 veces con un modelo de goles y goles esperados (xG) y muestra la probabilidad de ser campeón, entrar en Champions o descender. Marca los partidos que se están jugando, enseña lo que está en juego en cada resultado y vuelve a simular al acabar cada partido. Incluye tabla de probabilidades por posición, quiniela de la jornada, simulador '¿Y si...?' y prueba de fiabilidad frente a las casas de apuestas.">
+<meta name="description" content="Probabilidades de LaLiga en directo: quién gana la Liga, quién entra en Champions y quién desciende según 100.000 temporadas simuladas con goles y xG. Se actualiza al acabar cada partido.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Simuliga">
+<meta property="og:title" content="Simuliga · LaLiga en directo">
+<meta property="og:description" content="Quién gana la Liga, quién entra en Champions y quién desciende, según 100.000 temporadas simuladas. Se actualiza al acabar cada partido.">
+<meta property="og:image" content="share/titulo.png">
+<meta property="og:image:width" content="1080"><meta property="og:image:height" content="1350">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e2a1f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2a1f'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%234fd39a' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23eef4ef'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Tipografía servida desde la propia web (sin llamadas a Google): Barlow, licencia OFL (fonts/OFL.txt) */
+@font-face{font-family:"Barlow Condensed";font-weight:600 800;font-display:swap;src:url(fonts/BarlowCondensed-ExtraBold.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/Barlow-Regular.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/Barlow-SemiBold.woff2) format("woff2")}
+</style>
+<style>
+/* VOICE work: a live sports desk, dense and exact
+   IDEA the matchday programme + quiniela coupon + stadium scoreboard
+   PICTURE season-long title race on a night-pitch band, live strip above it
+   COLOUR pitch green band, white sheet, quiniela red for what matters, live red dot
+   TYPE Barlow Condensed 800 + Barlow
+   LAYOUT live strip, finding, figures, wide chart; matchday right below; sections stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#0f2219,#e8efe9);--mut:light-dark(#4f6158,#a3b4aa);--rule:light-dark(#dbe4de,#21362c);--soft:light-dark(#f2f6f3,#11241b);--acc:light-dark(#c8102e,#ff6b7a);--heat:light-dark(#0f6a45,#4fd39a);--band:#0e2a1f;--bink:#eef4ef;--bmut:#a9c2b5;--BAR:#5a8ef0;--RMA:#bd9322;--ATM:#e8506a;--live:#ff4d5e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,40px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.lede{color:var(--mut);max-width:70ch;margin:.5em 0 1.4em}
+.scroll{overflow-x:auto}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;max-width:260px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="tip" role="tooltip"></div>
+
+<style>
+.top{background:var(--band);color:var(--bink)}
+.brand{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.brand b{font:800 24px "Barlow Condensed",sans-serif}
+.brand nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+.brand a{color:var(--bmut);text-decoration:none;font-weight:600;padding:6px 0}
+.brand a:hover{color:var(--bink)}
+.livebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:1px solid #ffffff2e;border-radius:10px;padding:10px 14px;margin-bottom:22px}
+.livebar p{margin:0;flex:1 1 22em}
+.livebar small{display:block;color:var(--bmut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--live);margin-right:8px;vertical-align:1px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.livebar button{min-height:44px;border:1px solid #ffffff55;background:transparent;border-radius:8px;padding:0 14px;color:var(--bink)}
+.livebar button:hover{background:#ffffff14}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #ffffff55;border-top-color:var(--bink);border-radius:50%;margin-right:8px;vertical-align:-1px;animation:rot 1s linear infinite}
+.st .spin{border-color:color-mix(in oklab,var(--ink) 30%,transparent);border-top-color:var(--ink)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:4px;padding:0 6px;background:#ffffff22;margin-left:6px}
+.top h1{font-size:clamp(34px,5vw,52px);max-width:20ch}
+.meta{color:var(--bmut);margin:10px 0 22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px 28px;margin-bottom:18px;max-width:760px}
+.figs div{border-top:4px solid var(--c);padding-top:8px}
+.figs span{display:block;color:var(--bmut);font-weight:600}
+.figs strong{font:800 clamp(38px,5vw,50px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.figs em{display:block;font-style:normal;color:var(--bmut);font-size:14px;margin-top:4px}
+#evo{height:clamp(260px,34vw,360px)}
+#evo text{font:14px Barlow,sans-serif;fill:var(--bmut)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--bmut);font-size:14px;margin-top:8px}
+.leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+<header class="top band">
+<div class="wrap">
+  <div class="brand"><b>Simuliga</b>
+    <nav aria-label="Secciones"><a href="#jornada">Jornada en directo</a><a href="#cambios">Últimos cambios</a><a href="#tabla">Tabla</a><a href="#equipo">Tu equipo</a><a href="#ysi">¿Y si…?</a><a href="#aciertos">Aciertos</a><a href="#compartir">Compartir</a><a href="#fiable">Fiabilidad</a><a href="#metodo">Método</a></nav>
+  </div>
+  <div class="livebar" id="livebar" aria-live="polite"><p id="livetxt">Cargando el estado de la jornada…</p><button type="button" id="demo">Ver demo del directo</button></div>
+  <h1 id="h1">El Barça gana la Liga en 92 de cada 100 temporadas simuladas</h1>
+  <p class="meta" id="meta">LaLiga 2026-27 · 100.000 simulaciones del resto de la temporada</p>
+  <div class="figs" id="figs"></div>
+  <div class="fig" id="evo" aria-label="Probabilidad de ser campeón a lo largo de la temporada"><svg></svg></div>
+  <div class="leg" id="leg"></div>
+</div>
+</header>
+
+<style>
+#jornada{background:var(--soft)}
+.qn{display:grid;grid-template-columns:minmax(9.5em,auto) minmax(13em,1fr) repeat(3,minmax(4.6em,6.5em)) minmax(5.5em,auto);border-top:2px solid var(--ink)}
+.qn>div{padding:9px 8px;display:flex;align-items:center}
+.qn .m0{border-top:1px solid var(--rule)}
+.qh{font-size:14px;color:var(--mut);font-weight:600}
+.r{justify-content:flex-end}
+.when{color:var(--mut);font-size:14px;white-space:nowrap}
+.st{font-size:14px;font-weight:600;white-space:nowrap}
+.st.live{color:var(--acc)}
+.mt{font-weight:600}
+.pc{position:relative;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.pc::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:calc(var(--p) * .92);background:color-mix(in oklab,var(--heat) 22%,transparent);border-radius:3px}
+.pc span{position:relative}
+.pc.max span{font-weight:600;color:var(--acc)}
+.sc{font:800 22px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.sk{font-size:14px;color:var(--mut);padding-block:2px!important}
+.skv{justify-content:flex-end;font-variant-numeric:tabular-nums}
+.skv.on{color:var(--ink);font-weight:600;background:color-mix(in oklab,var(--acc) 12%,transparent);border-radius:4px}
+.legend2{color:var(--mut);font-size:14px;margin-top:12px}
+.qn .sc6{grid-column:2/-1}
+.qn .lv{color:var(--acc);font-weight:600}
+@media(max-width:700px){.qn{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(4.5em,auto)}.qn .when,.qn .mt,.qn .qh.w,.qn .qh.m,.qn .sk.l{grid-column:1/-1}.qn .when{padding-bottom:0}.qn .mt{padding-block:0}.qn .qh.w,.qn .qh.m,.qn .sk.e{display:none}.qn .sk.l{padding-bottom:0!important}}
+</style>
+<section class="band" id="jornada">
+<div class="wrap">
+  <h2 id="qt">La próxima jornada, en directo</h2>
+  <p class="lede">Probabilidad de 1, X y 2 antes de cada partido y, debajo, lo que está en juego: cómo quedaría la Liga con cada resultado. Durante el partido se resalta el escenario del marcador actual; al terminar, la web vuelve a simular la temporada, algo que puede tardar unos minutos.</p>
+  <div class="qn" id="qn"></div>
+  <p class="legend2" id="qnote"></p>
+</div>
+</section>
+
+<style>
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px 40px;align-items:start}
+.res{display:flex;flex-wrap:wrap;gap:8px}
+.res span{background:var(--soft);border-radius:6px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mv{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.mv .d{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.mv .ft{color:var(--mut);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.ch{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="cambios">
+<div class="wrap">
+  <h2 id="ct">Lo que cambió con los últimos resultados</h2>
+  <p class="lede" id="cl"></p>
+  <div class="ch"><div><h3 style="font-size:22px;margin-bottom:10px">Resultados</h3><div class="res" id="res"></div></div>
+    <div><h3 style="font-size:22px;margin-bottom:10px">Lo que más se movió</h3><div class="mv" id="mv"></div></div></div>
+</div>
+</section>
+
+<style>
+#tabla table{border-collapse:collapse;width:100%;min-width:1010px}
+#tabla th{font-size:14px;color:var(--mut);font-weight:600;text-align:right;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap;vertical-align:bottom}
+#tabla th.l,#tabla td.l{text-align:left}
+#tabla td{padding:7px 8px;border-bottom:1px solid var(--rule)}
+#tabla tr.z4 td{border-bottom:2px solid var(--mut)}
+#tabla tr.z17 td{border-bottom:2px solid var(--acc)}
+.tm{font-weight:600;white-space:nowrap}
+.rng{color:var(--mut);font-size:14px}
+.strong{font-weight:600}
+.hs{display:grid;grid-template-columns:repeat(20,13px);gap:1px;justify-content:start}
+.hs i{height:22px;border-radius:2px;background:color-mix(in oklab,var(--heat) var(--p),var(--soft))}
+.hs i:nth-child(4){margin-right:3px}.hs i:nth-child(17){margin-right:3px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mut);font-size:14px;margin-top:12px}
+</style>
+<section class="band" id="tabla">
+<div class="wrap">
+  <h2>La tabla de las 100.000 ligas</h2>
+  <p class="lede">Clasificación actual y cómo acaba la temporada en las simulaciones. La franja verde muestra en qué puesto termina cada equipo: cuanto más oscura la casilla, más veces acaba ahí.</p>
+  <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Equipo</th><th>PJ</th><th>Pts</th><th>Ataque</th><th>Defensa</th><th>Puntos finales</th><th>Campeón</th><th>Top 4</th><th>Descenso</th><th class="l">Puesto final, del 1.º al 20.º</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="key"><span>Ataque y defensa: goles que el modelo espera que marque y reciba por partido ante un rival medio</span><span>Puntos finales: media y rango del 80 % de las simulaciones</span><span>Línea gris: zona de Champions · línea roja: descenso</span></div>
+</div>
+</section>
+
+<style>
+#equipo{--mt:light-dark(#257de0,#338ced);--m4:light-dark(#00b894,#00a888);--mr:light-dark(#f47230,#e76624)}
+.eqh{display:flex;flex-wrap:wrap;align-items:end;gap:10px 18px;margin-bottom:18px}
+.eqh h2{margin-right:auto}
+#tsel{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-width:14em}
+.eqk{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-bottom:22px}
+.eqk div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.eqk strong{display:block;font:800 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.eqk span{color:var(--mut);font-size:14px}
+.eqg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.eqg h3{font-size:22px;margin-bottom:8px}
+.pd{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;align-items:end;height:170px;border-bottom:1px solid var(--ink)}
+.pd i{display:block;background:color-mix(in oklab,var(--heat) 70%,var(--soft));border-radius:3px 3px 0 0;min-height:1px}
+.pd i.top{background:var(--heat)}
+.pdl{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;font-size:13px;color:var(--mut);text-align:center;margin-top:4px}
+#tevo{height:200px}
+#tevo text{font:14px Barlow,sans-serif;fill:var(--mut)}
+.fx{display:grid;grid-template-columns:auto minmax(0,1fr) repeat(3,auto) auto;gap:2px 14px;align-items:center;font-size:15px}
+.fx .h{font-size:13px;color:var(--mut);font-weight:600}
+.fx .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx .d{color:var(--mut);white-space:nowrap}
+.fx hr{grid-column:1/-1;border:0;border-top:1px solid var(--rule);margin:2px 0;width:100%}
+@media(max-width:820px){.eqg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.fx{grid-template-columns:auto minmax(0,1fr) repeat(3,auto);font-size:14px;gap:2px 8px}.fx .xp{display:none}.pdl span:nth-child(even){visibility:hidden}}
+</style>
+<section class="band" id="equipo">
+<div class="wrap">
+  <div class="eqh"><h2 id="eqt">Tu equipo</h2><label for="tsel" class="dl">Elige equipo</label><select id="tsel"></select></div>
+  <div class="eqk" id="eqk"></div>
+  <div class="eqg">
+    <div><h3>Dónde acaba la temporada</h3><div class="pd" id="pd"></div><div class="pdl" id="pdl"></div><p class="dl" style="margin:6px 0 0">Puesto final en las simulaciones. 1.º campeón, del 1.º al 4.º Champions, del 18.º al 20.º descenso.</p>
+      <h3 style="margin-top:22px">Cómo ha cambiado</h3><div class="fig" id="tevo" aria-label="Evolución de sus probabilidades"><svg></svg></div><div class="leg" id="tleg" style="color:var(--mut)"></div></div>
+    <div><h3 id="fxt">Lo que le queda</h3><p class="dl" id="fxs"></p><div class="fx" id="fx"></div><p class="dl" id="fxm"></p></div>
+  </div>
+</div>
+</section>
+
+<style>
+#ysi{background:var(--soft)}
+.ys{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.presets button,.seg button{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:0 14px}
+.presets button:hover,.seg button:hover{border-color:var(--ink)}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.mrow small{display:block;color:var(--mut);font-size:13px}
+.seg{display:flex;gap:4px}
+.seg button{min-width:46px;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out{position:sticky;top:12px;background:var(--bg);border-radius:12px;padding:18px}
+.out h3{font-size:24px;margin:14px 0 6px}.out h3:first-of-type{margin-top:0}
+.orow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em 4.6em;gap:8px;align-items:center;padding:4px 0}
+.bar{height:10px;background:var(--rule);border-radius:5px;position:relative;overflow:hidden}
+.bar b{position:absolute;inset:0 auto 0 0;background:var(--heat);border-radius:5px}
+.bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.dl{font-size:14px;color:var(--mut)}
+#status{color:var(--mut);font-size:14px;min-height:1.5em}
+#sbar{display:none}
+@media(max-width:820px){.ys{grid-template-columns:minmax(0,1fr)}.out{position:static}#sbar{display:block;position:sticky;bottom:0;z-index:5;margin-inline:-16px;padding:10px 16px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600}}
+</style>
+<section class="band" id="ysi">
+<div class="wrap">
+  <h2>¿Y si…? Cambia resultados y vuelve a jugar la Liga</h2>
+  <p class="lede">Fija el resultado de un partido y el navegador simula 20.000 temporadas nuevas. La raya negra de cada barra marca la probabilidad de partida.</p>
+  <div class="ys">
+    <div><div class="presets" id="presets"></div><div id="mlist"></div><div id="sbar" aria-hidden="true"></div></div>
+    <aside class="out" aria-live="polite"><div id="status"></div><div id="shareysi" hidden style="margin-bottom:10px"><button type="button" id="ysilink" style="min-height:44px;border:1px solid var(--rule);background:var(--soft);border-radius:8px;padding:0 12px">Copiar enlace a este escenario</button> <span class="dl" id="ysimsg"></span></div><h3>Campeón</h3><div id="o-title"></div><h3>Top 4</h3><div id="o-top4"></div><h3>Descenso</h3><div id="o-rel"></div></aside>
+  </div>
+</div>
+</section>
+
+<style>
+.ac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;align-items:start;margin-top:8px}
+.ac h3{font-size:22px;margin-bottom:8px}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;font-size:15px}
+.pl .d{color:var(--mut);white-space:nowrap;font-size:14px}
+.pl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl .ok{color:var(--heat);font-weight:600}.pl .ko{color:var(--acc);font-weight:600}
+.pl hr{grid-column:1/-1;border:0;border-top:1px solid var(--rule);margin:2px 0;width:100%}
+@media(max-width:820px){.ac{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="aciertos" hidden>
+<div class="wrap">
+  <h2 id="act">Cómo va acertando esta temporada</h2>
+  <p class="lede" id="acl"></p>
+  <div class="tiles" id="actiles" style="grid-template-columns:repeat(auto-fit,minmax(11em,1fr))"></div>
+  <div class="ac"><div><h3>Últimos pronósticos</h3><div class="pl" id="aclast"></div></div><div><h3>Las mayores sorpresas</h3><div class="pl" id="acsur"></div>
+    <p class="dl" id="acnote"></p></div></div>
+</div>
+</section>
+
+<style>
+.wg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
+#wsel{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);margin:4px 0 10px;min-width:14em}
+#wcode{display:block;width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:8px;padding:10px;background:var(--soft);color:var(--ink);resize:vertical}
+#wprev{width:100%;border:0;border-radius:12px}
+#wcopy{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:0 12px;margin-top:8px}
+@media(max-width:760px){.wg{grid-template-columns:minmax(0,1fr)}}
+.sh{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.sh figure{margin:0}
+.sh img{width:100%;height:auto;border-radius:8px;display:block}
+.sh figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.sh button,#copyres{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:0 12px;margin-top:6px}
+#res-txt{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:14px;font-size:15px;max-width:80ch}
+</style>
+<section class="band" id="compartir">
+<div class="wrap">
+  <h2>Para compartir</h2>
+  <p class="lede">Imágenes y textos que se generan solos con cada actualización, listos para redes sociales o para una newsletter.</p>
+  <div id="shimg" hidden><div class="sh" id="sh"></div>
+  <h3 style="font-size:22px;margin:24px 0 8px">Resumen para newsletter</h3>
+  <div id="res-txt"></div><button type="button" id="copyres">Copiar resumen</button></div>
+  <h3 style="font-size:22px;margin:28px 0 6px">Para tu web</h3>
+  <p class="dl" style="margin:0 0 12px">Medios, podcasts y peñas pueden incrustar una tarjeta que se actualiza sola con cada resultado.</p>
+  <div class="wg"><div><label for="wsel" class="dl">Tarjeta</label><br><select id="wsel"></select>
+    <textarea id="wcode" readonly rows="4" aria-label="Código para incrustar"></textarea><button type="button" id="wcopy">Copiar código</button></div>
+    <iframe id="wprev" title="Vista previa de la tarjeta" src="widget.html" height="300" loading="lazy"></iframe></div>
+</div>
+</section>
+
+<style>
+.fb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+#cal{height:360px;background:var(--soft);border-radius:12px}
+#cal text{font:14px Barlow,sans-serif;fill:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tiles div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.tiles div.us{outline:2px solid var(--heat)}
+.tiles strong{font:800 34px/1 "Barlow Condensed",sans-serif;display:block;font-variant-numeric:tabular-nums}
+.tiles span{color:var(--mut);font-size:14px}
+#retro table{border-collapse:collapse;width:100%;min-width:600px;margin-top:8px}
+#retro th,#retro td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left}
+#retro th{font-size:14px;color:var(--mut);font-weight:600}
+#retro tr.miss td{color:var(--acc)}
+@media(max-width:820px){.fb{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="fiable">
+<div class="wrap">
+  <h2>¿Nos podemos fiar? Lo probamos con tres temporadas</h2>
+  <p class="lede" id="fl"></p>
+  <div class="fb">
+    <div><div class="fig" id="cal" aria-label="Calibración: probabilidad predicha frente a frecuencia observada"><svg></svg></div>
+      <p class="dl">Cada punto agrupa predicciones parecidas. Si cae sobre la diagonal, lo que el modelo dice que pasa un 40 % de las veces pasó un 40 % de las veces. El tamaño indica cuántos casos hay.</p></div>
+    <div><div class="tiles" id="tiles"></div><p id="weak"></p></div>
+  </div>
+  <h3 style="font-size:26px;margin-top:28px">Lo que decía el modelo en su momento</h3>
+  <div class="scroll" id="retro"></div>
+</div>
+</section>
+
+<style>
+#metodo{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 28px}
+.steps h3{font-size:22px;margin-bottom:4px}
+.steps p{margin:0;color:var(--mut)}
+footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
+.fnav{margin-bottom:8px;font-size:15px}.fnav a{color:var(--ink)}
+#toast{position:fixed;z-index:8;right:16px;bottom:16px;max-width:min(420px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px #0004;display:none}
+#toast b{display:block;font:800 20px "Barlow Condensed",sans-serif;margin-bottom:4px}
+#toast ul{margin:6px 0 0;padding-left:18px}
+#toast button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:var(--bg);font-size:20px}
+</style>
+<section class="band" id="metodo">
+<div class="wrap">
+  <h2 style="margin-bottom:18px">Cómo funciona</h2>
+  <div class="steps">
+    <div><h3>Goles y goles esperados</h3><p>Un modelo Dixon-Coles estima el ataque y la defensa de cada equipo con los partidos de Liga desde 2019, mezclando a partes iguales los goles y los goles esperados (xG), que miden la calidad de las ocasiones. Lo reciente pesa más: un partido de hace un año cuenta la mitad.</p></div>
+    <div><h3>Cada marcador posible</h3><p>Con esas fuerzas y la ventaja de jugar en casa calcula la probabilidad de cada resultado, del 0-0 al 10-10, y juega los partidos que faltan 100.000 veces con los desempates del reglamento.</p></div>
+    <div><h3>En directo</h3><p>Antes de cada partido calcula cómo quedaría la Liga si gana el local, si empatan o si gana el visitante. Mientras se juega, las cifras oficiales no se tocan; al acabar, reajusta el modelo y vuelve a simular.</p></div>
+    <div><h3>Lo que aún no sabe</h3><p>No conoce lesiones, sanciones ni fichajes, y trata la ventaja de local igual para todos. Con los favoritos muy claros se queda algo corto, y las casas de apuestas siguen afinando un poco más.</p></div>
+  </div>
+</div>
+</section>
+<footer class="band"><div class="wrap"><nav class="fnav"><a href="partido/index.html">Pronósticos de cada partido</a> · <a href="equipo/index.html">Probabilidades por equipo</a></nav>Simuliga. Las probabilidades son estimaciones de un modelo estadístico, no recomendaciones de apuesta. <span id="src"></span></div></footer>
+<div id="toast" role="status"><button type="button" id="tclose" aria-label="Cerrar">×</button><div id="tbody"></div></div>
+
+<script src="sim.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf1 = new Intl.NumberFormat('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const nf0 = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0});
+const nf2 = new Intl.NumberFormat('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const pct = p => p <= 0 ? '–' : p < 0.001 ? '<0,1 %' : p > 0.999 && p < 1 ? '>99,9 %' : nf1.format(100 * p) + ' %';
+const pct0 = p => p <= 0 ? '–' : p < 0.005 ? '<1 %' : p > 0.995 && p < 1 ? '>99 %' : nf0.format(100 * p) + ' %';
+const pp = d => (d >= 0 ? '+' : '−') + nf1.format(Math.abs(100 * d));
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fdate = s => { const [y, m, d] = s.split('-').map(Number); return d + ' ' + MES[m - 1]; };
+const MET = {title: 'campeón', top4: 'top 4', releg: 'desciende'};
+const TEAMCOL = {BAR: 'var(--BAR)', RMA: 'var(--RMA)', ATM: 'var(--ATM)'};
+const SHORT = {BAR: 'Barça', RMA: 'Madrid', ATM: 'Atlético'};
+const art = id => (id === 'RSO' ? 'La ' : 'El ') + (SHORT[id] || D.names[id]);
+const tip = $('#tip');
+const showTip = (html, x, y) => { tip.innerHTML = html; tip.style.opacity = 1; const w = tip.offsetWidth; tip.style.left = Math.min(x + 14, innerWidth - w - 8) + 'px'; tip.style.top = (y + 14) + 'px'; };
+const hideTip = () => { tip.style.opacity = 0; };
+
+let D0 = null, D = null, live = null, demo = null, P = null;
+const get = u => fetch(u + '?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r : fetch(u)).catch(() => fetch(u));
+const nm = id => SHORT[id] || (D && D.names[id]) || id;
+
+get('data.json').then(r => r.json()).then(d => { D0 = D = d; renderAll(); reliability(); shareBox(); poll(); setInterval(poll, 30000); setInterval(renderLive, 20000);
+    if (/^#equipo-/.test(location.hash)) $('#equipo').scrollIntoView(); else applyScenarioHash(); scenarioReady = true; })
+  .catch(e => { $('#meta').textContent = 'No se pudieron cargar los datos (' + e.message + ').'; });
+
+function renderAll() {
+  const byId = {}; D.teams.forEach(t => byId[t.id] = t);
+  const evo = D.evolution, prev = evo[evo.length - 2];
+  const lead = [...D.teams].sort((a, b) => b.title - a.title), L = lead[0];
+  $('#h1').textContent = `${art(L.id)} gana la Liga en ${nf0.format(100 * L.title)} de cada 100 temporadas simuladas`;
+  const gen = D.generated ? new Date(D.generated) : null, hm = gen && !D.demo ? `, ${gen.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid'})}` : '';
+  $('#meta').textContent = `LaLiga ${esc(D.season || '2026-27')} · ${D.demo ? 'DEMO · ' : ''}datos oficiales del ${fdate(D.updated)}${hm} · ${D.matches_played} partidos jugados, ${D.matches_left} por jugar · ${nf0.format(D.n_sims)} simulaciones`;
+  const top3 = lead.slice(0, 3).map(t => t.id);
+  $('#figs').innerHTML = top3.map(id => { const d = prev ? byId[id].title - prev.title[id] : 0;
+    return `<div style="--c:${TEAMCOL[id] || 'var(--bmut)'}"><span>${esc(D.names[id])}</span><strong>${pct(byId[id].title)}</strong><em>${prev ? pp(d) + ' puntos desde el ' + fdate(prev.date) : ''}</em></div>`; }).join('');
+  $('#leg').innerHTML = top3.map(id => `<span><i style="background:${TEAMCOL[id] || 'var(--bmut)'}"></i>${esc(D.names[id])}</span>`).join('') + '<span>Probabilidad de ser campeón, recalculada en cada actualización solo con lo que se sabía entonces</span>';
+  evoIds = top3; drawEvo();
+  jornada(); cambios(); table(); team(); whatIf(); aciertos(); widgetBox(); renderLive();
+  $('#src').textContent = `Modelo ajustado con ${nf0.format(D.model.fit_matches)} partidos de Liga (xG en ${D.model.xg_current} de los ${D.matches_played} de esta temporada). Resultados verificados con la clasificación oficial.`;
+}
+
+/* ---------- gráfica de evolución ---------- */
+let evoIds = [];
+const evoBox = $('#evo'), evoSvg = evoBox.querySelector('svg');
+function drawEvo() {
+  if (!D) return;
+  const E = D.evolution, ids = evoIds, t0 = Date.parse(E[0].date), t1 = Date.parse(E[E.length - 1].date);
+  const W = evoBox.clientWidth, H = evoBox.clientHeight, m = {l: 44, r: 112, t: 14, b: 30};
+  const x = d => m.l + (Date.parse(d) - t0) / Math.max(1, t1 - t0) * (W - m.l - m.r), y = p => m.t + (1 - p) * (H - m.t - m.b);
+  let g = '';
+  [0, .25, .5, .75, 1].forEach(v => { g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff" stroke-opacity=".12"/><text x="${m.l - 8}" y="${y(v) + 5}" text-anchor="end">${v * 100}%</text>`; });
+  { const a = new Date(t0); let mo = a.getUTCMonth() + 1, yr = a.getUTCFullYear(), i = 0;
+    for (;;) { if (mo > 11) { mo = 0; yr++; } const ts = Date.UTC(yr, mo, 1); if (ts > t1) break;
+      if (!(W < 520 && i % 2)) g += `<text x="${m.l + (ts - t0) / (t1 - t0) * (W - m.l - m.r)}" y="${H - 8}" text-anchor="middle">${MES[mo]}</text>`; mo++; i++; } }
+  (D.annotations || []).forEach((a, i) => { const cx = x(a.date);
+    g += `<line x1="${cx}" x2="${cx}" y1="${m.t}" y2="${H - m.b}" stroke="#ffffff" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="${cx + 6}" y="${y(.47 - .1 * i)}" style="fill:var(--bink)">${esc(W < 560 ? a.short : a.text)}</text>`; });
+  const ends = [];
+  ids.forEach(id => {
+    const pts = E.map(e => [x(e.date), y(e.title[id] || 0)]);
+    g += `<polyline fill="none" stroke="${TEAMCOL[id] || 'var(--bmut)'}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/>`;
+    const lp = pts[pts.length - 1]; g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="4.5" fill="${TEAMCOL[id] || 'var(--bmut)'}" stroke="var(--band)" stroke-width="2"/>`;
+    ends.push({id, y: lp[1], x: lp[0], p: E[E.length - 1].title[id] || 0});
+  });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 18) ends[i].y = ends[i - 1].y + 18;
+  ends.forEach(e => { g += `<text x="${e.x + 10}" y="${e.y + 5}" style="fill:var(--bink)">${esc(nm(e.id))} ${pct(e.p)}</text>`; });
+  g += `<line id="cross" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="#ffffff" stroke-opacity="0"/><rect x="${m.l}" y="0" width="${Math.max(0, W - m.l - m.r)}" height="${H}" fill="transparent" id="hit"/>`;
+  evoSvg.innerHTML = g;
+  const hit = evoSvg.querySelector('#hit'), cr = evoSvg.querySelector('#cross');
+  hit.onmousemove = ev => {
+    const r = evoSvg.getBoundingClientRect(), px = ev.clientX - r.left;
+    let k = 0, best = 1e9; E.forEach((e, i) => { const dd = Math.abs(x(e.date) - px); if (dd < best) { best = dd; k = i; } });
+    const e = E[k]; cr.setAttribute('x1', x(e.date)); cr.setAttribute('x2', x(e.date)); cr.setAttribute('stroke-opacity', '.5');
+    showTip(`<b>${fdate(e.date)}</b> · ${e.played} partidos jugados<br>` + ids.map(id => `${esc(nm(id))}: ${pct(e.title[id] || 0)}`).join('<br>'), ev.clientX, ev.clientY);
+  };
+  hit.onmouseleave = () => { hideTip(); cr.setAttribute('stroke-opacity', '0'); };
+}
+const evoRO = new ResizeObserver(drawEvo); evoRO.observe(evoBox);
+
+/* ---------- estado de cada partido ---------- */
+function mstate(f) {
+  const L = live && live.matches ? live.matches.find(m => m.h === f.h && m.a === f.a) : null;
+  if (L) {
+    if (L.status === 'IN_PLAY' || L.status === 'PAUSED') return {s: 'live', sc: L.score, min: L.minute, ht: L.status === 'PAUSED'};
+    if (L.status === 'FINISHED') return {s: 'ft', sc: L.score};
+    if (L.status === 'POSTPONED' || L.status === 'SUSPENDED') return {s: 'off'};
+  }
+  const ko = f.utc ? Date.parse(f.utc) : NaN, now = Date.now();
+  if (isNaN(ko) || now < ko) return {s: 'pre'};
+  if (now < ko + 115 * 60000) return {s: 'live', sc: null, est: true};
+  return {s: 'ft', sc: null, est: true};
+}
+const tv = (id, m) => (D.teams.find(t => t.id === id) || {})[m] || 0;
+const outIdx = sc => sc ? (sc[0] > sc[1] ? 0 : sc[0] === sc[1] ? 1 : 2) : -1;
+
+/* ---------- probabilidades en directo ----------
+   Con el marcador y el minuto de cada partido en juego: 1X2 del partido y cómo quedaría la Liga
+   si todo sigue su curso. Se simula en el navegador con los mismos números aleatorios que la
+   referencia, así que la diferencia es solo el efecto del marcador. */
+const LIVE_N = 10000; let liveCache = {key: null, res: null}, liveBase = null;
+function liveState() {
+  if (!D || !P) return null;
+  const ons = D.fixtures.map((f, k) => ({f, k, st: mstate(f)})).filter(x => x.st.s === 'live' && x.st.sc && x.st.min != null);
+  if (!ons.length) return null;
+  const tag = D.played_hash + (D.demo ? 'd' : ''), key = tag + '|' + ons.map(x => `${x.k}:${x.st.sc}:${Math.floor(x.st.min / 5)}`).join('|');
+  if (liveCache.key === key) return liveCache.res;
+  const forcedL = {}, mp = {};
+  ons.forEach(x => {
+    const M = LigaSim.inplayMatrix(x.f.lam, x.f.nu, x.st.min, x.st.sc); forcedL[x.k] = LigaSim.cdfFromMatrix(M);
+    const p = [0, 0, 0]; for (let i = 0; i < M.length; i++) { const a = Math.floor(i / 11), b = i % 11; p[a > b ? 0 : a === b ? 1 : 2] += M[i]; } mp[x.k] = p;
+  });
+  if (!liveBase || liveBase.tag !== tag) liveBase = {tag, r: LigaSim.simulate(P, {}, LIVE_N, 21)};
+  const r1 = LigaSim.simulate(P, forcedL, LIVE_N, 21), adj = {};
+  D.teams.forEach(t => { adj[t.id] = {}; ['title', 'top4', 'releg'].forEach(m => adj[t.id][m] = Math.min(1, Math.max(0, t[m] + r1[t.id][m] - liveBase.r[t.id][m]))); });
+  liveCache = {key, res: {mp, adj, ons}};
+  return liveCache.res;
+}
+
+function jornada() {
+  const next = D.fixtures.filter(f => f.when), N = D.names;
+  if (next.length && next[0].round) $('#qt').textContent = `Jornada ${next[0].round}, en directo`;
+  const stk = {}; (D.stakes || []).forEach(s => stk[s.h + '-' + s.a] = s);
+  let h = '<div class="qh w">Fecha</div><div class="qh m">Partido</div><div class="qh r">1</div><div class="qh r">X</div><div class="qh r">2</div><div class="qh r">Marcador</div>';
+  next.forEach(f => {
+    const st = mstate(f), k = outIdx(st.sc), mx = f.p.indexOf(Math.max(...f.p));
+    const lab = st.s === 'live' ? `<span class="st live"><span class="dot"></span>${st.est ? 'En juego' : st.ht ? 'Descanso' : 'En juego' + (st.min ? ' · ' + st.min + '′' : '')}</span>`
+      : st.s === 'ft' ? `<span class="st"><span class="spin" aria-hidden="true"></span>${st.est ? 'Terminado' : 'Final'} · recalculando</span>` : st.s === 'off' ? '<span class="st">Aplazado</span>' : esc(f.when);
+    const score = st.sc ? `<span class="sc">${st.sc[0]}-${st.sc[1]}</span>` : `<span class="dl">más prob. ${esc(f.likely)}</span>`;
+    h += `<div class="when m0">${lab}</div><div class="mt m0">${esc(N[f.h])} – ${esc(N[f.a])}</div>` +
+      f.p.map((p, i) => `<div class="pc m0 ${i === mx ? 'max' : ''}" style="--p:${(100 * p).toFixed(1)}%"><span>${nf0.format(100 * p)} %</span></div>`).join('') +
+      `<div class="r m0">${score}</div>`;
+    const s = stk[f.h + '-' + f.a], kf = D.fixtures.indexOf(f), LS = liveState();
+    if (LS && LS.mp[kf]) {
+      h += `<div class="sk e"></div><div class="sk l lv">Ahora, con el ${st.sc[0]}-${st.sc[1]} y lo que queda</div>` + LS.mp[kf].map((v, i) => `<div class="sk skv lv ${i === LS.mp[kf].indexOf(Math.max(...LS.mp[kf])) ? 'on' : ''}">${pct0(v)}</div>`).join('') + '<div class="sk e"></div>';
+      if (s && s.key.length) h += `<div class="sk e"></div><div class="sk l sc6 lv">Si sigue así: ${s.key.slice(0, 2).map(l => `${esc(nm(l.team))} ${MET[l.metric]} ${pct(LS.adj[l.team][l.metric])} (antes ${pct(tv(l.team, l.metric))})`).join(' · ')}</div>`;
+    }
+    const M = LigaSim.scoreMatrix(f.lam, f.nu, D.model.rho), cells = [];
+    for (let i = 0; i < M.length; i++) cells.push([M[i], Math.floor(i / 11), i % 11]);
+    cells.sort((x, y) => y[0] - x[0]);
+    h += `<div class="sk e"></div><div class="sk l sc6">Goles esperados ${nf1.format(f.lam)} – ${nf1.format(f.nu)} · marcadores más probables: ${cells.slice(0, 4).map(c => c[1] + '-' + c[2] + ' ' + nf0.format(100 * c[0]) + ' %').join(', ')}</div>`;
+    (s ? s.key.slice(0, 2) : []).forEach(l => {
+      h += `<div class="sk e"></div><div class="sk l">${esc(nm(l.team))} ${MET[l.metric]}</div>` + l.v.map((v, i) => `<div class="sk skv ${i === k ? 'on' : ''}">${pct0(v)}</div>`).join('') + `<div class="sk e"></div>`;
+    });
+  });
+  $('#qn').innerHTML = h;
+  const ap = D.fixtures.filter(f => f.status === 'aplazado');
+  $('#qnote').textContent = 'Las líneas de debajo de cada partido dicen cómo queda cada equipo si gana el local (1), si empatan (X) o si gana el visitante (2). Durante el partido se resalta el escenario del marcador actual.' +
+    (ap.length ? ` Pendiente de nueva fecha: ${ap.map(f => N[f.h] + ' – ' + N[f.a]).join(', ')}.` : '');
+}
+
+/* ---------- barra de directo ---------- */
+function liveLine() {
+  const LS = liveState(); if (!LS) return '';
+  const stk = {}; (D.stakes || []).forEach(s => stk[s.h + '-' + s.a] = s);
+  const lines = LS.ons.map(x => (stk[x.f.h + '-' + x.f.a] || {key: []}).key[0]).filter(Boolean).sort((a, b) => b.swing - a.swing);
+  if (!lines.length) return '';
+  const l = lines[0];
+  return `Ahora mismo, si todo sigue su curso: ${esc(nm(l.team))} ${MET[l.metric]} ${pct(LS.adj[l.team][l.metric])} (antes del partido ${pct(tv(l.team, l.metric))}). `;
+}
+function renderLive() {
+  if (!D) return;
+  const next = D.fixtures.filter(f => f.when).map(f => ({f, st: mstate(f)}));
+  const on = next.filter(x => x.st.s === 'live'), ft = next.filter(x => x.st.s === 'ft');
+  const tag = demo ? '<span class="tag">Demo · partido inventado</span>' : '';
+  let t;
+  if (demo && demo.phase === 'recalc') t = `<span class="spin" aria-hidden="true"></span><b>Final: ${esc(D.names[demo.f.h])} ${demo.sc[0]}-${demo.sc[1]} ${esc(D.names[demo.f.a])} · recalculando con los nuevos datos</b>${tag}<small>En la web real reajustamos el modelo y volvemos a simular 100.000 temporadas: puede tardar unos minutos (hasta 15). La página se actualiza sola.</small>`;
+  else if (on.length) t = (ft.length ? `<small style="margin-bottom:4px"><span class="spin" aria-hidden="true"></span>Recalculando tras ${ft.map(x => esc(nm(x.f.h)) + (x.st.sc ? ` ${x.st.sc[0]}-${x.st.sc[1]} ` : ' – ') + esc(nm(x.f.a))).join(', ')}: puede tardar unos minutos.</small>` : '') + `<span class="dot"></span><b>En directo: ${on.map(x => esc(nm(x.f.h)) + (x.st.sc ? ` ${x.st.sc[0]}-${x.st.sc[1]} ` : ' – ') + esc(nm(x.f.a)) + (x.st.min ? ` (${x.st.min}′)` : '')).join(' · ')}</b>${tag}<small>${liveLine()}Las cifras oficiales son las de antes del partido y se recalculan al terminar. El marcador puede llevar unos minutos de retraso.</small>`;
+  else if (ft.length) t = `<span class="spin" aria-hidden="true"></span><b>${ft.some(x => x.st.sc) ? 'Final' : 'Terminado'}: ${ft.map(x => esc(nm(x.f.h)) + (x.st.sc ? ` ${x.st.sc[0]}-${x.st.sc[1]} ` : ' – ') + esc(nm(x.f.a))).join(' · ')} · recalculando con los nuevos datos</b><small>Estamos reajustando el modelo y volviendo a simular 100.000 temporadas. Puede tardar unos minutos (hasta 15); no hace falta recargar, la página se actualiza sola.</small>`;
+  else {
+    const n = next.filter(x => x.st.s === 'pre').sort((a, b) => (a.f.utc || '') < (b.f.utc || '') ? -1 : 1)[0];
+    if (n) { const ms = Date.parse(n.f.utc) - Date.now(), dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5), mm = Math.floor(ms % 36e5 / 6e4);
+      t = `<b>Próximo partido: ${esc(D.names[n.f.h])} – ${esc(D.names[n.f.a])}</b>${tag}<small>${esc(n.f.when)} · empieza en ${dd ? dd + ' d ' : ''}${hh} h ${mm} min. Durante los partidos verás aquí el marcador.</small>`; }
+    else t = `<b>No hay partidos programados en los próximos días.</b>${tag}`;
+  }
+  if (D.demo && !demo) t += '<small>Estás viendo los datos de la demo.</small>';
+  $('#livetxt').innerHTML = t;
+  $('#demo').textContent = demo || D.demo ? 'Volver a los datos reales' : 'Ver demo del directo';
+  jornada();
+}
+
+/* Directo al minuto (opcional): si hay servicio propio y algún partido está en su horario, se lee de ahí;
+   si no, o si falla, del live.json de la web (se actualiza cada 5-15 minutos). */
+function inWindow() {
+  const now = Date.now();
+  return D.fixtures.some(f => { const ko = f.utc ? Date.parse(f.utc) : NaN; return !isNaN(ko) && now > ko - 10 * 6e4 && now < ko + 150 * 6e4; });
+}
+async function fastLive() {
+  if (!D.live_url || !D.fd_teams || !inWindow()) return null;
+  const r = await fetch(D.live_url, {cache: 'no-store'}); if (!r.ok) return null;
+  const j = await r.json(), T = D.fd_teams;
+  const matches = (j.matches || []).map(m => ({h: T[m.hid], a: T[m.aid], status: m.status, utc: m.utc, score: m.score, minute: m.minute})).filter(m => m.h && m.a);
+  return matches.length ? {matches, updated: j.updated} : null;
+}
+async function poll() {
+  if (demo || (D && D.demo)) return;
+  let fast = null;
+  try { fast = await fastLive(); if (fast) live = fast; } catch (e) { /* el servicio rápido no responde: seguimos con live.json */ }
+  if (!fast) try { const r = await get('live.json'); if (r.ok) live = await r.json(); } catch (e) { /* sin directo: se usa el horario */ }
+  try {
+    const r = await get('data.json');
+    if (r.ok) { const nd = await r.json(); if (nd.played_hash !== D0.played_hash) { const old = D0; D0 = D = nd; renderAll(); shareBox(); toast(old, nd); return; } }
+  } catch (e) { /* seguimos con los datos actuales */ }
+  renderLive();
+}
+
+/* ---------- aviso de datos nuevos ---------- */
+function diffs(a, b) {
+  const A = {}; a.teams.forEach(t => A[t.id] = t); const out = [];
+  b.teams.forEach(t => ['title', 'top4', 'releg'].forEach(m => { if (A[t.id]) { const d = t[m] - A[t.id][m]; if (Math.abs(d) >= 0.005) out.push({team: t.id, metric: m, before: A[t.id][m], after: t[m], d}); } }));
+  return out.sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+}
+function toast(a, b) {
+  const old = new Set(a.played.map(m => m.h + '-' + m.a)), nw = b.played.filter(m => !old.has(m.h + '-' + m.a));
+  const ds = diffs(a, b).slice(0, 3);
+  const at = b.generated && !b.demo ? ' · ' + new Date(b.generated).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid'}) : '';
+  $('#tbody').innerHTML = `<b>${b.demo ? 'Nuevos datos (demo)' : 'Nuevos datos oficiales' + at}</b>${nw.map(m => esc(b.names[m.h]) + ' ' + m.hg + '-' + m.ag + ' ' + esc(b.names[m.a])).join(' · ')}` +
+    `<ul>${ds.map(x => `<li>${esc(nm(x.team))} ${MET[x.metric]}: ${pct(x.before)} → ${pct(x.after)}</li>`).join('')}</ul>`;
+  $('#toast').style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').style.display = 'none', 15000);
+}
+$('#tclose').onclick = () => $('#toast').style.display = 'none';
+
+/* ---------- últimos cambios ---------- */
+function cambios() {
+  const C = D.changes;
+  if (!C) { $('#cambios').hidden = true; return; } $('#cambios').hidden = false;
+  $('#ct').textContent = C.demo ? 'Lo que cambió con el partido de la demo' : `Lo que cambió desde el ${fdate(C.since)}`;
+  $('#cl').textContent = `${C.results.length} resultado${C.results.length === 1 ? '' : 's'} nuevo${C.results.length === 1 ? '' : 's'}. Estos son los movimientos más grandes en las probabilidades de título, top 4 y descenso.`;
+  $('#res').innerHTML = C.results.map(m => `<span>${esc(D.names[m.h])} ${m.hg}-${m.ag} ${esc(D.names[m.a])}</span>`).join('');
+  $('#mv').innerHTML = C.deltas.slice(0, 8).map(x => `<span class="tm">${esc(nm(x.team))}</span><span class="ft">${MET[x.metric]}: ${pct(x.before)} → ${pct(x.after)}</span><span class="d">${pp(x.d)}</span>`).join('');
+}
+
+/* ---------- tabla ---------- */
+function table() {
+  $('#tb').innerHTML = D.teams.map((t, i) => {
+    const cells = t.pos.map((p, k) => `<i style="--p:${Math.round(Math.sqrt(p) * 100)}%" data-t="${esc(t.name)}" data-k="${k + 1}" data-p="${p}"></i>`).join('');
+    return `<tr class="${i === 3 ? 'z4' : i === 16 ? 'z17' : ''}"><td class="l num">${i + 1}</td><td class="l tm"><a href="#equipo-${esc(t.id.toLowerCase())}" style="color:inherit">${esc(t.name)}</a></td><td class="num">${t.pj}</td><td class="num strong">${t.pts}</td>
+      <td class="num">${t.xgf != null ? nf2.format(t.xgf) : ''}</td><td class="num">${t.xga != null ? nf2.format(t.xga) : ''}</td>
+      <td class="num">${nf1.format(t.xpts)} <span class="rng">(${t.p10}–${t.p90})</span></td>
+      <td class="num ${t.title > .5 ? 'strong' : ''}">${pct(t.title)}</td><td class="num ${t.top4 > .5 ? 'strong' : ''}">${pct(t.top4)}</td><td class="num ${t.releg > .5 ? 'strong' : ''}">${pct(t.releg)}</td>
+      <td class="l"><div class="hs">${cells}</div></td></tr>`;
+  }).join('');
+}
+$('#tb').addEventListener('mousemove', ev => { const c = ev.target.closest('.hs i'); if (!c) return hideTip();
+  showTip(`${esc(c.dataset.t)} acaba <b>${c.dataset.k}.º</b> en el ${pct(+c.dataset.p)} de las simulaciones`, ev.clientX, ev.clientY); });
+$('#tb').addEventListener('mouseleave', hideTip);
+
+/* ---------- tu equipo ---------- */
+let teamId = null;
+function pickTeam() {
+  const h = (location.hash.match(/^#equipo-([a-z]{3})$/) || [])[1];
+  if (h && D.teams.some(t => t.id === h.toUpperCase())) return h.toUpperCase();
+  if (teamId && D.teams.some(t => t.id === teamId)) return teamId;
+  try { const v = localStorage.getItem('simuliga-equipo'); if (v && D.teams.some(t => t.id === v)) return v; } catch (e) { /* sin almacenamiento */ }
+  return D.teams[0].id;
+}
+function team() {
+  teamId = pickTeam();
+  const t = D.teams.find(x => x.id === teamId), pos = D.teams.indexOf(t) + 1, N = D.names;
+  $('#tsel').innerHTML = [...D.teams].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(x => `<option value="${esc(x.id)}" ${x.id === teamId ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('#eqt').textContent = `${t.name}: ${pos}.º con ${t.pts} puntos`;
+  const best = t.pos.indexOf(Math.max(...t.pos)) + 1;
+  $('#eqk').innerHTML = [[pct(t.title), 'Campeón'], [pct(t.top4), 'Top 4 (Champions)'], [pct(t.releg), 'Desciende'], [nf1.format(t.xpts), `Puntos finales (${t.p10}–${t.p90})`], [best + '.º', 'Puesto más probable'], [`${nf2.format(t.xgf)} / ${nf2.format(t.xga)}`, 'Goles esperados a favor / en contra por partido']]
+    .map(([v, l]) => `<div><strong>${v}</strong><span>${l}</span></div>`).join('');
+  const mx = Math.max(...t.pos);
+  $('#pd').innerHTML = t.pos.map((p, k) => `<i class="${k + 1 === best ? 'top' : ''}" style="height:${(100 * p / mx).toFixed(1)}%" data-k="${k + 1}" data-p="${p}"></i>`).join('');
+  $('#pdl').innerHTML = t.pos.map((p, k) => `<span>${k + 1}</span>`).join('');
+  drawTeamEvo();
+  // calendario restante y su dificultad (fuerza media del rival según el modelo)
+  const str = {}; D.teams.forEach(x => str[x.id] = x.xgf - x.xga);
+  const left = id => D.fixtures.filter(f => f.h === id || f.a === id);
+  const diff = id => { const L = left(id); return L.length ? L.reduce((s, f) => s + str[f.h === id ? f.a : f.h], 0) / L.length : 0; };
+  const rank = D.teams.map(x => [x.id, diff(x.id)]).sort((a, b) => b[1] - a[1]).findIndex(r => r[0] === teamId) + 1;
+  const L = left(teamId).sort((a, b) => (a.utc || a.date || '9') < (b.utc || b.date || '9') ? -1 : 1);
+  const xp = L.reduce((s, f) => { const p = f.h === teamId ? f.p : [f.p[2], f.p[1], f.p[0]]; return s + 3 * p[0] + p[1]; }, 0);
+  $('#fxt').textContent = `Lo que le queda: ${L.length} partidos`;
+  $('#fxs').textContent = `Según el modelo sumará unos ${nf0.format(xp)} puntos más. Su calendario es el ${rank}.º más difícil de los 20 por la fuerza de los rivales que le faltan.`;
+  $('#fx').innerHTML = '<span class="h">Fecha</span><span class="h">Rival</span><span class="h n">Gana</span><span class="h n">Empata</span><span class="h n">Pierde</span><span class="h n xp">Pts esp.</span>' +
+    L.slice(0, 10).map(f => { const home = f.h === teamId, p = home ? f.p : [f.p[2], f.p[1], f.p[0]];
+      return `<hr><span class="d">${f.status === 'aplazado' ? 'aplazado' : f.date ? fdate(f.date) : 'por fijar'}</span><span>${home ? '' : 'en '}${esc(N[home ? f.a : f.h])}${home ? ' (casa)' : ''}</span>` +
+        p.map(v => `<span class="n">${nf0.format(100 * v)} %</span>`).join('') + `<span class="n xp">${nf1.format(3 * p[0] + p[1])}</span>`; }).join('');
+  $('#fxm').textContent = L.length > 10 ? `Y ${L.length - 10} partidos más. Las fechas lejanas pueden cambiar.` : '';
+}
+const tevoBox = $('#tevo'), tevoSvg = tevoBox.querySelector('svg');
+function drawTeamEvo() {
+  if (!D || !teamId) return;
+  const E = D.evolution.filter(e => e.top4 && e.releg), id = teamId, W = tevoBox.clientWidth, H = tevoBox.clientHeight;
+  if (E.length < 2) { tevoSvg.innerHTML = ''; return; }
+  const ser = [['title', 'Campeón', 'var(--mt)'], ['top4', 'Top 4', 'var(--m4)'], ['releg', 'Desciende', 'var(--mr)']].filter(([k]) => E.some(e => e[k][id] >= 0.05 && e[k][id] < 0.995));
+  const t0 = Date.parse(E[0].date), t1 = Date.parse(E[E.length - 1].date), m = {l: 44, r: 128, t: 10, b: 24};
+  const x = d => m.l + (Date.parse(d) - t0) / Math.max(1, t1 - t0) * (W - m.l - m.r), y = p => m.t + (1 - p) * (H - m.t - m.b);
+  let g = '';
+  [0, .5, 1].forEach(v => { g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${y(v) + 5}" text-anchor="end">${v * 100}%</text>`; });
+  const ends = [];
+  ser.forEach(([k, lab, col]) => { const pts = E.map(e => [x(e.date), y(e[k][id] || 0)]);
+    g += `<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p.join(',')).join(' ')}"/>`;
+    const lp = pts[pts.length - 1]; g += `<circle cx="${lp[0]}" cy="${lp[1]}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`; ends.push({y: lp[1], x: lp[0], t: `${lab} ${pct0(E[E.length - 1][k][id] || 0)}`}); });
+  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
+  ends.forEach(e => { g += `<text x="${e.x + 9}" y="${e.y + 5}" style="fill:var(--ink)">${esc(e.t)}</text>`; });
+  g += `<text x="${m.l}" y="${H - 4}">${fdate(E[0].date)}</text><text x="${W - m.r}" y="${H - 4}" text-anchor="end">${fdate(E[E.length - 1].date)}</text>`;
+  tevoSvg.innerHTML = g;
+  $('#tleg').innerHTML = ser.length ? ser.map(([k, lab, col]) => `<span><i style="background:${col}"></i>${lab}</span>`).join('') : '<span>Ni el título, ni la Champions ni el descenso han pasado del 5 % en toda la temporada.</span>';
+}
+const tevoRO = new ResizeObserver(drawTeamEvo); tevoRO.observe(tevoBox);
+$('#tsel').onchange = ev => { teamId = ev.target.value; try { localStorage.setItem('simuliga-equipo', teamId); } catch (e) { /* sin almacenamiento */ } history.replaceState(null, '', '#equipo-' + teamId.toLowerCase()); team(); };
+addEventListener('hashchange', () => { if (/^#equipo-/.test(location.hash) && D) { teamId = null; team(); $('#equipo').scrollIntoView(); } });
+$('#pd').addEventListener('mousemove', ev => { const c = ev.target.closest('i'); if (!c) return hideTip(); showTip(`Acaba <b>${c.dataset.k}.º</b> en el ${pct(+c.dataset.p)} de las simulaciones`, ev.clientX, ev.clientY); });
+$('#pd').addEventListener('mouseleave', hideTip);
+
+/* ---------- ¿Y si…? ---------- */
+const forced = {}; let wlist = [], presets = [], wtimer = null;
+function whatIf() {
+  const N = D.names; P = LigaSim.prepare(D); Object.keys(forced).forEach(k => delete forced[k]);
+  wlist = D.fixtures.map((f, k) => ({...f, k})).filter(f => f.when);
+  (D.marquee || []).forEach(mq => { const [h, a] = mq.split('-'); const k = D.fixtures.findIndex(x => x.h === h && x.a === a); if (k >= 0) wlist.push({...D.fixtures[k], k}); });
+  const lbl = {H: '1', D: 'X', A: '2'};
+  $('#mlist').innerHTML = wlist.map(f => `<div class="mrow"><div><b>${esc(N[f.h])} – ${esc(N[f.a])}</b><small>${f.when ? esc(f.when) : 'Jornada ' + f.round + ' · ' + fdate(f.date)} · modelo ${f.p.map(p => nf0.format(100 * p)).join(' / ')} %</small></div>
+    <div class="seg" role="group" aria-label="Resultado ${esc(N[f.h])} – ${esc(N[f.a])}" data-k="${f.k}">${['', 'H', 'D', 'A'].map(o => `<button type="button" id="b${f.k}${o || 'auto'}" data-o="${o}" aria-pressed="${o === ''}">${o ? lbl[o] : 'Auto'}</button>`).join('')}</div></div>`).join('');
+  const S1 = D.teams[0].id, S2 = D.teams[1].id;
+  const nx = wlist.find(f => f.when && (f.h === S1 || f.a === S1)), duel = D.fixtures.findIndex(f => (f.h === S1 && f.a === S2) || (f.h === S2 && f.a === S1));
+  presets = [['Todo según el modelo', {}]];
+  if (duel >= 0) presets.push([`El ${nm(S2)} gana al ${nm(S1)}`, {[duel]: D.fixtures[duel].h === S2 ? 'H' : 'A'}]);
+  if (nx) presets.push([`El ${nm(S1)} empata contra el ${nm(nx.h === S1 ? nx.a : nx.h)}`, {[nx.k]: 'D'}]);
+  if (nx && duel >= 0) presets.push([`El ${nm(S1)} pierde su próximo partido y el duelo directo`, {[nx.k]: nx.h === S1 ? 'A' : 'H', [duel]: D.fixtures[duel].h === S2 ? 'H' : 'A'}]);
+  $('#presets').innerHTML = presets.map((p, i) => `<button type="button" id="pre${i}" data-i="${i}">${esc(p[0])}</button>`).join('');
+  runWhatIf();
+}
+$('#presets').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; Object.keys(forced).forEach(k => delete forced[k]); Object.assign(forced, presets[+b.dataset.i][1]); syncSeg(); runWhatIf(); };
+$('#mlist').onclick = ev => { const b = ev.target.closest('.seg button'); if (!b) return; const k = b.parentElement.dataset.k; if (b.dataset.o) forced[k] = b.dataset.o; else delete forced[k]; syncSeg(); runWhatIf(); };
+/* escenario en la dirección: #ysi-rmabar1-mcfbarx (local, visitante y 1/x/2) */
+const OC = {H: '1', D: 'x', A: '2'}, CO = {'1': 'H', x: 'D', '2': 'A'}; let scenarioReady = false;
+function scenarioHash() {
+  const parts = Object.entries(forced).map(([k, o]) => { const f = D.fixtures[+k]; return f ? (f.h + f.a).toLowerCase() + OC[o] : ''; }).filter(Boolean);
+  return parts.length ? '#ysi-' + parts.join('-') : '';
+}
+function applyScenarioHash() {
+  const m = location.hash.match(/^#ysi-([a-z0-9-]+)$/); if (!m || !D || D.demo) return false;
+  Object.keys(forced).forEach(k => delete forced[k]);
+  m[1].split('-').forEach(c => { if (c.length !== 7) return; const h = c.slice(0, 3).toUpperCase(), a = c.slice(3, 6).toUpperCase(), o = CO[c[6]];
+    const k = D.fixtures.findIndex(f => f.h === h && f.a === a); if (k >= 0 && o) forced[k] = o; });
+  syncSeg(); runWhatIf(); $('#ysi').scrollIntoView(); return true;
+}
+$('#ysilink').onclick = ev => { const u = location.href.split('#')[0] + scenarioHash();
+  navigator.clipboard.writeText(u).then(() => { $('#ysimsg').textContent = 'Enlace copiado'; }).catch(() => { $('#ysimsg').textContent = u; }); };
+addEventListener('hashchange', () => { if (/^#ysi-/.test(location.hash)) applyScenarioHash(); });
+function syncSeg() { document.querySelectorAll('.seg').forEach(g => { const v = forced[g.dataset.k] || ''; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.o === v))); }); }
+function renderWhatIf(res) {
+  const base = {}; D.teams.forEach(t => base[t.id] = t);
+  const rows = (ids, key) => ids.map(id => { const b = base[id][key], n = res ? res[id][key] : b, d = n - b;
+    return `<div class="orow"><span class="tm">${esc(D.names[id])}</span><div class="bar"><b style="width:${(100 * n).toFixed(1)}%"></b><u style="left:calc(${(100 * b).toFixed(1)}% - 1px)"></u></div><span class="num">${pct(n)}</span><span class="num dl">${res && Math.abs(d) >= 0.001 ? pp(d) : ''}</span></div>`; }).join('');
+  const pick = (key, k, min) => D.teams.filter(t => t[key] >= min || (res && res[t.id][key] >= min)).sort((a, b) => b[key] - a[key]).slice(0, k).map(t => t.id);
+  $('#o-title').innerHTML = rows(pick('title', 3, 0.001), 'title');
+  $('#o-top4').innerHTML = rows(pick('top4', 6, 0.05).filter(id => base[id].top4 < 0.999 || (res && res[id].top4 < 0.999)), 'top4');
+  $('#o-rel').innerHTML = rows(pick('releg', 6, 0.05), 'releg');
+  $('#sbar').textContent = 'Campeón: ' + pick('title', 3, 0.001).map(id => nm(id) + ' ' + pct(res ? res[id].title : base[id].title)).join(' · ');
+}
+function runWhatIf() {
+  clearTimeout(wtimer); const n = Object.keys(forced).length;
+  const sh = scenarioHash(); $('#shareysi').hidden = !sh; $('#ysimsg').textContent = '';
+  if (scenarioReady) try { if (sh && !D.demo) history.replaceState(null, '', sh); else if (!sh && /^#ysi-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* sin historial */ }
+  if (!n) { $('#status').textContent = `Probabilidades de partida (${nf0.format(D.n_sims)} temporadas).`; renderWhatIf(null); return; }
+  $('#status').textContent = 'Simulando 20.000 temporadas…';
+  wtimer = setTimeout(() => { const t = performance.now(), res = LigaSim.simulate(P, forced, 20000, 11);
+    $('#status').textContent = `${n} resultado${n > 1 ? 's' : ''} fijado${n > 1 ? 's' : ''} · 20.000 temporadas en ${nf1.format((performance.now() - t) / 1000)} s`; renderWhatIf(res); }, 30);
+}
+
+/* ---------- demo del directo ---------- */
+$('#demo').onclick = () => { if (demo || D.demo) { stopDemo(); D = D0; live = null; renderAll(); poll(); } else startDemo(); };
+function stopDemo() { if (demo) clearInterval(demo.iv); demo = null; }
+function startDemo() {
+  const next = D.fixtures.filter(f => f.when); if (!next.length) return;
+  const S1 = D.teams[0].id, f = next.find(x => x.h === S1 || x.a === S1) || next[0];
+  // marcador inventado: se sortea con las probabilidades del propio modelo
+  let seed = (Date.now() % 100000) + 7; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const M = LigaSim.scoreMatrix(f.lam, f.nu, D.model.rho); let u = R(), c = 0, cell = 0; for (; cell < M.length - 1; cell++) { c += M[cell]; if (c > u) break; }
+  const hg = Math.floor(cell / 11), ag = cell % 11, goals = [];
+  for (let i = 0; i < hg; i++) goals.push([1 + Math.floor(R() * 90), 0]); for (let i = 0; i < ag; i++) goals.push([1 + Math.floor(R() * 90), 1]);
+  goals.sort((a, b) => a[0] - b[0]);
+  demo = {f, sc: [0, 0], fin: [hg, ag], goals, min: 0, phase: 'live'};
+  live = {matches: [{h: f.h, a: f.a, status: 'IN_PLAY', score: [0, 0], minute: 0}]};
+  document.getElementById('jornada').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  demo.iv = setInterval(() => {
+    demo.min += 1; const L = live.matches[0];
+    demo.goals.filter(g => g[0] === demo.min).forEach(g => demo.sc[g[1]]++);
+    L.score = demo.sc.slice(); L.minute = demo.min; L.status = demo.min === 45 ? 'PAUSED' : 'IN_PLAY';
+    if (demo.min >= 90) { clearInterval(demo.iv); L.status = 'FINISHED'; demo.phase = 'recalc'; renderLive(); setTimeout(finishDemo, 2200); return; }
+    renderLive();
+  }, 280);
+  renderLive();
+}
+function finishDemo() {
+  const f = demo.f, [hg, ag] = demo.fin, old = D, D2 = JSON.parse(JSON.stringify(D));
+  D2.played.push({h: f.h, a: f.a, hg, ag});
+  D2.fixtures = D2.fixtures.filter(x => !(x.h === f.h && x.a === f.a)); D2.stakes = (D2.stakes || []).filter(s => !(s.h === f.h && s.a === f.a));
+  // antes y después con los mismos números aleatorios: la diferencia es solo el efecto del resultado
+  const r0 = LigaSim.simulate(LigaSim.prepare(D), {}, 20000, 5), r = LigaSim.simulate(LigaSim.prepare(D2), {}, 20000, 5);
+  const cl = v => Math.min(1, Math.max(0, v)), fix = (t, k) => cl(t[k] + r[t.id][k] - r0[t.id][k]);
+  D2.teams.forEach(t => { const x = r[t.id]; Object.assign(t, {title: fix(t, 'title'), top4: fix(t, 'top4'), releg: fix(t, 'releg'), pos: x.pos, xpts: t.xpts + x.xpts - r0[t.id].xpts, p10: x.p10, p90: x.p90});
+    [[f.h, hg, ag], [f.a, ag, hg]].forEach(([id, gf, gc]) => { if (t.id === id) { t.pj++; t.gf += gf; t.gc += gc; if (gf > gc) { t.g++; t.pts += 3; } else if (gf === gc) { t.e++; t.pts++; } else t.p++; } }); });
+  D2.teams.sort((a, b) => (b.pts - a.pts) || ((b.gf - b.gc) - (a.gf - a.gc)) || (b.gf - a.gf));
+  const dd = f.date || D2.updated;
+  D2.evolution.push({date: dd > D2.updated ? dd : D2.updated, played: D2.matches_played + 1, title: Object.fromEntries(D2.teams.map(t => [t.id, t.title]))});
+  D2.matches_played++; D2.matches_left--; D2.n_sims = 20000; D2.demo = true;
+  D2.changes = {since: D2.updated, demo: true, results: [{h: f.h, a: f.a, hg, ag}], deltas: diffs(old, D2)};
+  stopDemo(); live = null; D = D2; renderAll(); toast(old, D2);
+}
+
+/* ---------- cómo va acertando ---------- */
+function aciertos() {
+  const S = D.ledger; if (!S) { $('#aciertos').hidden = true; return; } $('#aciertos').hidden = false;
+  const N = D.names, f3 = v => v.toFixed(3).replace('.', ','), O = ['1', 'X', '2'];
+  const oc = r => r[0] > r[1] ? 0 : r[0] === r[1] ? 1 : 2;
+  $('#acl').textContent = `Antes de cada partido guardamos lo que dice el modelo y, al acabar, lo comparamos con lo que pasó. ${S.n} partidos puntuados.`;
+  $('#actiles').innerHTML = `<div class="us"><strong>${nf0.format(100 * S.fav_hit)} %</strong><span>Partidos en los que pasó lo que el modelo veía más probable</span></div>` +
+    `<div><strong>${f3(S.rps)}</strong><span>Error del modelo (RPS, más bajo es mejor)</span></div><div><strong>${f3(S.rps_base)}</strong><span>Error de la referencia: repartir según la media de la Liga</span></div>` +
+    (S.market ? `<div><strong>${f3(S.market.rps)}</strong><span>Casas de apuestas en los ${S.market.n} partidos con cuotas (modelo: ${f3(S.market.rps_model)})</span></div>` : '');
+  const row = (r, sur) => { const o = oc(r.result), fav = r.p.indexOf(Math.max(...r.p)), hit = o === fav;
+    return `<hr><span class="d">${fdate(r.date)}</span><span>${esc(N[r.h])} <b>${r.result[0]}-${r.result[1]}</b> ${esc(N[r.a])}</span><span class="n">${O[o]}: ${pct0(r.p[o])}</span>` +
+      (sur ? '<span></span>' : `<span class="${hit ? 'ok' : 'ko'}">${hit ? '✓ acierto' : '✗ fallo'}</span>`); };
+  $('#aclast').innerHTML = S.last.map(r => row(r, false)).join('');
+  $('#acsur').innerHTML = S.surprises.map(r => row(r, true)).join('');
+  $('#acnote').textContent = `Junto a cada resultado, la probabilidad que le daba el modelo. ${S.n_previa < S.n ? `Los ${S.n - S.n_previa} partidos anteriores al lanzamiento están reconstruidos: el modelo se reajustó cada semana usando solo lo que se sabía entonces. A partir de ahora, cada pronóstico se guarda antes de empezar el partido.` : ''}`;
+}
+
+/* ---------- para compartir ---------- */
+async function shareBox() {
+  try {
+    const r = await get('share/index.json'); if (!r.ok) return; const S = await r.json();
+    const txt = await (await get('share/resumen.txt')).text();
+    $('#sh').innerHTML = S.items.map((it, i) => `<figure><a href="share/${encodeURIComponent(it.file)}" target="_blank" rel="noopener"><img src="share/${encodeURIComponent(it.file)}" alt="${esc(it.title)}: ${esc(it.text)}" loading="lazy" width="1080" height="1350"></a>
+      <figcaption>${esc(it.text)}</figcaption><button type="button" data-i="${i}">Copiar texto</button></figure>`).join('');
+    $('#res-txt').textContent = txt;
+    const copy = (t, b) => navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = b.dataset.l, 1500); }).catch(() => { b.textContent = 'No se pudo copiar'; });
+    $('#sh').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; b.dataset.l = 'Copiar texto'; copy(S.items[+b.dataset.i].text, b); };
+    $('#copyres').onclick = ev => { ev.target.dataset.l = 'Copiar resumen'; copy(txt, ev.target); };
+    $('#shimg').hidden = false;
+  } catch (e) { /* sin imágenes: solo se ve el widget */ }
+}
+function widgetBox() {
+  const opts = [['titulo', 'Carrera por el título'], ['descenso', 'Lucha por no bajar']].concat([...D.teams].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(t => ['equipo-' + t.id.toLowerCase(), t.name]));
+  const cur = $('#wsel').value || 'titulo';
+  $('#wsel').innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
+  const upd = () => { const v = $('#wsel').value, base = location.href.split('#')[0].replace(/index\.html$/, '');
+    $('#wcode').value = `<iframe src="${base}widget.html#${v}" width="100%" height="300" style="border:0;max-width:480px" loading="lazy" title="Simuliga: probabilidades de LaLiga"></iframe>`;
+    $('#wprev').src = 'widget.html?v=' + encodeURIComponent(v) + '#' + v; };
+  $('#wsel').onchange = upd; upd();
+}
+$('#wcopy').onclick = ev => navigator.clipboard.writeText($('#wcode').value).then(() => { ev.target.textContent = 'Copiado'; setTimeout(() => ev.target.textContent = 'Copiar código', 1500); }).catch(() => { $('#wcode').select(); });
+
+/* ---------- fiabilidad ---------- */
+function reliability() {
+  const B = D0.backtest; if (!B) { $('#fiable').hidden = true; return; }
+  const f3 = v => v.toFixed(3).replace('.', ',');
+  $('#fl').textContent = `Reajustamos el modelo cada semana de 2023-24, 2024-25 y 2025-26 usando solo los partidos jugados hasta ese día y predijimos los ${nf0.format(B.n)} partidos siguientes, sin mirar el futuro. Medimos el error con el RPS: cuanto más bajo, mejor.`;
+  $('#tiles').innerHTML = `<div class="us"><strong>${f3(B.model.rps)}</strong><span>Simuliga (goles + xG)</span></div>` +
+    (B.goals_only ? `<div><strong>${f3(B.goals_only.rps)}</strong><span>El mismo modelo solo con goles</span></div>` : '') +
+    (B.market ? `<div><strong>${f3(B.market.rps)}</strong><span>Cuotas de cierre de las casas de apuestas</span></div>` : '') +
+    `<div><strong>${f3(B.baseline.rps)}</strong><span>Referencia: repartir según la media de la Liga</span></div>`;
+  const big = B.calibration_pooled.filter(c => c.pred > 0.7)[0];
+  $('#weak').textContent = (B.market ? `Las casas de apuestas, que mueven millones con información de última hora, siguen siendo algo más precisas; el xG recorta parte de esa distancia. ` : '') +
+    (big ? `Dónde falla: con favoritos muy claros se queda corto. Cuando dio entre el ${nf0.format(100 * big.lo)} y el ${nf0.format(100 * big.hi)} %, el favorito ganó el ${nf0.format(100 * big.obs)} % de las veces (${big.n} casos).` : '');
+  const box = $('#cal'), s = box.querySelector('svg'), C = B.calibration_pooled, nmax = Math.max(...C.map(c => c.n));
+  const draw = () => {
+    const W = box.clientWidth, H = box.clientHeight, m = {l: 52, r: 18, t: 16, b: 46};
+    const x = p => m.l + p * (W - m.l - m.r), y = p => m.t + (1 - p) * (H - m.t - m.b);
+    let g = '';
+    [0, .25, .5, .75, 1].forEach(v => { g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${y(v) + 5}" text-anchor="end">${v * 100}%</text><text x="${x(v)}" y="${H - 24}" text-anchor="middle">${v * 100}%</text>`; });
+    g += `<line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="${x(.5)}" y="${H - 4}" text-anchor="middle">Probabilidad que dio el modelo</text><text x="${x(0.02)}" y="${y(.93)}">Frecuencia real</text>`;
+    C.forEach(c => { g += `<circle cx="${x(c.pred)}" cy="${y(c.obs)}" r="${4 + 10 * Math.sqrt(c.n / nmax)}" fill="var(--heat)" fill-opacity=".85" stroke="var(--bg)" stroke-width="2" data-c='${JSON.stringify(c)}'/>`; });
+    s.innerHTML = g;
+  };
+  s.addEventListener('mousemove', ev => { const c = ev.target.closest('circle'); if (!c) return hideTip(); const d = JSON.parse(c.dataset.c);
+    showTip(`Dijo ${nf0.format(100 * d.pred)} % de media · ocurrió ${nf0.format(100 * d.obs)} % · ${d.n} casos`, ev.clientX, ev.clientY); });
+  s.addEventListener('mouseleave', hideTip);
+  const calRO = new ResizeObserver(draw); calRO.observe(box);
+  const label = {'Real Madrid': 'Real Madrid', 'Barcelona': 'Barça', 'Atlético Madrid': 'Atlético'};
+  const cuts = B.season_cuts.filter(c => [100, 147, 150, 190, 290].includes(c.played)).sort((a, b) => a.as_of < b.as_of ? -1 : 1);
+  $('#retro').innerHTML = `<table><thead><tr><th>Temporada</th><th>Fecha</th><th class="num">Jugados</th><th>Favorito del modelo</th><th>Campeón real</th><th class="num">Le daba al campeón</th></tr></thead><tbody>` +
+    cuts.map(c => { const fav = Object.entries(c.title).sort((a, b) => b[1] - a[1])[0], miss = fav[0] !== c.champion, n2 = t => label[t] || t, [y, mo, d] = c.as_of.split('-');
+      return `<tr class="${miss ? 'miss' : ''}"><td>${esc(c.season)}</td><td>${+d} ${MES[+mo - 1]} ${y}</td><td class="num">${c.played}</td><td>${esc(n2(fav[0]))} ${pct(fav[1])}</td><td>${esc(n2(c.champion))}</td><td class="num">${pct(c.p_champion)}</td></tr>`; }).join('') +
+    '</tbody></table><p class="dl">En rojo, las veces en que el favorito del modelo no acabó ganando. Que un 60 % falle es normal; el problema sería que fallara a menudo.</p>';
+}
+}
+</script>
+</body>
+</html>

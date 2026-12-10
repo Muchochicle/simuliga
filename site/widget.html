@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simuliga widget</title>
+<meta name="claude:search" content="Tarjeta pequeña de Simuliga para incrustar en otras webs: probabilidad de ser campeón, entrar en Champions o descender de un equipo de LaLiga, o la carrera por el título, según 100.000 temporadas simuladas.">
+<meta name="robots" content="noindex">
+<style>
+/* Tarjeta compacta para incrustar (iframe). Modos por dirección: #titulo (por defecto), #descenso, #equipo-bet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#0f2219,#e8efe9);--mut:light-dark(#4f6158,#a3b4aa);--rule:light-dark(#dbe4de,#21362c);--heat:light-dark(#0f6a45,#4fd39a);--band:#0e2a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.card{height:100%;display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.hd{background:var(--band);color:#eef4ef;padding:10px 14px}
+.hd b{display:block;font-size:17px;line-height:1.2}
+.hd span{font-size:13px;color:#a9c2b5}
+.bd{padding:10px 14px;flex:1;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;padding:4px 0}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--heat);border-radius:4px}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.k strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}.k small{color:var(--mut);font-size:13px}
+.ft{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--rule);font-size:13px;color:var(--mut)}
+.ft a{color:var(--ink);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="hd"><b id="t">Simuliga · LaLiga</b><span id="s">Cargando…</span></div>
+  <div class="bd" id="b"></div>
+  <div class="ft"><span id="u"></span><a id="go" href="./" target="_blank" rel="noopener">Ver en Simuliga</a></div>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf1 = new Intl.NumberFormat('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const pct = p => p <= 0 ? '0 %' : p < 0.001 ? '<0,1 %' : p > 0.999 && p < 1 ? '>99,9 %' : nf1.format(100 * p) + ' %';
+const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const mode = () => { const q = new URLSearchParams(location.search).get('v'); return (q || location.hash.slice(1) || 'titulo').toLowerCase(); };
+function rows(list, key) {
+  return list.map(t => `<div class="row"><span>${esc(t.name)}</span><div class="bar"><b style="width:${(100 * t[key]).toFixed(1)}%"></b></div><span class="n">${pct(t[key])}</span></div>`).join('');
+}
+function render(D) {
+  const m = mode(), [y, mo, d] = D.updated.split('-');
+  $('#u').textContent = `Actualizado el ${+d} ${MES[+mo - 1]} · 100.000 temporadas`;
+  const team = (m.match(/^equipo-([a-z]{3})$/) || [])[1];
+  const t = team && D.teams.find(x => x.id === team.toUpperCase());
+  if (t) {
+    const pos = D.teams.indexOf(t) + 1;
+    $('#t').textContent = t.name; $('#s').textContent = `${pos}.º con ${t.pts} puntos · LaLiga ${D.season || ''}`;
+    $('#b').innerHTML = `<div class="k"><div><strong>${pct(t.title)}</strong><small>Campeón</small></div><div><strong>${pct(t.top4)}</strong><small>Top 4</small></div><div><strong>${pct(t.releg)}</strong><small>Descenso</small></div></div>
+      <p style="margin:10px 0 0;color:var(--mut);font-size:14px">Acaba con unos ${nf1.format(t.xpts)} puntos (entre ${t.p10} y ${t.p90}).</p>`;
+    $('#go').href = './#equipo-' + team;
+  } else if (m === 'descenso') {
+    $('#t').textContent = 'La lucha por no bajar'; $('#s').textContent = 'Probabilidad de descender · LaLiga';
+    $('#b').innerHTML = rows([...D.teams].sort((a, b) => b.releg - a.releg).slice(0, 6), 'releg');
+    $('#go').href = './#tabla';
+  } else {
+    $('#t').textContent = '¿Quién gana la Liga?'; $('#s').textContent = 'Probabilidad de ser campeón · LaLiga';
+    $('#b').innerHTML = rows([...D.teams].sort((a, b) => b.title - a.title).filter(x => x.title >= 0.001).slice(0, 5), 'title');
+  }
+}
+fetch('data.json?t=' + Date.now()).then(r => r.ok ? r : fetch('data.json')).then(r => r.json()).then(D => { render(D); addEventListener('hashchange', () => render(D)); })
+  .catch(() => { $('#s').textContent = 'No se pudieron cargar los datos.'; });
+}
+</script>
+</body>
+</html>
