@@ -190,3 +190,25 @@ def test_post_hoy_en_laliga():
     assert '21:00 Elche – Sevilla: 38 % · 26 % · 36 %' in t and 'Getafe' not in t  # hora de Madrid, solo hoy
     assert 'el descenso del Elche. Baja en el 34 %' in t and t.endswith('https://x.io/partido/')
     assert social.hoy_text(d, dt.datetime(2026, 12, 12, 9, 0, tzinfo=dt.timezone.utc)) is None
+
+
+def test_paginas_de_preguntas(tmp_path):
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import temas
+    d = json.load(open(os.path.join(ROOT, 'site', 'data.json')))
+    (tmp_path / 'share').mkdir(); (tmp_path / 'share' / 'descenso.png').write_bytes(b'x')
+    made = temas.generate(d, str(tmp_path), 'https://simuliga.es/')
+    assert made == ['quien-gana-la-liga', 'quien-va-a-la-champions', 'quien-baja-a-segunda']
+    lider = max(d['teams'], key=lambda t: t['title'])
+    s = (tmp_path / 'quien-gana-la-liga' / 'index.html').read_text()
+    assert lider['name'] in s.split('<p class="ans">')[1].split('</p>')[0]
+    assert '<link rel="canonical" href="https://simuliga.es/quien-gana-la-liga/">' in s and '"@type": "FAQPage"' in s
+    assert s.count('<svg class="cw"') == 1 and s.count('<svg class="cn"') == 1  # gráfico ancho y de móvil
+    b = (tmp_path / 'quien-baja-a-segunda' / 'index.html').read_text()
+    assert 'og:image" content="https://simuliga.es/share/descenso.png' in b and 'Bajan tres.' in b
+    # los tres equipos con más opciones de bajar aparecen en la respuesta, unidos con «y»
+    tres = sorted(d['teams'], key=lambda t: -t['releg'])[:3]
+    ans = b.split('<p class="ans">')[1].split('</p>')[0]
+    assert all(t['name'] in ans for t in tres) and f" y {temas.art(tres[2])} (" in ans
+    assert temas.lista(['a']) == 'a' and temas.lista(['a', 'b', 'c']) == 'a, b y c'
+    assert temas.corto(0.0004) == '<0,1 %' and temas.corto(0.9995) == '>99,9 %' and temas.corto(0.4316) == '43,2 %'
