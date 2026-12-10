@@ -15,7 +15,7 @@ for d in ('partido', 'equipo'):  # páginas estáticas de partidos y equipos
     p = os.path.join(SITE, d)
     if os.path.isdir(p):
         extra += [f'{d}/'] + [f'{d}/{f}' for f in sorted(os.listdir(p)) if f.endswith('.html') and f != 'index.html']
-for d in ('quien-gana-la-liga', 'quien-va-a-la-champions', 'quien-baja-a-segunda'):  # páginas de preguntas
+for d in ('quien-gana-la-liga', 'quien-va-a-la-champions', 'quien-baja-a-segunda', 'privacidad'):  # páginas de preguntas
     if os.path.exists(os.path.join(SITE, d, 'index.html')):
         extra.append(f'{d}/')
 open(os.path.join(SITE, 'sitemap.xml'), 'w').write(
@@ -39,7 +39,8 @@ TAG = ('<!--visitas--><script defer src="https://static.cloudflareinsights.com/b
        f"data-cf-beacon='{{\"token\": \"{beacon}\"}}'></script>") if re.fullmatch(r'[0-9a-f]{20,64}', beacon) else ''
 BOX = (f'<p class="nlbox" style="margin-top:12px;padding:12px 14px;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:15px">'
        f'<a href="{nl}" rel="noopener" style="font-weight:600">El resumen de LaLiga, cada lunes por correo</a>: '
-       'cómo queda todo tras la jornada, lo que más ha cambiado y lo que viene. Gratis y te das de baja cuando quieras.</p>') if nl.startswith('https://') else ''
+       'cómo queda todo tras la jornada, lo que más ha cambiado y lo que viene. Gratis y te das de baja cuando quieras. '
+       f'<a href="{url}privacidad/" style="font-size:13px">Privacidad</a></p>') if nl.startswith('https://') else ''
 n = 0
 for root, _, files in os.walk(SITE):
     for f in files:

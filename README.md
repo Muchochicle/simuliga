@@ -108,6 +108,7 @@ Se activan solos al rellenar estas **variables** del repositorio (Settings → S
 | `NEWSLETTER_URL` | variable | Página de alta de la newsletter (formulario de Brevo). Pone una caja «El resumen de LaLiga, cada lunes por correo» junto a la de Telegram. |
 | `BREVO_LIST_ID` | variable | Número de la lista de suscriptores en Brevo. |
 | `BREVO_SENDER_EMAIL` | variable | Remitente verificado en Brevo (por ejemplo `hola@simuliga.es`). |
+| `RESPONSABLE` | variable | Nombre del responsable que aparece en la página de privacidad (si no está, pone «El editor de Simuliga»). |
 | `BREVO_API_KEY` | secreto | Clave de la API de Brevo. |
 
 La newsletter (`pipeline/newsletter.py`) sale los lunes a las 08:37 UTC: cómo queda la Liga, lo que más ha cambiado en 7 días, los resultados de la semana con lo que decía el modelo y los partidos que vienen. Para verla sin enviarla: `python pipeline/newsletter.py --dry-run correo.html`.

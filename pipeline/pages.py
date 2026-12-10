@@ -80,7 +80,7 @@ def page(title, desc, body, canonical='', image=''):
 <header><a href="../index.html">Simuliga · LaLiga en directo</a> · <a href="../partido/index.html">Pronósticos</a> · <a href="../equipo/index.html">Equipos</a> · <a href="../quien-gana-la-liga/">Título</a> · <a href="../quien-va-a-la-champions/">Champions</a> · <a href="../quien-baja-a-segunda/">Descenso</a></header>
 <main>{body}
 <p class="tgp"><a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a>: te escribimos cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.</p><!--newsletter-->
-<footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta.</footer>
+<footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a></footer>
 </main></body></html>
 """
 
@@ -135,6 +135,38 @@ def generate(data, site_dir, site_url=''):
              f'Probabilidad de cada equipo de LaLiga de ser campeón, entrar en Champions o descender, según 100.000 temporadas simuladas. Actualizado el {up}.',
              body, f"{site_url.rstrip('/')}/equipo/" if site_url else ''))
     return [slug(t['name']) for t in T]
+
+
+def privacidad(site_dir, site_url=''):
+    """Política de privacidad -> site/privacidad/index.html. El nombre del responsable sale de la
+    variable RESPONSABLE (variable del repositorio); el contacto, de CONTACTO."""
+    e = html.escape
+    quien = (os.environ.get('RESPONSABLE') or '').strip() or 'El editor de Simuliga'
+    mail = (os.environ.get('CONTACTO') or 'hola@simuliga.es').strip()
+    m = f'<a href="mailto:{e(mail)}">{e(mail)}</a>'
+    body = f"""<h1>Privacidad</h1>
+<p style="color:var(--mut)">Última actualización: 10 de diciembre de 2026</p>
+<p>En resumen: para usar Simuliga no tienes que darnos ningún dato y la web no usa cookies. Solo guardamos tu correo si te apuntas a la newsletter, y lo borras cuando quieras.</p>
+<h2>Quién se ocupa de tus datos</h2>
+<p>{e(quien)}, responsable de simuliga.es. Para cualquier cosa sobre tus datos, escribe a {m}.</p>
+<h2>Cuando visitas la web</h2>
+<ul>
+<li><b>Sin cookies.</b> Si eliges «Tu equipo», el navegador lo recuerda en tu propio dispositivo (almacenamiento local) para enseñártelo la próxima vez. Ese dato no nos llega; puedes borrarlo desde los ajustes del navegador.</li>
+<li><b>Contador de visitas.</b> Usamos Cloudflare Web Analytics para saber cuántas personas leen cada página, desde qué país y de qué web vienen. No guarda nada en tu dispositivo y Cloudflare dice no usarlo para identificar ni seguir a nadie de una web a otra.</li>
+<li><b>Alojamiento.</b> La web está en GitHub Pages, que puede registrar la dirección IP de las visitas por seguridad.</li>
+</ul>
+<h2>Si te apuntas a la newsletter</h2>
+<p>Guardamos tu correo para mandarte el resumen de LaLiga de cada lunes. Lo hacemos porque tú lo pides (tu consentimiento, art. 6.1.a del RGPD) y lo conservamos hasta que te des de baja. Te pedimos que confirmes la suscripción desde tu correo y cada envío lleva un enlace para darte de baja.</p>
+<p>Los correos los envía Brevo, una empresa francesa que trata los datos por encargo nuestro y los guarda en la Unión Europea. Brevo registra si se abre el correo y qué enlaces se pulsan; solo miramos esas cifras en conjunto.</p>
+<h2>Con quién se comparten</h2>
+<p>Solo con los proveedores que acabamos de nombrar, para lo que se ha dicho. Cloudflare y GitHub son empresas de EE. UU. adheridas al Marco de Privacidad de Datos UE-EE. UU. No vendemos tus datos ni los cedemos para publicidad. Si sigues a Simuliga en Telegram o Bluesky, se aplica la política de privacidad de esas redes.</p>
+<h2>Tus derechos</h2>
+<p>Puedes pedir ver, corregir o borrar tus datos, oponerte a que los usemos, limitar su uso o llevártelos, y retirar tu consentimiento cuando quieras. Escribe a {m}. Si crees que no los hemos tratado bien, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>).</p>
+<a class="cta" href="../index.html">Volver a la Liga en directo</a>"""
+    out = os.path.join(site_dir, 'privacidad'); os.makedirs(out, exist_ok=True)
+    open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(
+        page('Privacidad | Simuliga', 'Qué datos trata Simuliga: ninguno para visitar la web, sin cookies; tu correo solo si te apuntas a la newsletter.',
+             body, f"{site_url.rstrip('/')}/privacidad/" if site_url else ''))
 
 
 if __name__ == '__main__':

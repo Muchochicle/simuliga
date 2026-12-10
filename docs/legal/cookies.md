@@ -17,4 +17,4 @@ Entonces habrá que:
 |---|---|---|---|
 | [NOMBRE] | [PROPIA / TERCERO] | [ANALÍTICA / PUBLICIDAD] | [DURACIÓN] |
 
-Recomendación: para medir visitas, usa una analítica **sin cookies** (por ejemplo GoatCounter o Plausible). Así no hace falta banner.
+Las visitas ya se miden con Cloudflare Web Analytics, que **no usa cookies** ni guarda nada en el dispositivo, así que no hace falta banner.

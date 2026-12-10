@@ -265,6 +265,7 @@ def main():
     try:  # páginas estáticas por equipo para buscadores
         import pages
         pages.generate(data, SITE, os.environ.get('SITE_URL', ''))
+        pages.privacidad(SITE, os.environ.get('SITE_URL', ''))
     except Exception as e:
         print('Aviso: no se generaron las páginas por equipo:', e)
     try:  # páginas de «¿Quién gana la Liga?», «¿Quién va a la Champions?» y «¿Quién baja a Segunda?»

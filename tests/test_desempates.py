@@ -231,3 +231,16 @@ def test_newsletter_semanal():
     assert lider['name'] in subject and '{{ unsubscribe }}' in body       # Brevo exige el enlace de baja
     assert 'https://simuliga.es/quien-baja-a-segunda/' in body and 'no recomendaciones de apuesta' in body
     assert body.count('<table') >= 4 and '<script' not in body
+
+
+def test_pagina_de_privacidad(tmp_path, monkeypatch):
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import pages
+    monkeypatch.setenv('RESPONSABLE', 'Ana Pérez')
+    pages.privacidad(str(tmp_path), 'https://simuliga.es/')
+    s = (tmp_path / 'privacidad' / 'index.html').read_text()
+    assert '<link rel="canonical" href="https://simuliga.es/privacidad/">' in s
+    assert 'Ana Pérez, responsable' in s and 'mailto:hola@simuliga.es' in s and 'Brevo' in s
+    monkeypatch.delenv('RESPONSABLE')
+    pages.privacidad(str(tmp_path), '')
+    assert 'El editor de Simuliga' in (tmp_path / 'privacidad' / 'index.html').read_text()

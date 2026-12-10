@@ -15,7 +15,8 @@
 - **Registro de aciertos**: cada pronóstico se guarda antes del partido y se puntúa al acabar. Esta temporada (151 partidos reconstruidos): el favorito del modelo acertó el 54 %, con un RPS de 0,195 frente a 0,235 de la referencia.
 - **Difusión**: enlaces para compartir escenarios, widget incrustable, publicación automática en Telegram y Bluesky (opcional) y avisos al momento cuando un resultado mueve 5 puntos o más una probabilidad.
 - **Directo al minuto** (opcional): servicio gratuito en Cloudflare Workers ya escrito y probado (`worker/`); la web lo usa durante los partidos y, si falla, vuelve a lo de GitHub.
-- **Legal y privacidad**: borradores en `docs/legal/`; la web no usa cookies ni servicios de terceros.
+- **Legal y privacidad**: página de privacidad publicada (`/privacidad/`, la genera `pages.py`); borradores de aviso legal y cookies en `docs/legal/`. La web no usa cookies; el contador de visitas (Cloudflare Web Analytics) no guarda nada en el dispositivo.
+- **Dominio propio**: simuliga.es (DonDominio), con GitHub Pages detrás. Newsletter semanal con Brevo (lunes 08:37 UTC) y remitente hola@simuliga.es.
 - **En marcha desde el 10 de diciembre**: web pública en GitHub Pages, datos de football-data.org (plan gratuito: los marcadores llegan con retraso), «Vigilante del directo» que hace de reloj, Google Search Console con el sitemap enviado, canal de Telegram @simuliga con bot que publica solo y cuenta de Bluesky @simuliga.bsky.social con la presentación fijada.
 - **Páginas para buscadores por pregunta**: «¿Quién gana la Liga?», «¿Quién va a la Champions?» y «¿Quién baja a Segunda?», con la cifra del día, la evolución y preguntas frecuentes. Las publicaciones en redes y los avisos enlazan a la página de su tema.
 

@@ -97,7 +97,7 @@ Lo que publica el canal sin que hagas nada:
 > • Los días de partido, a media mañana, las probabilidades de cada encuentro.
 > • Los lunes, cómo queda la Liga; los viernes, la previa de la jornada.
 >
-> Todo con su porqué en la web: muchochicle.github.io/simuliga
+> Todo con su porqué en la web: simuliga.es
 > Son probabilidades, no recomendaciones de apuesta.
 
 ### Para tus grupos de WhatsApp y tus historias
@@ -108,7 +108,7 @@ Lo que publica el canal sin que hagas nada:
 ### Para Reddit (r/LaLiga, r/futbol): solo si las normas del subforo lo permiten
 
 **Título**: He simulado lo que queda de LaLiga 100.000 veces: el Barça es campeón en el 93 %
-**Texto**: Modelo de goles con goles esperados (xG), probado en más de 1.100 partidos de tres temporadas; se recalcula solo tras cada partido. Publico también cuántas veces acierta, incluidos los fallos. Web: muchochicle.github.io/simuliga. Si os interesa, hay un canal de Telegram que avisa cuando un resultado mueve mucho las probabilidades: t.me/simuliga. Críticas al modelo bienvenidas.
+**Texto**: Modelo de goles con goles esperados (xG), probado en más de 1.100 partidos de tres temporadas; se recalcula solo tras cada partido. Publico también cuántas veces acierta, incluidos los fallos. Web: simuliga.es. Si os interesa, hay un canal de Telegram que avisa cuando un resultado mueve mucho las probabilidades: t.me/simuliga. Críticas al modelo bienvenidas.
 
 ### Ideas que funcionan (y que tienes que hacer tú)
 

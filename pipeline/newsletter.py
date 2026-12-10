@@ -148,7 +148,7 @@ def build(data, rows, base, now=None):
         f'{"".join(partes)}<div style="margin-top:26px">{boton}</div></td></tr>'
         f'<tr><td style="padding:16px 24px 22px;border-top:1px solid {RULE};color:{MUT};font-size:12px;line-height:1.5">'
         f'Recibes este correo porque te suscribiste a la newsletter de Simuliga. Las probabilidades son estimaciones de un modelo '
-        f'estadístico, no recomendaciones de apuesta. <a href="{{{{ unsubscribe }}}}" style="color:{MUT}">Darme de baja</a></td></tr>'
+        f'estadístico, no recomendaciones de apuesta. <a href="{{{{ unsubscribe }}}}" style="color:{MUT}">Darme de baja</a> · <a href="{base}privacidad/" style="color:{MUT}">Privacidad</a></td></tr>'
         f'</table></td></tr></table></body></html>')
     return subject, body
 
