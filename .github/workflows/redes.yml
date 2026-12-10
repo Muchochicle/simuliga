@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       imagen:
-        description: 'titulo, champions, descenso, jornada u hoy (texto con los partidos del día)'
+        description: 'titulo, champions, descenso, jornada, hoy (texto con los partidos del día) o newsletter (correo semanal)'
         default: 'titulo'
       redes:
         description: 'Dónde publicar'
@@ -33,8 +33,12 @@ jobs:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           REDES: ${{ inputs.redes || 'todas' }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_LIST_ID: ${{ vars.BREVO_LIST_ID }}
+          BREVO_SENDER_EMAIL: ${{ vars.BREVO_SENDER_EMAIL }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then IMG="${{ inputs.imagen }}";
           elif [ "${{ github.event.schedule }}" = "7 9 * * 5" ]; then IMG=jornada; else IMG=titulo; fi
+          if [ "$IMG" = "newsletter" ]; then python pipeline/newsletter.py; exit 0; fi
           python pipeline/social.py "$IMG"
           if [ "$IMG" = "titulo" ] && [ "${{ github.event_name }}" = "schedule" ]; then python pipeline/social.py descenso; fi

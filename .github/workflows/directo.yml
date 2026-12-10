@@ -71,9 +71,11 @@ jobs:
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
         run: python pipeline/avisos.py || true
 
-      - name: SEO (dirección de la web, robots.txt, sitemap.xml)
+      - name: SEO (dirección de la web, robots.txt, sitemap.xml, contador de visitas)
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          CF_BEACON: ${{ vars.CF_BEACON }}
+          NEWSLETTER_URL: ${{ vars.NEWSLETTER_URL }}
         run: python pipeline/seo.py || true
 
       - id: save
