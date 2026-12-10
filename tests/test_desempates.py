@@ -122,3 +122,34 @@ def test_paginas_de_partido(tmp_path):
     assert len(made) == 1 + sum(1 for f in d['fixtures'] if f.get('when') and f.get('utc'))
     s = (tmp_path / 'partido' / 'getafe-valencia.html').read_text()
     assert 'era el Getafe (45 %) y no ganó' in s and 'https://simuliga.es/partido/getafe-valencia.html' in s
+
+
+def test_vigilante_decide_cuando_publicar():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import datetime as dt
+    import vigilante as v
+    U = dt.timezone.utc
+    ko = dt.datetime(2026, 12, 11, 20, 0, tzinfo=U)
+    m = lambda st, sc=None: [{'h': 'ELC', 'a': 'SEV', 'status': st, 'utc': '2026-12-11T20:00:00Z', 'score': sc}]
+    start = dt.datetime(2026, 12, 11, 12, 0, tzinfo=U)
+    # por la tarde, sin partido: no publica y duerme hasta 10 min antes del inicio (máx. 1 h)
+    r, sig, w = v.decide(m('TIMED'), dt.datetime(2026, 12, 11, 19, 20, tzinfo=U), None, None, set(), start, None)
+    assert r is None and 1790 <= w <= 1800
+    # a las 20:30 en juego: publica (primera vez) y consulta cada 3 minutos
+    now = ko + dt.timedelta(minutes=30)
+    r, sig2, w = v.decide(m('IN_PLAY', [0, 0]), now, sig, None, set(), start, None)
+    assert r and w == v.POLL_LIVE
+    # 3 minutos después, mismo marcador: aún no toca (máximo cada 5 min)
+    r, _, _ = v.decide(m('IN_PLAY', [0, 0]), now + dt.timedelta(minutes=3), sig2, now, set(), start, None)
+    assert r is None
+    # gol: publica enseguida
+    r, sig3, _ = v.decide(m('IN_PLAY', [1, 0]), now + dt.timedelta(minutes=3), sig2, now, set(), start, None)
+    assert r == 'cambio de estado o marcador'
+    # al arrancar el vigilante, un resultado que no está en data.json se simula
+    r, _, _ = v.decide(m('FINISHED', [2, 0]), ko + dt.timedelta(hours=3), None, None, set(), start, None)
+    assert r.startswith('resultados sin simular')
+    # repaso diario a las 05:30 UTC si el turno empezó antes
+    r, _, _ = v.decide([], dt.datetime(2026, 12, 12, 5, 31, tzinfo=U), [], None, set(), dt.datetime(2026, 12, 12, 1, 0, tzinfo=U), None)
+    assert r == 'repaso diario'
+    r, _, _ = v.decide([], dt.datetime(2026, 12, 12, 5, 31, tzinfo=U), [], None, set(), dt.datetime(2026, 12, 12, 1, 0, tzinfo=U), dt.date(2026, 12, 12))
+    assert r is None
