@@ -1,1 +1,1 @@
-{"matches": [{"h": "RVC", "a": "ATH", "status": "TIMED", "utc": "2026-12-09T19:00:00Z", "score": [0, 0]}, {"h": "ELC", "a": "SEV", "status": "TIMED", "utc": "2026-12-11T20:00:00Z", "score": null}], "updated": "2026-12-10T19:07:41+00:00"}
+{"matches": [{"h": "RVC", "a": "ATH", "status": "FINISHED", "utc": "2026-12-09T19:00:00Z", "score": [0, 5]}, {"h": "ELC", "a": "SEV", "status": "TIMED", "utc": "2026-12-11T20:00:00Z", "score": null}], "updated": "2026-12-10T20:07:48+00:00"}
