@@ -22,12 +22,13 @@ jobs:
       - uses: actions/checkout@v4
       - id: pages
         uses: actions/configure-pages@v5
+      - name: Dirección de la web (siempre con https)
+        run: echo "SITE_URL=$(echo '${{ steps.pages.outputs.base_url }}' | sed 's#^http://#https://#')" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Publicar
         env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
