@@ -164,9 +164,10 @@ def main_hoy(dry):
         telegram_text(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], text); print('Publicado en Telegram')
     if red('bluesky'):
         short = text.split('\n\nLo que más')[0]  # Bluesky admite 300 caracteres: solo los partidos
-        if len(short) + len(url) + 2 > 300:
+        enlace = url + 'partido/' if url else ''  # los pronósticos de cada partido
+        if len(short) + len(enlace) + 2 > 300:
             short = '\n'.join(short.split('\n')[:6])
-        bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], short + (f'\n\n{url}' if url else ''), url=url)
+        bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], short + (f'\n\n{enlace}' if enlace else ''), url=enlace)
         print('Publicado en Bluesky')
 
 

@@ -65,13 +65,16 @@ def headline(t, best):
     return ' y '.join(parts[:2])
 
 
-def page(title, desc, body, canonical=''):
+def page(title, desc, body, canonical='', image=''):
     e = html.escape
+    img = (f'<meta property="og:image" content="{e(image)}"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1350">'
+           '<meta name="twitter:card" content="summary_large_image">') if image else ''
     return f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="article">
+{img}
 {f'<link rel="canonical" href="{e(canonical)}">' if canonical else ''}
 <style>{CSS}</style></head><body>
 <header><a href="../index.html">Simuliga · LaLiga en directo</a> · <a href="../partido/index.html">Pronósticos</a> · <a href="../equipo/index.html">Equipos</a> · <a href="../quien-gana-la-liga/">Título</a> · <a href="../quien-va-a-la-champions/">Champions</a> · <a href="../quien-baja-a-segunda/">Descenso</a></header>
@@ -116,7 +119,11 @@ def generate(data, site_dir, site_url=''):
 <a class="cta" href="../index.html#equipo-{t['id'].lower()}">Ver {e(name)} en directo, con su evolución y el simulador</a>
 <h2>Otros equipos</h2><ul class="eq">{''.join(f'<li><a href="{slug(x["name"])}.html">{e(x["name"])}</a></li>' for x in T if x is not t)}</ul>"""
         canon = f"{site_url.rstrip('/')}/equipo/{slug(name)}.html" if site_url else ''
-        open(os.path.join(out, f'{slug(name)}.html'), 'w', encoding='utf-8').write(page(title, desc, body, canon))
+        # vista previa al compartir: la imagen de la pelea en la que está el equipo
+        tema = ('titulo' if t['title'] >= 0.01 else 'champions' if 0.01 <= t['top4'] < 0.99 else
+                'descenso' if t['releg'] >= 0.01 else 'titulo')
+        img = f"{site_url.rstrip('/')}/share/{tema}.png" if site_url and os.path.exists(os.path.join(site_dir, 'share', f'{tema}.png')) else ''
+        open(os.path.join(out, f'{slug(name)}.html'), 'w', encoding='utf-8').write(page(title, desc, body, canon, img))
     lst = ''.join(f"<tr><td>{i + 1}.º</td><td><a href=\"{slug(t['name'])}.html\">{e(t['name'])}</a></td><td class=\"n\">{pct(t['title'])}</td><td class=\"n\">{pct(t['top4'])}</td><td class=\"n\">{pct(t['releg'])}</td></tr>"
                   for i, t in enumerate(T))
     body = f"""<p style="color:var(--mut);margin:0">LaLiga {e(season)} · actualizado el {e(up)}</p><h1>Probabilidades de cada equipo de LaLiga</h1>

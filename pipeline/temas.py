@@ -282,11 +282,9 @@ def generate(data, site_dir, site_url=''):
                 f'{faq_html}<h2>Más preguntas</h2><div class="mas">{otros}<a href="../equipo/index.html">Todos los equipos</a><a href="../partido/index.html">Pronósticos de la jornada</a></div>'
                 f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
         canon = f"{base}{cfg['dir']}/" if base else ''
-        doc = page(title, desc, f'<style>{EXTRA_CSS}</style>' + body, canon)
-        if base:  # vista previa al compartir: la imagen del tema que se genera con cada actualización
-            img = f"{base}share/{cfg['share']}.png"
-            if os.path.exists(os.path.join(site_dir, 'share', f"{cfg['share']}.png")):
-                doc = doc.replace('</head>', f'<meta property="og:image" content="{img}"><meta name="twitter:card" content="summary_large_image">\n</head>', 1)
+        # vista previa al compartir: la imagen del tema que se genera con cada actualización
+        img = f"{base}share/{cfg['share']}.png" if base and os.path.exists(os.path.join(site_dir, 'share', f"{cfg['share']}.png")) else ''
+        doc = page(title, desc, f'<style>{EXTRA_CSS}</style>' + body, canon, img)
         out = os.path.join(site_dir, cfg['dir']); os.makedirs(out, exist_ok=True)
         open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
         hechos.append(cfg['dir'])

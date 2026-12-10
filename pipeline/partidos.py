@@ -57,6 +57,7 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
     done = sorted([r for r in rows if r.get('result')], key=lambda r: r['date'])
     stakes = {(s['h'], s['a']): s for s in data.get('stakes') or []}
     base = site_url.rstrip('/') + '/partido/' if site_url else ''
+    img = (site_url.rstrip('/') + '/share/jornada.png') if site_url and os.path.exists(os.path.join(site_dir, 'share', 'jornada.png')) else ''
     style = f'<style>{EXTRA_CSS}</style>'
     made, upcoming, recent = [], [], []
 
@@ -86,7 +87,7 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <div class="tw"><table><tr><th>Equipo</th><th class="n">Puesto</th><th class="n">Puntos</th><th class="n">Últimos 5</th><th class="n">Campeón</th><th class="n">Top 4</th><th class="n">Descenso</th></tr>{side(h)}{side(a)}</table></div>
 <p style="color:var(--mut);font-size:14px">Últimos 5: V victoria, E empate, D derrota (el más reciente, a la derecha). Campeón, top 4 y descenso: probabilidades según 100.000 temporadas simuladas.</p>
 <a class="cta" href="../index.html#jornada">Seguir el partido en directo: el marcador y cómo cambia la Liga</a>"""
-        open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else ''))
+        open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else '', img))
         made.append(s); upcoming.append((f, s))
 
     for r in [r for r in done if r.get('src') == 'previa']:  # partidos jugados con pronóstico guardado antes de empezar
@@ -105,7 +106,7 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <div class="x3">{''.join(f'<div class="{"on" if i == k else ""}"><b>{p0(r["p"][i])}</b><span>{e(lab[i])}{" · resultado" if i == k else ""}</span></div>' for i in range(3))}</div>
 <p><a href="../index.html#aciertos">Ver todos los aciertos y fallos del modelo esta temporada</a></p>
 <a class="cta" href="../index.html">Ver la Liga en directo</a>"""
-        open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else ''))
+        open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else '', img))
         made.append(s); recent.append((r, s))
 
     up = fecha(data['updated'])
@@ -121,7 +122,7 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <a class="cta" href="../index.html">Ver la Liga en directo</a>"""
     title = f"Pronósticos de {'la jornada ' + str(jor) + ' de ' if jor else ''}LaLiga: probabilidades de cada partido | Simuliga"
     desc = f"Probabilidades de victoria, empate y derrota de cada partido de {'la jornada ' + str(jor) + ' de ' if jor else ''}LaLiga, con los marcadores más probables. Actualizado el {up}."
-    open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base if base else ''))
+    open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base if base else '', img))
     for fn in os.listdir(out):  # fuera las páginas que ya no tocan (partido aplazado sin fecha, temporada anterior)
         if fn.endswith('.html') and fn != 'index.html' and fn[:-5] not in made:
             os.remove(os.path.join(out, fn))
