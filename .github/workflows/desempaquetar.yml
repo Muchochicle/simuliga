@@ -1,0 +1,26 @@
+# Desempaqueta simuliga.zip (subido desde la web de GitHub) y lo convierte en los archivos del proyecto.
+# Solo hace algo cuando hay un simuliga.zip en el repositorio; después se puede borrar este archivo.
+name: Desempaquetar proyecto
+on:
+  push:
+    paths: ['simuliga.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  desempaquetar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir y guardar
+        run: |
+          test -f simuliga.zip || { echo "No hay simuliga.zip"; exit 0; }
+          unzip -q simuliga.zip -d /tmp/s
+          rm -rf /tmp/s/simuliga/.github
+          cp -a /tmp/s/simuliga/. ./
+          git rm -q simuliga.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Simuliga: archivos del proyecto"
+          git push
