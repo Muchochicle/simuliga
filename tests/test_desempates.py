@@ -153,3 +153,16 @@ def test_vigilante_decide_cuando_publicar():
     assert r == 'repaso diario'
     r, _, _ = v.decide([], dt.datetime(2026, 12, 12, 5, 31, tzinfo=U), [], None, set(), dt.datetime(2026, 12, 12, 1, 0, tzinfo=U), dt.date(2026, 12, 12))
     assert r is None
+
+
+def test_vigilante_publicaciones_semanales():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import datetime as dt
+    import vigilante as v
+    U = dt.timezone.utc
+    assert v.due_posts(dt.datetime(2026, 12, 14, 8, 10, tzinfo=U)) == ['titulo', 'descenso']   # lunes
+    assert v.due_posts(dt.datetime(2026, 12, 14, 12, 0, tzinfo=U)) == []                       # lunes, ya pasado el margen
+    assert v.due_posts(dt.datetime(2026, 12, 11, 9, 30, tzinfo=U)) == ['jornada']              # viernes
+    assert v.due_posts(dt.datetime(2026, 12, 12, 9, 30, tzinfo=U)) == []                       # sábado
+    assert v.next_post(dt.datetime(2026, 12, 10, 16, 0, tzinfo=U)) == dt.datetime(2026, 12, 11, 9, 7, tzinfo=U)
+    assert v.next_post(dt.datetime(2026, 12, 11, 10, 0, tzinfo=U)) == dt.datetime(2026, 12, 14, 8, 7, tzinfo=U)
