@@ -4,7 +4,8 @@ Solo publica en las redes cuyos secretos existan (si no hay ninguno, no hace nad
   TELEGRAM_TOKEN + TELEGRAM_CHAT   bot de Telegram y canal (p. ej. @simuliga)
   BSKY_HANDLE + BSKY_APP_PASSWORD  cuenta de Bluesky y una contraseña de aplicación
   SITE_URL                         dirección de la web, para añadirla al texto
-Uso: python pipeline/social.py titulo            (titulo, champions, descenso o jornada)
+Uso: python pipeline/social.py titulo            (titulo, champions, descenso, jornada u hoy)
+     «hoy» es un texto sin imagen con los partidos del día, sus probabilidades y lo que más está en juego.
      python pipeline/social.py titulo --dry-run  (enseña lo que publicaría, sin publicar)
 """
 from __future__ import annotations
@@ -61,11 +62,57 @@ def bluesky(handle, password, text, png=None, alt='', url=''):
                 {**auth, 'Content-Type': 'application/json'})
 
 
+FEM = {'RSO'}
+QUE = {'title': 'ganar la Liga', 'top4': 'entrar en Champions', 'releg': 'bajar'}
+DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+
+def _p0(v):
+    return f'{round(100 * v)} %'
+
+
+def hoy_text(data, now=None, url=''):
+    """Partidos de hoy (hora de Madrid) con su 1X2 y lo que más se juega. None si hoy no hay partidos."""
+    from zoneinfo import ZoneInfo
+    mad = ZoneInfo('Europe/Madrid')
+    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(mad)
+    N = data['names']
+    today = []
+    for f in data['fixtures']:
+        if f.get('utc'):
+            k = dt.datetime.fromisoformat(f['utc'].replace('Z', '+00:00')).astimezone(mad)
+            if k.date() == now.date():
+                today.append((k, f))
+    if not today:
+        return None
+    today.sort(key=lambda x: x[0])
+    lines = [f"Hoy en LaLiga · {DIAS[now.weekday()]} {now.day} de {MESES[now.month - 1]}", '']
+    for k, f in today:
+        lines.append(f"{k:%H:%M} {N[f['h']]} – {N[f['a']]}: {_p0(f['p'][0])} · {_p0(f['p'][1])} · {_p0(f['p'][2])}")
+    lines.append('(gana el local · empate · gana el visitante)')
+    pairs = {(f['h'], f['a']) for _, f in today}
+    best = max(((l, st) for st in data.get('stakes') or [] if (st['h'], st['a']) in pairs for l in st.get('key', [])),
+               key=lambda x: x[0]['swing'], default=None)
+    if best:
+        l, st = best
+        art = lambda i: ('la ' if i in FEM else 'el ') + N[i]
+        de = lambda i: ('de la ' if i in FEM else 'del ') + N[i]
+        que, verbo = {'releg': ('el descenso', 'Baja'), 'title': ('el título', 'Gana la Liga'), 'top4': ('la Champions', 'Entra en Champions')}[l['metric']]
+        lines += ['', f"Lo que más está en juego: {que} {de(l['team'])}. {verbo} en el {_p0(l['v'][0])} de las temporadas simuladas "
+                      f"si gana {art(st['h'])}, en el {_p0(l['v'][1])} si empatan y en el {_p0(l['v'][2])} si gana {art(st['a'])}."]
+    if url:
+        lines += ['', f'Marcadores más probables y lo que se juega cada equipo: {url}partido/']
+    return '\n'.join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('which', choices=['titulo', 'champions', 'descenso', 'jornada'])
+    ap.add_argument('which', choices=['titulo', 'champions', 'descenso', 'jornada', 'hoy'])
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
+    if a.which == 'hoy':
+        return main_hoy(a.dry_run)
     idx = json.load(open(os.path.join(SHARE, 'index.json')))
     item = next((i for i in idx['items'] if i['file'] == f'{a.which}.png'), None)
     if not item:
@@ -92,6 +139,25 @@ def main():
         telegram(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], text, png); print('Publicado en Telegram')
     if 'bluesky' in targets:
         bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], text, png, alt, url); print('Publicado en Bluesky')
+
+
+def main_hoy(dry):
+    data = json.load(open(os.path.join(ROOT, 'site', 'data.json')))
+    url = (os.environ.get('SITE_URL') or '').rstrip('/') + '/' if os.environ.get('SITE_URL') else ''
+    text = hoy_text(data, url=url)
+    if not text:
+        print('Hoy no hay partidos: no publico nada.'); return
+    print(text)
+    if dry:
+        return
+    if os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT'):
+        telegram_text(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], text); print('Publicado en Telegram')
+    if os.environ.get('BSKY_HANDLE') and os.environ.get('BSKY_APP_PASSWORD'):
+        short = text.split('\n\nLo que más')[0]  # Bluesky admite 300 caracteres: solo los partidos
+        if len(short) + len(url) + 2 > 300:
+            short = '\n'.join(short.split('\n')[:6])
+        bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], short + (f'\n\n{url}' if url else ''), url=url)
+        print('Publicado en Bluesky')
 
 
 if __name__ == '__main__':

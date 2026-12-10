@@ -19,6 +19,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0 0;text-wrap:balan
 table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left}th{color:var(--mut);font-size:14px}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{display:inline-block;height:10px;background:var(--heat);border-radius:5px;vertical-align:middle}
+.tgp{margin-top:22px;padding:12px 14px;border:1px solid var(--rule);border-radius:8px;font-size:15px}.tgp a{font-weight:600}
 .cta{display:inline-block;margin-top:18px;padding:12px 18px;background:var(--band);color:#eef4ef;border-radius:8px;text-decoration:none;font-weight:600}
 footer{color:var(--mut);font-size:14px;border-top:1px solid var(--rule);margin-top:40px;padding-top:12px}
 ul.eq{columns:2;padding-left:18px}
@@ -75,6 +76,7 @@ def page(title, desc, body, canonical=''):
 <style>{CSS}</style></head><body>
 <header><a href="../index.html">Simuliga · LaLiga en directo</a> · <a href="../partido/index.html">Pronósticos</a> · <a href="../equipo/index.html">Equipos</a></header>
 <main>{body}
+<p class="tgp"><a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a>: te escribimos cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.</p>
 <footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta.</footer>
 </main></body></html>
 """

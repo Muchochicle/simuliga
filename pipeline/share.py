@@ -23,6 +23,7 @@ SEMI = fm.FontProperties(fname=os.path.join(FONTS, 'Barlow-SemiBold.ttf'))
 
 BAND, INK, MUT, BAR, TRACK, ACC = '#0e2a1f', '#eef4ef', '#a9c2b5', '#4fd39a', '#1d3d30', '#ff8a96'
 W, H = 1080, 1350
+CANAL = os.environ.get('SIMULIGA_CANAL', 't.me/simuliga')  # vacío para no mostrarlo
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 SHORT = {'BAR': 'Barça', 'RMA': 'Madrid', 'ATM': 'Atlético'}
 TEAMCOL = {'BAR': '#5a8ef0', 'RMA': '#bd9322', 'ATM': '#e8506a'}
@@ -62,7 +63,10 @@ def canvas(head, sub, updated, note=''):
     th = ax.text(64, 120, head, fontproperties=DISPLAY, fontsize=58, color=INK, va='top', linespacing=1.05)
     ys = bottom(fig, th) + 18
     sh = ax.text(64, ys, sub, fontproperties=TEXT, fontsize=24, color=MUT, va='top', linespacing=1.3)
-    ax.text(64, H - 50, '100.000 temporadas simuladas con un modelo de goles y goles esperados (xG).', fontproperties=TEXT, fontsize=19, color=MUT, va='center')
+    ax.text(64, H - 50, '100.000 temporadas simuladas' if CANAL else '100.000 temporadas simuladas con un modelo de goles y goles esperados (xG).',
+            fontproperties=TEXT, fontsize=19, color=MUT, va='center')
+    if CANAL:  # cada imagen que se comparte lleva al canal de avisos
+        ax.text(W - 64, H - 50, f'Avisos en Telegram: {CANAL}', fontproperties=SEMI, fontsize=20, color=INK, va='center', ha='right')
     if note:
         ax.text(64, H - 84, note, fontproperties=TEXT, fontsize=19, color=MUT, va='center')
     return fig, ax, bottom(fig, sh) + 48
