@@ -78,3 +78,42 @@ Textos listos para copiar. Las cifras son las del 8 de diciembre: antes de publi
 ## Etiquetas
 
 `#LaLiga` `#LaLigaEASports` y la del equipo protagonista (`#ElcheSevilla`). Pocas y concretas: con dos o tres basta.
+
+## Hacer crecer el canal de Telegram (t.me/simuliga)
+
+Lo que ya trabaja solo: la web enseña un botón «Avisos al momento en Telegram» arriba y junto a la jornada, cada página de equipo y de partido lo enlaza, y todas las imágenes que se comparten llevan «Avisos en Telegram: t.me/simuliga» abajo a la derecha.
+
+Lo que publica el canal sin que hagas nada:
+- **Al momento**, cuando un resultado mueve 5 puntos o más una probabilidad de título, Champions o descenso.
+- **Los días con partido**, hacia las 11:00, «Hoy en LaLiga»: horarios, 1X2 de cada partido y lo que más está en juego.
+- **Lunes**: cómo queda la Liga (título y descenso). **Viernes**: la previa de la jornada.
+
+### Mensaje fijado del canal (publícalo y fíjalo)
+
+> 👋 Bienvenido a Simuliga.
+>
+> Simulamos lo que queda de LaLiga 100.000 veces y lo recalculamos tras cada partido. Aquí te llega:
+> • Un aviso cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.
+> • Los días de partido, a media mañana, las probabilidades de cada encuentro.
+> • Los lunes, cómo queda la Liga; los viernes, la previa de la jornada.
+>
+> Todo con su porqué en la web: muchochicle.github.io/simuliga
+> Son probabilidades, no recomendaciones de apuesta.
+
+### Para tus grupos de WhatsApp y tus historias
+
+> He montado una web que simula lo que queda de Liga 100.000 veces y lo recalcula después de cada partido. Ahora mismo el Barça gana la Liga en el 93 % de las simulaciones y el Getafe baja en la mitad 😬
+> Si queréis que os avise cuando un resultado lo cambie todo: t.me/simuliga
+
+### Para Reddit (r/LaLiga, r/futbol): solo si las normas del subforo lo permiten
+
+**Título**: He simulado lo que queda de LaLiga 100.000 veces: el Barça es campeón en el 93 %
+**Texto**: Modelo de goles con goles esperados (xG), probado en más de 1.100 partidos de tres temporadas; se recalcula solo tras cada partido. Publico también cuántas veces acierta, incluidos los fallos. Web: muchochicle.github.io/simuliga. Si os interesa, hay un canal de Telegram que avisa cuando un resultado mueve mucho las probabilidades: t.me/simuliga. Críticas al modelo bienvenidas.
+
+### Ideas que funcionan (y que tienes que hacer tú)
+
+1. **Responde, no anuncies**: en hilos de partido en X o Reddit, contesta con el dato concreto («con este 2-0 el Elche baja del 43 % al 34 %») y el enlace. Aporta algo antes de pedir nada.
+2. **Directorios de canales**: da de alta t.me/simuliga en tgstat.com y telemetr.io (categoría deportes, idioma español).
+3. **Intercambio con canales pequeños** de fútbol o de un equipo concreto: les ofreces sus probabilidades de cada jornada a cambio de una mención.
+4. **El momento bueno es justo después de un partido gordo**: ahí es cuando la gente busca «¿y ahora qué?». El aviso automático sale a los pocos minutos; compártelo tú en tus redes en ese momento.
+5. **Evita el spam**: nada de pegar el enlace en grupos ajenos sin permiso; Telegram y Reddit penalizan esas cuentas.
