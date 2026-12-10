@@ -161,8 +161,28 @@ def test_vigilante_publicaciones_semanales():
     import vigilante as v
     U = dt.timezone.utc
     assert v.due_posts(dt.datetime(2026, 12, 14, 8, 10, tzinfo=U)) == ['titulo', 'descenso']   # lunes
+    assert v.due_posts(dt.datetime(2026, 12, 13, 10, 30, tzinfo=U), True) == ['hoy']            # domingo con partidos
+    assert v.due_posts(dt.datetime(2026, 12, 11, 10, 30, tzinfo=U), True) == ['jornada']        # viernes: ya va la jornada
+    assert v.due_posts(dt.datetime(2026, 12, 10, 10, 30, tzinfo=U), False) == []                # jueves sin partidos
     assert v.due_posts(dt.datetime(2026, 12, 14, 12, 0, tzinfo=U)) == []                       # lunes, ya pasado el margen
     assert v.due_posts(dt.datetime(2026, 12, 11, 9, 30, tzinfo=U)) == ['jornada']              # viernes
     assert v.due_posts(dt.datetime(2026, 12, 12, 9, 30, tzinfo=U)) == []                       # sábado
     assert v.next_post(dt.datetime(2026, 12, 10, 16, 0, tzinfo=U)) == dt.datetime(2026, 12, 11, 9, 7, tzinfo=U)
-    assert v.next_post(dt.datetime(2026, 12, 11, 10, 0, tzinfo=U)) == dt.datetime(2026, 12, 14, 8, 7, tzinfo=U)
+    assert v.next_post(dt.datetime(2026, 12, 11, 9, 30, tzinfo=U)) == dt.datetime(2026, 12, 11, 10, 7, tzinfo=U)
+    m = [{'status': 'TIMED', 'utc': '2026-12-11T23:30:00Z'}]  # 00:30 del sábado en Madrid
+    assert v.matches_today(m, dt.datetime(2026, 12, 12, 9, 0, tzinfo=U)) and not v.matches_today(m, dt.datetime(2026, 12, 11, 9, 0, tzinfo=U))
+
+
+def test_post_hoy_en_laliga():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import datetime as dt
+    import social
+    d = {'names': {'ELC': 'Elche', 'SEV': 'Sevilla', 'RSO': 'Real Sociedad', 'GET': 'Getafe'},
+         'fixtures': [{'h': 'ELC', 'a': 'SEV', 'utc': '2026-12-11T20:00:00Z', 'p': [0.38, 0.26, 0.36]},
+                      {'h': 'RSO', 'a': 'GET', 'utc': '2026-12-13T17:30:00Z', 'p': [0.51, 0.27, 0.22]}],
+         'stakes': [{'h': 'ELC', 'a': 'SEV', 'key': [{'team': 'ELC', 'metric': 'releg', 'v': [0.34, 0.46, 0.51], 'swing': 0.17}]}]}
+    t = social.hoy_text(d, dt.datetime(2026, 12, 11, 9, 0, tzinfo=dt.timezone.utc), 'https://x.io/')
+    assert t.startswith('Hoy en LaLiga · viernes 11 de diciembre')
+    assert '21:00 Elche – Sevilla: 38 % · 26 % · 36 %' in t and 'Getafe' not in t  # hora de Madrid, solo hoy
+    assert 'el descenso del Elche. Baja en el 34 %' in t and t.endswith('https://x.io/partido/')
+    assert social.hoy_text(d, dt.datetime(2026, 12, 12, 9, 0, tzinfo=dt.timezone.utc)) is None
