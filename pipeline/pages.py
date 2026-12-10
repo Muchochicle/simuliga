@@ -11,7 +11,7 @@ FEM = {'RSO'}
 
 CSS = """:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a14);--ink:light-dark(#0f2219,#e8efe9);--mut:light-dark(#4f6158,#a3b4aa);--rule:light-dark(#dbe4de,#21362c);--soft:light-dark(#f2f6f3,#11241b);--heat:light-dark(#0f6a45,#4fd39a);--band:#0e2a1f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
-header{background:var(--band);color:#eef4ef;padding:28px max(5vw,16px)}header a{color:#a9c2b5}
+a{color:light-dark(#0f6a45,#7fd8ac)}header{background:var(--band);color:#eef4ef;padding:28px max(5vw,16px)}header a{color:#a9c2b5}
 main{max-width:860px;margin:0 auto;padding:24px max(5vw,16px) 48px}
 h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:8px 0 0;text-wrap:balance}h2{font-size:24px;margin:32px 0 8px}
 .k{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:20px 0}

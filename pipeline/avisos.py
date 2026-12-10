@@ -60,6 +60,15 @@ def compose(data, umbral, avisados):
     return head + '\n\n' + '\n'.join(lines), nuevos
 
 
+PAGINA = {'title': 'quien-gana-la-liga/', 'top4': 'quien-va-a-la-champions/', 'releg': 'quien-baja-a-segunda/'}
+
+
+def tema(data, umbral):
+    """Página que mejor explica el aviso: la del cambio más grande."""
+    grandes = [d for d in (data.get('changes') or {}).get('deltas', []) if abs(d['d']) >= umbral]
+    return PAGINA[max(grandes, key=lambda d: abs(d['d']))['metric']] if grandes else ''
+
+
 def fit(text, url, limit=300):
     """Bluesky admite 300 caracteres: si no cabe, quita líneas de cambios por el final."""
     tail = f'\n\n{url}' if url else ''
@@ -84,7 +93,7 @@ def main():
     if not nuevos:
         print('No hay resultados nuevos que avisar.'); return
     url = (os.environ.get('SITE_URL') or '').rstrip('/')
-    url = url + '/' if url else ''
+    url = url + '/' + tema(data, a.umbral) if url else ''
     if text:
         text = fit(text, url)
     targets = [n for n, ok in (('telegram', os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT')),
