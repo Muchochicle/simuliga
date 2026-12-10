@@ -150,6 +150,9 @@ def test_vigilante_decide_cuando_publicar():
     otro = [{'h': 'MCF', 'a': 'BAR', 'status': 'TIMED', 'utc': '2026-12-12T17:30:00Z', 'score': None}]
     r, _, _ = v.decide(m('TIMED') + otro, dt.datetime(2026, 12, 11, 12, 0, tzinfo=U), sig, None, set(), start, None)
     assert r is None
+    # datos con retraso (plan gratuito): 3 h después del inicio la API aún dice TIMED -> sigue mirando cada 3 min
+    assert v.in_window(m('TIMED'), ko + dt.timedelta(hours=3)) and not v.in_window(m('TIMED'), ko + dt.timedelta(hours=7))
+    assert not v.in_window(m('FINISHED', [2, 0]), ko + dt.timedelta(hours=3))
     # al arrancar el vigilante, un resultado que no está en data.json se simula
     r, _, _ = v.decide(m('FINISHED', [2, 0]), ko + dt.timedelta(hours=3), None, None, set(), start, None)
     assert r.startswith('resultados sin simular')
