@@ -53,8 +53,11 @@ def next_window(matches, now):
 
 
 def signature(matches):
-    """Lo que, si cambia, merece publicar: estado y marcador (el minuto va aparte)."""
-    return sorted((m['h'], m['a'], m['status'], tuple(m['score'] or ())) for m in matches)
+    """Lo que, si cambia, merece publicar: estado y marcador de los partidos que ya han empezado,
+    acabado o se han aplazado (el minuto va aparte). Los que aún no han empezado no cuentan, así que
+    un partido que entra o sale del margen de fechas no lanza nada."""
+    return sorted((m['h'], m['a'], m['status'], tuple(m['score'] or ())) for m in matches
+                  if m['status'] not in ('TIMED', 'SCHEDULED'))
 
 
 def decide(matches, now, prev_sig, last_dispatch, done_pairs, started, daily_done):
