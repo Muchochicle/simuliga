@@ -32,6 +32,7 @@ pipeline/partidos.py   Páginas estáticas por partido -> site/partido/ (lo llam
 pipeline/ledger.py     Registro de pronósticos; --backfill reconstruye los partidos ya jugados
 pipeline/social.py     Publica una imagen en Telegram y/o Bluesky (si hay secretos)
 pipeline/avisos.py     Aviso al momento cuando un resultado mueve mucho una probabilidad
+pipeline/vigilante.py  Hace de reloj: mira los partidos cada 3 minutos y lanza el directo cuando cambia algo
 worker/                Directo al minuto en Cloudflare Workers (opcional; instrucciones en worker/LEEME.md)
 site/widget.html       Tarjeta para incrustar en otras webs
 docs/legal/            Borradores de aviso legal, privacidad y cookies
@@ -46,6 +47,7 @@ site/sim.js            El mismo motor en JavaScript (¿Y si…? y demo del direc
 .github/workflows/directo.yml   La automatización
 .github/workflows/pruebas.yml   Ejecuta las pruebas cada vez que cambia el código
 .github/workflows/redes.yml     Publica en redes los lunes (cómo queda la Liga) y los viernes (la jornada)
+.github/workflows/vigilante.yml Vigilante del directo: corre ~5,5 h, se relanza solo y lanza «Simuliga en directo» cuando hace falta
 ```
 
 ## Ponerlo en marcha (unos 20 minutos)
@@ -66,6 +68,12 @@ pip install -r requirements.txt
 python pipeline/build.py --source local --force
 cd site && python -m http.server 8000          # http://localhost:8000 → botón «Ver demo del directo»
 ```
+
+## Por qué hay un «vigilante»
+
+Los horarios de GitHub Actions (`schedule`) llegan con horas de retraso, o no llegan, en repositorios y cuentas nuevos. Por eso el flujo «Vigilante del directo» hace de reloj: duerme cuando no hay partidos, consulta la API cada 3 minutos durante los partidos y lanza «Simuliga en directo» cuando empieza un partido, hay gol o acaba (y una vez al día, para el repaso). Cada turno dura unas 5,5 horas y se relanza solo. Si un día los horarios de GitHub funcionan bien, los dos sistemas conviven sin problema.
+
+Para arrancarlo: Actions → «Vigilante del directo» → Run workflow. Para pararlo: en esa misma página, ··· → Disable workflow.
 
 ## Directo al minuto (opcional)
 
