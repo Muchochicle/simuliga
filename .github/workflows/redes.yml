@@ -3,11 +3,12 @@
 # Lunes: cómo queda la Liga. Viernes: la jornada como una quiniela. La lanza el «Vigilante del
 # directo» (los horarios de GitHub no son fiables en repositorios nuevos). También a mano.
 name: Publicar en redes
+run-name: "Publicar en redes: ${{ inputs.imagen || 'titulo' }}"
 on:
   workflow_dispatch:
     inputs:
       imagen:
-        description: 'titulo, champions, descenso o jornada'
+        description: 'titulo, champions, descenso, jornada u hoy (texto con los partidos del día)'
         default: 'titulo'
 jobs:
   publicar:
