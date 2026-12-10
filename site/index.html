@@ -80,6 +80,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #evo text{font:14px Barlow,sans-serif;fill:var(--bmut)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--bmut);font-size:14px;margin-top:8px}
 .leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tg{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:10px 16px;border:1px solid color-mix(in oklab,var(--bink) 35%,transparent);border-radius:999px;color:var(--bink);text-decoration:none;font-weight:600;font-size:15px}
+.tg:hover,.tg:focus-visible{background:color-mix(in oklab,var(--bink) 10%,transparent)}
+.tg small{font-weight:400;color:var(--bmut);font-size:14px}
+@media(max-width:600px){.tg small{display:none}}
+.tgl{margin-top:14px;font-size:15px;color:var(--mut)}
+.tgl a{color:var(--ink);font-weight:600}
 </style>
 <header class="top band">
 <div class="wrap">
@@ -92,6 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="figs" id="figs"></div>
   <div class="fig" id="evo" aria-label="Probabilidad de ser campeón a lo largo de la temporada"><svg></svg></div>
   <div class="leg" id="leg"></div>
+  <a class="tg" href="https://t.me/simuliga" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21.5 3.5 2.8 10.7c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.7 3.5c.7.5 1.7.1 1.9-.7l3.2-15.3c.2-1-.8-1.8-1.7-1.4zM9.6 14.3l-.5 3.6-1.3-4.2 9.9-6.4-8.1 7z" fill="currentColor"/></svg>Avisos al momento en Telegram <small>cuando un gol cambia las probabilidades</small></a>
 </div>
 </header>
 
@@ -125,6 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p class="lede">Probabilidad de 1, X y 2 antes de cada partido y, debajo, lo que está en juego: cómo quedaría la Liga con cada resultado. Durante el partido se resalta el escenario del marcador actual; al terminar, la web vuelve a simular la temporada, algo que puede tardar unos minutos.</p>
   <div class="qn" id="qn"></div>
   <p class="legend2" id="qnote"></p>
+  <p class="tgl">¿No vas a estar mirando la web durante el partido? <a href="https://t.me/simuliga" rel="noopener">Únete al canal de Telegram</a> y te avisamos cuando un resultado cambie de verdad la lucha por el título, la Champions o el descenso.</p>
 </div>
 </section>
 
