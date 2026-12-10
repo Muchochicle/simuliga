@@ -30,4 +30,30 @@ s = s.replace('<meta property="og:type" content="website">', f'<meta property="o
 s = re.sub(r'\n?<link rel="canonical" href="[^"]*">', '', s)
 s = s.replace('<meta name="theme-color"', f'<link rel="canonical" href="{url}">\n<meta name="theme-color"', 1)
 open(p, 'w', encoding='utf-8').write(s)
+# Contador de visitas (Cloudflare Web Analytics: sin cookies) y caja de la newsletter, en todas las páginas.
+# Se activan con las variables del repositorio CF_BEACON (el código público del contador) y NEWSLETTER_URL
+# (la página de alta); sin ellas no se añade nada.
+beacon = (os.environ.get('CF_BEACON') or '').strip()
+nl = (os.environ.get('NEWSLETTER_URL') or '').strip()
+TAG = ('<!--visitas--><script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+       f"data-cf-beacon='{{\"token\": \"{beacon}\"}}'></script>") if re.fullmatch(r'[0-9a-f]{20,64}', beacon) else ''
+BOX = (f'<p class="nlbox" style="margin-top:12px;padding:12px 14px;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:15px">'
+       f'<a href="{nl}" rel="noopener" style="font-weight:600">El resumen de LaLiga, cada lunes por correo</a>: '
+       'cómo queda todo tras la jornada, lo que más ha cambiado y lo que viene. Gratis y te das de baja cuando quieras.</p>') if nl.startswith('https://') else ''
+n = 0
+for root, _, files in os.walk(SITE):
+    for f in files:
+        if not f.endswith('.html'):
+            continue
+        fp = os.path.join(root, f); h = open(fp, encoding='utf-8').read(); h0 = h
+        h = re.sub(r'<!--visitas--><script[^>]*></script>', '', h)
+        h = re.sub(r'<!--newsletter--><p class="nlbox".*?</p>', '<!--newsletter-->', h, flags=re.S)
+        if TAG and '</body>' in h and not f.startswith('google'):
+            h = h.replace('</body>', TAG + '</body>', 1)
+        if BOX:
+            h = h.replace('<!--newsletter-->', '<!--newsletter-->' + BOX)
+        if h != h0:
+            open(fp, 'w', encoding='utf-8').write(h); n += 1
+if TAG or BOX:
+    print(f'Contador de visitas: {"sí" if TAG else "no"} · newsletter: {"sí" if BOX else "no"} · {n} páginas')
 print('SEO listo para', url)

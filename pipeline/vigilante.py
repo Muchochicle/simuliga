@@ -7,7 +7,7 @@ Corre dentro de GitHub Actions hasta ~5,5 horas y, al acabar, el flujo se relanz
 - Si cambia algo (empieza un partido, hay gol, acaba), lanza «Simuliga en directo», que
   recalcula si hace falta y publica la web. Durante el partido, como mucho cada 5 minutos.
 - Una vez al día (05:30 UTC) lanza el repaso completo.
-- Lunes 08:07 UTC (cómo queda la Liga) y viernes 09:07 UTC (la jornada) lanza «Publicar en redes»;
+- Lunes 08:07 UTC (cómo queda la Liga), lunes 08:37 UTC (newsletter) y viernes 09:07 UTC (la jornada) lanza «Publicar en redes»;
   los demás días con partido, a las 10:07 UTC, el texto «Hoy en LaLiga».
   Antes mira si ya se publicó en las últimas horas, para no repetir aunque se crucen dos turnos.
 Coste: 1 llamada a la API por consulta (el plan gratuito admite 10 por minuto).
@@ -30,7 +30,8 @@ BEFORE, AFTER = 10, 150  # ventana de partido: de 10 min antes a 150 min despué
 LATE = 6 * 60            # con el plan gratuito los datos llegan con retraso: si ya debería haber
                          # empezado y la API aún no lo dice, sigue mirando hasta 6 h después del inicio
 DAILY = dt.time(5, 30)   # repaso diario (UTC)
-POSTS = [(0, dt.time(8, 7), ['titulo', 'descenso']), (4, dt.time(9, 7), ['jornada']),  # (día de la semana, hora UTC, imágenes)
+POSTS = [(0, dt.time(8, 7), ['titulo', 'descenso']), (0, dt.time(8, 37), ['newsletter']),  # (día de la semana, hora UTC, imágenes)
+         (4, dt.time(9, 7), ['jornada']),
          ('partido', dt.time(10, 7), ['hoy'])]  # cualquier día con partido salvo el viernes (ya va la jornada)
 POST_WINDOW = dt.timedelta(hours=3)  # si el vigilante llega tarde, aún publica dentro de este margen
 
