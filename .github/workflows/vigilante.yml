@@ -39,4 +39,9 @@ jobs:
         run: |
           # si ha fallado, espera 10 minutos para no relanzarse en bucle
           if [ "${{ steps.turno.outcome }}" != "success" ]; then sleep 600; fi
-          gh workflow run vigilante.yml --repo "$GITHUB_REPOSITORY"
+          # si GitHub falla al relanzar, lo reintenta durante unos minutos: sin relevo, la cadena se corta
+          for i in 1 2 3 4 5 6; do
+            gh workflow run vigilante.yml --repo "$GITHUB_REPOSITORY" && exit 0
+            echo "No se pudo relanzar (intento $i); reintento en 60 s"; sleep 60
+          done
+          exit 1
