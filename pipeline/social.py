@@ -62,6 +62,8 @@ def bluesky(handle, password, text, png=None, alt='', url=''):
                 {**auth, 'Content-Type': 'application/json'})
 
 
+PAGINA = {'titulo': 'quien-gana-la-liga/', 'champions': 'quien-va-a-la-champions/', 'descenso': 'quien-baja-a-segunda/',
+          'jornada': 'partido/'}
 FEM = {'RSO'}
 QUE = {'title': 'ganar la Liga', 'top4': 'entrar en Champions', 'releg': 'bajar'}
 DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
@@ -129,6 +131,8 @@ def main():
         sys.exit(f'No hay imagen «{a.which}» en esta actualización.')
     png = open(os.path.join(SHARE, item['file']), 'rb').read()
     url = (os.environ.get('SITE_URL') or '').rstrip('/') + '/' if os.environ.get('SITE_URL') else ''
+    if url:  # cada imagen lleva a la página que responde a esa pregunta
+        url += PAGINA.get(a.which, '')
     text = item['text'] + (f'\n{url}' if url else '')
     if len(text) > 300:  # límite de Bluesky
         text = item['text'][:300 - len(url) - 2].rstrip() + '…' + (f'\n{url}' if url else '')

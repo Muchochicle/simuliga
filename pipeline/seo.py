@@ -15,6 +15,9 @@ for d in ('partido', 'equipo'):  # páginas estáticas de partidos y equipos
     p = os.path.join(SITE, d)
     if os.path.isdir(p):
         extra += [f'{d}/'] + [f'{d}/{f}' for f in sorted(os.listdir(p)) if f.endswith('.html') and f != 'index.html']
+for d in ('quien-gana-la-liga', 'quien-va-a-la-champions', 'quien-baja-a-segunda'):  # páginas de preguntas
+    if os.path.exists(os.path.join(SITE, d, 'index.html')):
+        extra.append(f'{d}/')
 open(os.path.join(SITE, 'sitemap.xml'), 'w').write(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n'

@@ -267,6 +267,11 @@ def main():
         pages.generate(data, SITE, os.environ.get('SITE_URL', ''))
     except Exception as e:
         print('Aviso: no se generaron las páginas por equipo:', e)
+    try:  # páginas de «¿Quién gana la Liga?», «¿Quién va a la Champions?» y «¿Quién baja a Segunda?»
+        import temas
+        temas.generate(data, SITE, os.environ.get('SITE_URL', ''))
+    except Exception as e:
+        print('Aviso: no se generaron las páginas de preguntas:', e)
     lead = max(teams, key=lambda t: t['title'])
     print(f"OK {args.as_of}: {len(P)} jugados ({data['model']['xg_current']} con xG), {len(R)} pendientes. "
           f"Favorito: {lead['name']} {100 * lead['title']:.1f} %")

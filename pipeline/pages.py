@@ -74,7 +74,7 @@ def page(title, desc, body, canonical=''):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="article">
 {f'<link rel="canonical" href="{e(canonical)}">' if canonical else ''}
 <style>{CSS}</style></head><body>
-<header><a href="../index.html">Simuliga · LaLiga en directo</a> · <a href="../partido/index.html">Pronósticos</a> · <a href="../equipo/index.html">Equipos</a></header>
+<header><a href="../index.html">Simuliga · LaLiga en directo</a> · <a href="../partido/index.html">Pronósticos</a> · <a href="../equipo/index.html">Equipos</a> · <a href="../quien-gana-la-liga/">Título</a> · <a href="../quien-va-a-la-champions/">Champions</a> · <a href="../quien-baja-a-segunda/">Descenso</a></header>
 <main>{body}
 <p class="tgp"><a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a>: te escribimos cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.</p>
 <footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta.</footer>
