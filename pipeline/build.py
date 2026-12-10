@@ -179,6 +179,13 @@ def main():
         deltas.sort(key=lambda x: -abs(x['d']))
         changes = dict(since=since, results=[dict(h=tid(m['home']), a=tid(m['away']), hg=m['hg'], ag=m['ag'], date=m['date'])
                                              for m in sorted(new_matches, key=lambda m: m['date'])], deltas=deltas[:10])
+    if prev and not new_matches and not args.changes_since and (prev.get('changes') or {}).get('results'):
+        # sin resultados nuevos (repaso diario o regeneración a mano): se mantienen los últimos cambios,
+        # con el «después» al día, para que la web no se quede sin «Lo que cambió»
+        changes = prev['changes']
+        for d in changes.get('deltas', []):
+            if d['team'] in now:
+                d['after'] = round(now[d['team']][d['metric']], 4); d['d'] = round(d['after'] - d['before'], 4)
 
     # --- evolución: un punto por actualización (o recalculada semana a semana)
     evo_path = os.path.join(SITE, 'evolution.json')
