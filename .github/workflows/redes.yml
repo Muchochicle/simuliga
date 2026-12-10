@@ -1,11 +1,9 @@
 # Publicación automática en redes (opcional). Solo publica si existen los secretos:
 # TELEGRAM_TOKEN y TELEGRAM_CHAT, o BSKY_HANDLE y BSKY_APP_PASSWORD.
-# Lunes: cómo queda la Liga. Viernes: la jornada como una quiniela. También a mano.
+# Lunes: cómo queda la Liga. Viernes: la jornada como una quiniela. La lanza el «Vigilante del
+# directo» (los horarios de GitHub no son fiables en repositorios nuevos). También a mano.
 name: Publicar en redes
 on:
-  schedule:
-    - cron: '7 8 * * 1'
-    - cron: '7 9 * * 5'
   workflow_dispatch:
     inputs:
       imagen:
