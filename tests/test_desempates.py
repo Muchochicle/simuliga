@@ -169,6 +169,7 @@ def test_vigilante_publicaciones_semanales():
     import vigilante as v
     U = dt.timezone.utc
     assert v.due_posts(dt.datetime(2026, 12, 14, 8, 10, tzinfo=U)) == ['titulo', 'descenso']   # lunes
+    assert v.due_posts(dt.datetime(2026, 12, 14, 8, 40, tzinfo=U)) == ['titulo', 'descenso', 'newsletter']  # y la newsletter
     assert v.due_posts(dt.datetime(2026, 12, 13, 10, 30, tzinfo=U), True) == ['hoy']            # domingo con partidos
     assert v.due_posts(dt.datetime(2026, 12, 11, 10, 30, tzinfo=U), True) == ['jornada']        # viernes: ya va la jornada
     assert v.due_posts(dt.datetime(2026, 12, 10, 10, 30, tzinfo=U), False) == []                # jueves sin partidos
@@ -216,3 +217,17 @@ def test_paginas_de_preguntas(tmp_path):
     assert all(t['name'] in ans for t in tres) and f" y {temas.art(tres[2])} (" in ans
     assert temas.lista(['a']) == 'a' and temas.lista(['a', 'b', 'c']) == 'a, b y c'
     assert temas.corto(0.0004) == '<0,1 %' and temas.corto(0.9995) == '>99,9 %' and temas.corto(0.4316) == '43,2 %'
+
+
+def test_newsletter_semanal():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import datetime as dt
+    import newsletter
+    d = json.load(open(os.path.join(ROOT, 'site', 'data.json')))
+    rows = json.load(open(os.path.join(ROOT, 'site', 'predictions.json')))
+    now = dt.datetime.fromisoformat(d['generated'].replace('Z', '+00:00'))
+    subject, body = newsletter.build(d, rows, 'https://simuliga.es/', now)
+    lider = max(d['teams'], key=lambda t: t['title'])
+    assert lider['name'] in subject and '{{ unsubscribe }}' in body       # Brevo exige el enlace de baja
+    assert 'https://simuliga.es/quien-baja-a-segunda/' in body and 'no recomendaciones de apuesta' in body
+    assert body.count('<table') >= 4 and '<script' not in body
