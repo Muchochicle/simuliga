@@ -90,6 +90,7 @@ def test_avisos_solo_de_partidos_recientes():
     t, n = avisos.compose(d, 0.05, set())
     assert t is None and len(n) == 2  # mezcla con un partido viejo: se marca sin publicar
     assert len(avisos.fit('x\n\n' + '\n'.join(['y' * 80] * 6), 'https://a.b/')) <= 300
+    assert avisos.tema(d, 0.05) == 'quien-baja-a-segunda/' and avisos.tema(d, 0.5) == ''
 
 
 def test_servicio_directo_al_minuto():
