@@ -7,6 +7,8 @@ Corre dentro de GitHub Actions hasta ~5,5 horas y, al acabar, el flujo se relanz
 - Si cambia algo (empieza un partido, hay gol, acaba), lanza «Simuliga en directo», que
   recalcula si hace falta y publica la web. Durante el partido, como mucho cada 5 minutos.
 - Una vez al día (05:30 UTC) lanza el repaso completo.
+- Lunes 08:07 UTC (cómo queda la Liga) y viernes 09:07 UTC (la jornada) lanza «Publicar en redes».
+  Antes mira si ya se publicó en las últimas horas, para no repetir aunque se crucen dos turnos.
 Coste: 1 llamada a la API por consulta (el plan gratuito admite 10 por minuto).
 
 Uso: python pipeline/vigilante.py [--max-minutes 330] [--once]
@@ -25,6 +27,8 @@ POLL_LIVE = 180        # segundos entre consultas durante los partidos
 MIN_GAP_LIVE = 300     # como mucho, una publicación cada 5 minutos solo por el minuto de juego
 BEFORE, AFTER = 10, 150  # ventana de partido: de 10 min antes a 150 min después del inicio
 DAILY = dt.time(5, 30)   # repaso diario (UTC)
+POSTS = [(0, dt.time(8, 7), ['titulo', 'descenso']), (4, dt.time(9, 7), ['jornada'])]  # (día de la semana, hora UTC, imágenes)
+POST_WINDOW = dt.timedelta(hours=3)  # si el vigilante llega tarde, aún publica dentro de este margen
 
 
 def kickoff(m):
@@ -79,6 +83,39 @@ def decide(matches, now, prev_sig, last_dispatch, done_pairs, started, daily_don
     return reason, sig, wait
 
 
+def due_posts(now):
+    """Imágenes que tocaría publicar ahora (dentro del margen tras su hora), o []."""
+    for wd, t, imgs in POSTS:
+        at = dt.datetime.combine(now.date(), t, tzinfo=dt.timezone.utc)
+        if now.weekday() == wd and at <= now < at + POST_WINDOW:
+            return imgs
+    return []
+
+
+def next_post(now):
+    cands = []
+    for wd, t, _ in POSTS:
+        days = (wd - now.weekday()) % 7
+        at = dt.datetime.combine(now.date() + dt.timedelta(days=days), t, tzinfo=dt.timezone.utc)
+        if at <= now:
+            at += dt.timedelta(days=7)
+        cands.append(at)
+    return min(cands)
+
+
+def recently_posted(hours=4):
+    """¿Hubo ya una publicación en redes hace poco? (lo pregunta a GitHub, así vale entre turnos)."""
+    repo = os.environ.get('GITHUB_REPOSITORY')
+    if not repo:
+        return False
+    r = subprocess.run(['gh', 'run', 'list', '--repo', repo, '--workflow', 'redes.yml', '--limit', '5', '--json', 'createdAt'],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return True  # ante la duda, no publicar dos veces
+    limit = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)
+    return any(dt.datetime.fromisoformat(x['createdAt'].replace('Z', '+00:00')) > limit for x in json.loads(r.stdout or '[]'))
+
+
 def fetch(token, now):
     d0, d1 = (now - dt.timedelta(days=1)).date(), (now + dt.timedelta(days=7)).date()
     return summarize(sources._get(f'/competitions/PD/matches?dateFrom={d0}&dateTo={d1}', token))
@@ -122,6 +159,16 @@ def main():
             nw = next_window(matches, now)
             estado = 'partido en curso o a punto' if in_window(near, now) else 'sin partidos ahora'
             print(f"{now:%H:%M} · {estado}" + (f" · próxima ventana: {nw:%d/%m %H:%M} UTC" if nw else ''), flush=True)
+        imgs = due_posts(now)
+        if imgs and not recently_posted():
+            repo = os.environ.get('GITHUB_REPOSITORY')
+            for img in imgs:
+                print(f'{now:%H:%M} · lanzo «Publicar en redes»: {img}', flush=True)
+                if repo:
+                    subprocess.run(['gh', 'workflow', 'run', 'redes.yml', '--repo', repo, '-f', f'imagen={img}'], check=False)
+                    time.sleep(20)
+        np = next_post(now)
+        wait = max(30, min(wait, (np - now).total_seconds() + 5))
         if a.once:
             return
         left = (end - dt.datetime.now(dt.timezone.utc)).total_seconds()
