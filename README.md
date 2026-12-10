@@ -13,7 +13,7 @@ Web en directo que juega el resto de LaLiga 100.000 veces con un modelo de goles
 - **Tu equipo**: cada club tiene su vista (`#equipo-bet`, `#equipo-rma`…) con su distribución de puestos, su evolución, el calendario que le queda y su dificultad.
 - **Para compartir**: con cada actualización se generan cuatro imágenes verticales para redes, un texto para cada una y un resumen para la newsletter (`site/share/`).
 - **Transparencia**: la web publica su fiabilidad frente a las casas de apuestas, incluidos sus fallos, y un registro de cómo va acertando esta temporada (`site/predictions.json`): cada pronóstico se guarda antes del partido.
-- **Para buscadores**: una página estática por equipo (`site/equipo/getafe.html`…) y otra por partido (`site/partido/elche-sevilla.html`): antes del partido, el pronóstico, los marcadores más probables y lo que se juega cada equipo; después, el resultado junto a lo que decía el modelo. Todas van en el `sitemap.xml`.
+- **Para buscadores**: una página estática por equipo (`site/equipo/getafe.html`…) y otra por partido (`site/partido/elche-sevilla.html`): antes del partido, el pronóstico, los marcadores más probables y lo que se juega cada equipo; después, el resultado junto a lo que decía el modelo. Y tres páginas que responden a lo que más se busca: «¿Quién gana la Liga?», «¿Quién va a la Champions?» y «¿Quién baja a Segunda?» (`site/quien-gana-la-liga/`…), con la cifra del día en la primera línea, la tabla, la evolución de la temporada y preguntas frecuentes. Las publicaciones en redes enlazan a la página de su tema. Todas van en el `sitemap.xml`.
 - **Escenarios para compartir**: cada «¿Y si…?» tiene su enlace (`#ysi-rmabar1-mcfbarx`).
 - **Widget**: tarjeta para incrustar en otras webs (`widget.html#titulo`, `#descenso` o `#equipo-bet`); en «Para compartir» se genera el código.
 - **Privacidad**: sin cookies y sin servicios de terceros. La tipografía se sirve desde la propia web.
@@ -29,6 +29,7 @@ pipeline/backtest.py   Prueba de fiabilidad -> site/backtest.json
 pipeline/share.py      Imágenes y textos para redes -> site/share/ (lo llama build.py)
 pipeline/pages.py      Páginas estáticas por equipo -> site/equipo/ (lo llama build.py)
 pipeline/partidos.py   Páginas estáticas por partido -> site/partido/ (lo llama build.py)
+pipeline/temas.py      Páginas «¿Quién gana / va a la Champions / baja?» -> site/quien-*/ (lo llama build.py)
 pipeline/ledger.py     Registro de pronósticos; --backfill reconstruye los partidos ya jugados
 pipeline/social.py     Publica una imagen en Telegram y/o Bluesky (si hay secretos)
 pipeline/avisos.py     Aviso al momento cuando un resultado mueve mucho una probabilidad
