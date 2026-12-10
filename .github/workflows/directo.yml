@@ -8,7 +8,12 @@ on:
   schedule:
     - cron: '*/5 * * * *'
     - cron: '23 5 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: 'Volver a simular y regenerar imágenes y páginas aunque no haya resultados nuevos'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -53,7 +58,7 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
           LIVE_URL: ${{ vars.LIVE_URL }}
         run: |
-          python pipeline/build.py --source api
+          python pipeline/build.py --source api ${{ inputs.forzar && '--force' || '' }}
           echo "ran=true" >> "$GITHUB_OUTPUT"
 
       - name: Avisos al momento (si un resultado mueve mucho una probabilidad)
