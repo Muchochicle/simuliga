@@ -106,6 +106,16 @@ def hoy_text(data, now=None, url=''):
     return '\n'.join(lines)
 
 
+def red(nombre):
+    """¿Publicar en esta red? Hacen falta sus secretos y que REDES (todas, telegram o bluesky) la incluya."""
+    solo = (os.environ.get('REDES') or 'todas').strip().lower()
+    if solo not in ('todas', 'todos', '') and solo != nombre:
+        return False
+    if nombre == 'telegram':
+        return bool(os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT'))
+    return bool(os.environ.get('BSKY_HANDLE') and os.environ.get('BSKY_APP_PASSWORD'))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('which', choices=['titulo', 'champions', 'descenso', 'jornada', 'hoy'])
@@ -123,11 +133,7 @@ def main():
     if len(text) > 300:  # límite de Bluesky
         text = item['text'][:300 - len(url) - 2].rstrip() + '…' + (f'\n{url}' if url else '')
     alt = f"{item['title']}: {item['text']}"
-    targets = []
-    if os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT'):
-        targets.append('telegram')
-    if os.environ.get('BSKY_HANDLE') and os.environ.get('BSKY_APP_PASSWORD'):
-        targets.append('bluesky')
+    targets = [r for r in ('telegram', 'bluesky') if red(r)]
     print(f"Imagen: {item['file']} ({len(png) // 1024} KB) · texto ({len(text)} caracteres):\n{text}")
     if a.dry_run:
         print('Simulación: publicaría en', targets or 'ninguna red (faltan secretos)')
@@ -150,9 +156,9 @@ def main_hoy(dry):
     print(text)
     if dry:
         return
-    if os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT'):
+    if red('telegram'):
         telegram_text(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], text); print('Publicado en Telegram')
-    if os.environ.get('BSKY_HANDLE') and os.environ.get('BSKY_APP_PASSWORD'):
+    if red('bluesky'):
         short = text.split('\n\nLo que más')[0]  # Bluesky admite 300 caracteres: solo los partidos
         if len(short) + len(url) + 2 > 300:
             short = '\n'.join(short.split('\n')[:6])
