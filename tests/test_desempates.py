@@ -145,6 +145,10 @@ def test_vigilante_decide_cuando_publicar():
     # gol: publica enseguida
     r, sig3, _ = v.decide(m('IN_PLAY', [1, 0]), now + dt.timedelta(minutes=3), sig2, now, set(), start, None)
     assert r == 'cambio de estado o marcador'
+    # un partido que solo entra en el margen de fechas (aún sin empezar) no lanza nada
+    otro = [{'h': 'MCF', 'a': 'BAR', 'status': 'TIMED', 'utc': '2026-12-12T17:30:00Z', 'score': None}]
+    r, _, _ = v.decide(m('TIMED') + otro, dt.datetime(2026, 12, 11, 12, 0, tzinfo=U), sig, None, set(), start, None)
+    assert r is None
     # al arrancar el vigilante, un resultado que no está en data.json se simula
     r, _, _ = v.decide(m('FINISHED', [2, 0]), ko + dt.timedelta(hours=3), None, None, set(), start, None)
     assert r.startswith('resultados sin simular')
