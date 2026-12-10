@@ -1,0 +1,42 @@
+# Vigilante del directo: mira los partidos cada 3 minutos mientras se juegan y lanza
+# «Simuliga en directo» cuando cambia algo. Hace de reloj porque los horarios de GitHub
+# llegan con mucho retraso en repositorios nuevos. Cada turno dura ~5,5 horas y, al acabar,
+# se relanza solo. Para pararlo: Actions → Vigilante del directo → ··· → Disable workflow.
+name: Vigilante del directo
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '41 */3 * * *'   # rescate: si la cadena se cortara, GitHub la vuelve a arrancar
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: vigilante
+  cancel-in-progress: false
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - id: turno
+        name: Vigilar los partidos
+        run: python pipeline/vigilante.py --max-minutes 330
+      - name: Relevo (relanza el vigilante)
+        if: ${{ !cancelled() }}
+        run: |
+          # si ha fallado, espera 10 minutos para no relanzarse en bucle
+          if [ "${{ steps.turno.outcome }}" != "success" ]; then sleep 600; fi
+          gh workflow run vigilante.yml --repo "$GITHUB_REPOSITORY"
