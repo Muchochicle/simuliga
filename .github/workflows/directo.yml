@@ -84,7 +84,8 @@ jobs:
           git config user.email "simuliga-bot@users.noreply.github.com"
           git add site/*.json site/share site/equipo site/partido data/xg $(ls -d site/quien-* 2>/dev/null)
           pub=false
-          if ! git diff --cached --quiet; then git commit -qm "Datos $(date -u '+%Y-%m-%d %H:%M')" && git push && pub=true; fi
+          # si alguien ha subido cambios mientras tanto, se integran antes de publicar
+          if ! git diff --cached --quiet; then git commit -qm "Datos $(date -u '+%Y-%m-%d %H:%M')" && { git push || { git pull --rebase -q && git push; }; } && pub=true; fi
           # un lanzamiento manual siempre publica la web
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then pub=true; fi
           echo "publish=$pub" >> "$GITHUB_OUTPUT"
