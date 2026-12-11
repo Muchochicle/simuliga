@@ -187,6 +187,9 @@ def main():
         prev = brevo('/emailCampaigns?limit=20&sort=desc', key).get('campaigns') or []
         if any(c.get('name') == name for c in prev):
             print('Ya se envió la newsletter de', data['updated']); return
+        info = brevo(f'/contacts/lists/{int(lst)}', key)  # sin suscriptores, Brevo no deja enviar: se espera a la semana siguiente
+        if not (info.get('uniqueSubscribers') or info.get('totalSubscribers')):
+            print('La lista de la newsletter aún no tiene suscriptores: no envío nada esta semana.'); return
         c = brevo('/emailCampaigns', key, {
             'name': name, 'subject': subject, 'htmlContent': body,
             'sender': {'name': os.environ.get('BREVO_SENDER_NAME') or 'Simuliga', 'email': sender},

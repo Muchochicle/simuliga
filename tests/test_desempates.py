@@ -244,3 +244,20 @@ def test_pagina_de_privacidad(tmp_path, monkeypatch):
     monkeypatch.delenv('RESPONSABLE')
     pages.privacidad(str(tmp_path), '')
     assert 'El editor de Simuliga' in (tmp_path / 'privacidad' / 'index.html').read_text()
+
+
+def test_newsletter_no_envia_sin_suscriptores(monkeypatch):
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import newsletter
+    for k, v in {'BREVO_API_KEY': 'x', 'BREVO_LIST_ID': '3', 'BREVO_SENDER_EMAIL': 'hola@simuliga.es'}.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(sys, 'argv', ['newsletter.py'])
+    for subs, esperado in ((0, ['/emailCampaigns?limit=20&sort=desc', '/contacts/lists/3']),
+                           (5, ['/emailCampaigns?limit=20&sort=desc', '/contacts/lists/3', '/emailCampaigns', '/emailCampaigns/9/sendNow'])):
+        llamadas = []
+        def falso(path, key, payload=None, method='GET', subs=subs):
+            llamadas.append(path)
+            return {'campaigns': []} if 'limit' in path else {'uniqueSubscribers': subs} if 'lists' in path else {'id': 9}
+        monkeypatch.setattr(newsletter, 'brevo', falso)
+        newsletter.main()
+        assert llamadas == esperado
