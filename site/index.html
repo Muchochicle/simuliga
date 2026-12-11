@@ -484,7 +484,7 @@ function jornada() {
     const st = mstate(f), k = outIdx(st.sc), mx = f.p.indexOf(Math.max(...f.p));
     const lab = st.s === 'live' ? `<span class="st live"><span class="dot"></span>${st.est ? 'En juego' : st.ht ? 'Descanso' : 'En juego' + (st.min ? ' · ' + st.min + '′' : '')}</span>`
       : st.s === 'ft' ? `<span class="st"><span class="spin" aria-hidden="true"></span>${st.est ? 'Terminado' : 'Final'} · recalculando</span>` : st.s === 'off' ? '<span class="st">Aplazado</span>' : esc(f.when);
-    const score = st.sc ? `<span class="sc">${st.sc[0]}-${st.sc[1]}</span>` : `<span class="dl">más prob. ${esc(f.likely)}</span>`;
+    const score = st.sc ? `<span class="sc">${st.sc[0]}-${st.sc[1]}</span>` : `<span class="dl" title="Marcador más probable si se cumple el favorito">${esc(f.likely)}</span>`;
     h += `<div class="when m0">${lab}</div><div class="mt m0">${esc(N[f.h])} – ${esc(N[f.a])}</div>` +
       f.p.map((p, i) => `<div class="pc m0 ${i === mx ? 'max' : ''}" style="--p:${(100 * p).toFixed(1)}%"><span>${nf0.format(100 * p)} %</span></div>`).join('') +
       `<div class="r m0">${score}</div>`;

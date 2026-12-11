@@ -197,6 +197,16 @@ def score_matrix(lam, nu, rho):
     return M / M.sum()
 
 
+def likely_score(M):
+    """Marcador más probable DEL RESULTADO FAVORITO (1, X o 2), para que cuadre con el porcentaje destacado.
+    El marcador exacto más probable de todos suele ser 1-1 aunque un equipo tenga un 60 % de ganar."""
+    p = [np.tril(M, -1).sum(), np.trace(M), np.triu(M, 1).sum()]
+    r = int(np.argmax(p)); n = M.shape[0]
+    mask = np.tril(np.ones((n, n)), -1) if r == 0 else np.eye(n) if r == 1 else np.triu(np.ones((n, n)), 1)
+    i, j = np.unravel_index((M * mask).argmax(), M.shape)
+    return int(i), int(j)
+
+
 # --------------------------------------------------------------------------
 # Desempates (art. 201 del Reglamento General de la RFEF)
 #  - Dos clubes: diferencia de goles en sus partidos, diferencia general, goles a favor.

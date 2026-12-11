@@ -68,7 +68,7 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
         fav = max(range(3), key=lambda k: f['p'][k])
         title = f"{N[h]} – {N[a]}: pronóstico y probabilidades{jor} | Simuliga"
         desc = (f"{N[h]}–{N[a]}, {cuando(f['utc'])}: gana {art(h, N[h])} {p0(f['p'][0])}, empate {p0(f['p'][1])}, "
-                f"gana {art(a, N[a])} {p0(f['p'][2])}. Marcador más probable: {top[0][1]}-{top[0][2]}. Lo que se juegan en la Liga.")
+                f"gana {art(a, N[a])} {p0(f['p'][2])}. Marcador más probable si se cumple el favorito: {f.get('likely') or f'{top[0][1]}-{top[0][2]}'}. Lo que se juegan en la Liga.")
         lines = []
         for l in (stakes.get((h, a)) or {}).get('key', [])[:3]:
             lines.append(f"<tr><td>{e(N[l['team']])}: {QUE[l['metric']]}</td>" + ''.join(f'<td class="n">{pct(v)}</td>' for v in l['v']) + '</tr>')

@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from engine import DixonColes, simulate_season, score_matrix, ABBR, NAME
+from engine import DixonColes, simulate_season, score_matrix, likely_score, ABBR, NAME
 import sources
 
 SITE = os.path.join(sources.ROOT, 'site')
@@ -146,7 +146,7 @@ def main():
     fixtures = []
     for m in pending:
         hh, aa = tid(m['home']), tid(m['away']); lam, nu = rates[(hh, aa)]
-        M = score_matrix(lam, nu, model.rho); k = np.unravel_index(M.argmax(), M.shape)
+        M = score_matrix(lam, nu, model.rho); k = likely_score(M)
         late = (m.get('date') or '9999') < args.as_of or m['status'] in ('POSTPONED', 'SUSPENDED')
         f = dict(h=hh, a=aa, lam=round(lam, 4), nu=round(nu, 4), date=m.get('date'), utc=m.get('utc'), round=m.get('matchday'),
                  status='aplazado' if late else 'pendiente', likely=f'{k[0]}-{k[1]}',

@@ -261,3 +261,13 @@ def test_newsletter_no_envia_sin_suscriptores(monkeypatch):
         monkeypatch.setattr(newsletter, 'brevo', falso)
         newsletter.main()
         assert llamadas == esperado
+
+
+def test_marcador_del_favorito():
+    from engine import score_matrix, likely_score
+    M = score_matrix(2.0286, 1.0287, -0.0338)  # Villarreal – Rayo, jornada 16: 60 % de victoria local
+    i, j = np.unravel_index(M.argmax(), M.shape)
+    assert (i, j) == (1, 1)            # el marcador exacto más probable de todos es el 1-1...
+    assert likely_score(M) == (2, 1)   # ...pero el que se muestra cuadra con el favorito
+    assert likely_score(score_matrix(0.9, 0.9, -0.03))[0] == likely_score(score_matrix(0.9, 0.9, -0.03))[1]  # favorito empate -> marcador de empate
+    assert likely_score(score_matrix(0.8, 1.6, -0.03))[0] < likely_score(score_matrix(0.8, 1.6, -0.03))[1]

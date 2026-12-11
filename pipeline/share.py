@@ -186,7 +186,7 @@ def generate(data, site_dir):
     nx = [f for f in data['fixtures'] if f.get('when')]
     if nx:
         rd = nx[0].get('round')
-        fig, ax, y0 = canvas(f"Jornada {rd}, según el modelo" if rd else 'La próxima jornada', 'Probabilidad de 1, X y 2 y marcador más probable', up)
+        fig, ax, y0 = canvas(f"Jornada {rd}, según el modelo" if rd else 'La próxima jornada', 'Probabilidad de 1, X y 2 y marcador más probable del favorito', up)
         cols = [590, 715, 840]; y = y0 + 10
         for k, lab in enumerate(['1', 'X', '2']):
             ax.text(cols[k], y, lab, fontproperties=SEMI, fontsize=24, color=MUT, ha='right', va='center')
