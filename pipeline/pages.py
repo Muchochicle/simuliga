@@ -80,7 +80,7 @@ def page(title, desc, body, canonical='', image=''):
 <header><a href="../index.html">Simuliga · LaLiga en directo</a> · <a href="../partido/index.html">Pronósticos</a> · <a href="../equipo/index.html">Equipos</a> · <a href="../quien-gana-la-liga/">Título</a> · <a href="../quien-va-a-la-champions/">Champions</a> · <a href="../quien-baja-a-segunda/">Descenso</a></header>
 <main>{body}
 <p class="tgp"><a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a>: te escribimos cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.</p><!--newsletter-->
-<footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a></footer>
+<footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></footer>
 </main></body></html>
 """
 

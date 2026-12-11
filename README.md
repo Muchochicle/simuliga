@@ -151,7 +151,7 @@ El peso del xG se eligió con 2023-24 y 2024-25 y se comprobó en 2025-26, que s
 
 ## Datos y licencias, antes de monetizar
 
-- **Resultados y directo**: football-data.org. Su página de precios no dice si el uso comercial está permitido: pregúntalo por escrito antes de poner anuncios.
+- **Resultados y directo**: football-data.org. Sus condiciones (actualizadas en 2018) no hablan del uso comercial: pregúntalo por escrito a info@football-data.org antes de poner anuncios. Sí obligan a (7.1) mostrar «Football data provided by the Football-Data.org API», que ya está en el pie de todas las páginas; (6.1) no guardar la clave en el código, por eso va en los secretos de GitHub; y (9.1) dejar de mostrar sus datos si se cancela la suscripción.
 - **xG**: ahora se usan los xG de Understat que publica el repositorio abierto `anthonyliao77/Football-Match-Prediction`. Es gratis, pero es una fuente no oficial, se actualiza cuando su autor quiere (hoy llega hasta el 31 de octubre) y no da derecho de uso comercial. Si falta el xG de un partido, el modelo usa solo los goles. Para un producto con ingresos, lo serio es una fuente con licencia: Sportmonks, por ejemplo, ofrece LaLiga con directo y xG como complemento de pago.
 - **Marcas**: usa solo los nombres de los equipos; nada de escudos, el logo de LaLiga ni fotos con derechos.
 - **Apuestas**: solo se pueden promocionar operadores con licencia de la DGOJ, y la ley de publicidad del juego se está reformando. Consulta con un abogado antes de hacer afiliación.
