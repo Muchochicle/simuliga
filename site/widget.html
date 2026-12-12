@@ -8,31 +8,35 @@
 <meta name="robots" content="noindex">
 <style>
 /* Tarjeta compacta para incrustar (iframe). Modos por dirección: #titulo (por defecto), #descenso, #equipo-bet */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#0f2219,#e8efe9);--mut:light-dark(#4f6158,#a3b4aa);--rule:light-dark(#dbe4de,#21362c);--heat:light-dark(#0f6a45,#4fd39a);--band:#0e2a1f}
+@font-face{font-family:Archivo;font-weight:100 900;font-display:swap;src:url(fonts/Archivo.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/Inter.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0F1C3F);--ink:light-dark(#0A1B3D,#E8EDF7);--mut:light-dark(#4A5A7A,#A7B3CC);--rule:light-dark(#E3E8F2,#22305A);--heat:light-dark(#257de0,#338ced);--band:#0A1B3D}
+.m-descenso{--heat:light-dark(#f47230,#e76624)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
-.card{height:100%;display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
-.hd{background:var(--band);color:#eef4ef;padding:10px 14px}
-.hd b{display:block;font-size:17px;line-height:1.2}
-.hd span{font-size:13px;color:#a9c2b5}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.card{height:100%;display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.hd{background:var(--band);color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.hd svg{flex:none}
+.hd b{display:block;font:800 18px/1.15 Archivo,Inter,sans-serif;letter-spacing:-.01em}
+.hd span{font-size:13px;color:#B9C4DD}
 .bd{padding:10px 14px;flex:1;overflow:hidden}
 .row{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;padding:4px 0}
 .row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--heat);border-radius:4px}
 .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.k strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}.k small{color:var(--mut);font-size:13px}
+.k strong{display:block;font:800 24px Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}.k small{color:var(--mut);font-size:13px}
 .ft{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--rule);font-size:13px;color:var(--mut)}
-.ft a{color:var(--ink);font-weight:600;text-decoration:none}
+.ft a{color:var(--ink);font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="hd"><b id="t">Simuliga · LaLiga</b><span id="s">Cargando…</span></div>
+  <div class="hd"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="15" width="6" height="10" rx="1.5" fill="#FFD23F"/><rect x="10" y="8" width="6" height="17" rx="1.5" fill="#FFD23F"/><rect x="19" y="1" width="6" height="24" rx="1.5" fill="#FFD23F"/></svg><div><b id="t">Simuliga · LaLiga</b><span id="s">Cargando…</span></div></div>
   <div class="bd" id="b"></div>
-  <div class="ft"><span id="u"></span><a id="go" href="./" target="_blank" rel="noopener">Ver en Simuliga</a></div>
+  <div class="ft"><span id="u"></span><a id="go" href="./" target="_blank" rel="noopener">Ver en simuliga.es</a></div>
 </div>
 <script>
 {
@@ -47,6 +51,7 @@ function rows(list, key) {
 }
 function render(D) {
   const m = mode(), [y, mo, d] = D.updated.split('-');
+  document.body.className = 'm-' + m;
   $('#u').textContent = `Actualizado el ${+d} ${MES[+mo - 1]} · 100.000 temporadas`;
   const team = (m.match(/^equipo-([a-z]{3})$/) || [])[1];
   const t = team && D.teams.find(x => x.id === team.toUpperCase());

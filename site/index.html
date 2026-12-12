@@ -13,31 +13,28 @@
 <meta property="og:image" content="share/titulo.png">
 <meta property="og:image:width" content="1080"><meta property="og:image:height" content="1350">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e2a1f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2a1f'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%234fd39a' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23eef4ef'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/BarlowCondensed-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0A1B3D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1B3D'/%3E%3Crect x='12' y='36' width='10' height='16' rx='2' fill='%23FFD23F'/%3E%3Crect x='27' y='24' width='10' height='28' rx='2' fill='%23FFD23F'/%3E%3Crect x='42' y='12' width='10' height='40' rx='2' fill='%23FFD23F'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Tipografía servida desde la propia web (sin llamadas a Google): Barlow, licencia OFL (fonts/OFL.txt) */
-@font-face{font-family:"Barlow Condensed";font-weight:600 800;font-display:swap;src:url(fonts/BarlowCondensed-ExtraBold.woff2) format("woff2")}
-@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/Barlow-Regular.woff2) format("woff2")}
-@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/Barlow-SemiBold.woff2) format("woff2")}
+/* Tipografía servida desde la propia web (sin llamadas a Google): Archivo e Inter, licencia OFL (fonts/OFL-*.txt) */
+@font-face{font-family:Archivo;font-weight:100 900;font-display:swap;src:url(fonts/Archivo.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/Inter.woff2) format("woff2")}
 </style>
 <style>
-/* VOICE work: a live sports desk, dense and exact
-   IDEA the matchday programme + quiniela coupon + stadium scoreboard
-   PICTURE season-long title race on a night-pitch band, live strip above it
-   COLOUR pitch green band, white sheet, quiniela red for what matters, live red dot
-   TYPE Barlow Condensed 800 + Barlow
-   LAYOUT live strip, finding, figures, wide chart; matchday right below; sections stack */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a14);--ink:light-dark(#0f2219,#e8efe9);--mut:light-dark(#4f6158,#a3b4aa);--rule:light-dark(#dbe4de,#21362c);--soft:light-dark(#f2f6f3,#11241b);--acc:light-dark(#c8102e,#ff6b7a);--heat:light-dark(#0f6a45,#4fd39a);--band:#0e2a1f;--bink:#eef4ef;--bmut:#a9c2b5;--BAR:#5a8ef0;--RMA:#bd9322;--ATM:#e8506a;--live:#ff4d5e}
+/* Simuliga · diseño D: azul marino y amarillo de marca, tarjetas blancas sobre gris claro,
+   un color por pregunta (campeón azul, Champions verde, descenso naranja), Archivo para cifras y titulares, Inter para el texto */
+:root{color-scheme:light dark;--bg:light-dark(#F4F6FA,#08122B);--card:light-dark(#FFFFFF,#0F1C3F);--ink:light-dark(#0A1B3D,#E8EDF7);--mut:light-dark(#4A5A7A,#A7B3CC);--rule:light-dark(#E3E8F2,#22305A);--soft:light-dark(#EEF2F8,#17244A);--acc:light-dark(#1F4FBF,#8FB0FF);--heat:light-dark(#257DE0,#5B9CF0);--band:#0A1B3D;--bink:#FFFFFF;--bmut:#B9C4DD;--brand:#FFD23F;--BAR:#5a8ef0;--RMA:#bd9322;--ATM:#e8506a;--live:#E5484D;--mt:light-dark(#257de0,#338ced);--m4:light-dark(#00b894,#00a888);--mr:light-dark(#f47230,#e76624)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
-h2{font-size:clamp(30px,4vw,40px)}
-.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin-inline:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,3.2vw,32px)}
+.band{padding-block:clamp(7px,1.2vw,12px);padding-inline:max(4vw,12px)}
+.band:not(.top):not(.plain)>.wrap{background:var(--card);border-radius:18px;padding:clamp(18px,3vw,32px)}
+a{color:var(--acc)}
+.wrap{max-width:1200px;margin-inline:auto}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .lede{color:var(--mut);max-width:70ch;margin:.5em 0 1.4em}
 .scroll{overflow-x:auto}
@@ -54,10 +51,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 .top{background:var(--band);color:var(--bink)}
 .brand{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
-.brand b{font:800 24px "Barlow Condensed",sans-serif}
-.brand nav{display:flex;flex-wrap:wrap;gap:4px 16px}
-.brand a{color:var(--bmut);text-decoration:none;font-weight:600;padding:6px 0}
-.brand a:hover{color:var(--bink)}
+.brand b{font:900 26px Archivo,sans-serif;letter-spacing:-.03em;color:var(--bink)}
+.logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+.brand nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.brand nav a{color:var(--bmut);text-decoration:none;font-weight:600;font-size:15px;padding:10px 0}
+.brand nav a:hover{color:var(--bink)}
+@media(max-width:700px){.brand nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;gap:4px 18px}.brand nav a{flex:none}}
 .livebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:1px solid #ffffff2e;border-radius:10px;padding:10px 14px;margin-bottom:22px}
 .livebar p{margin:0;flex:1 1 22em}
 .livebar small{display:block;color:var(--bmut)}
@@ -69,15 +68,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .st .spin{border-color:color-mix(in oklab,var(--ink) 30%,transparent);border-top-color:var(--ink)}
 @keyframes rot{to{transform:rotate(360deg)}}
 .tag{display:inline-block;font-size:13px;font-weight:600;border-radius:4px;padding:0 6px;background:#ffffff22;margin-left:6px}
-.top h1{font-size:clamp(34px,5vw,52px);max-width:20ch}
+.top{padding-block:clamp(14px,2vw,22px) clamp(22px,3vw,34px)}
+.top h1{font-size:clamp(28px,4.2vw,44px);max-width:28ch}
+.top .tg{margin-top:4px}
 .meta{color:var(--bmut);margin:10px 0 22px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px 28px;margin-bottom:18px;max-width:760px}
 .figs div{border-top:4px solid var(--c);padding-top:8px}
 .figs span{display:block;color:var(--bmut);font-weight:600}
-.figs strong{font:800 clamp(38px,5vw,50px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.figs strong{font:800 clamp(38px,5vw,50px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .figs em{display:block;font-style:normal;color:var(--bmut);font-size:14px;margin-top:4px}
 #evo{height:clamp(260px,34vw,360px)}
-#evo text{font:14px Barlow,sans-serif;fill:var(--bmut)}
+#evo text{font:14px Inter,sans-serif;fill:var(--bmut)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--bmut);font-size:14px;margin-top:8px}
 .leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .tg{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:10px 16px;border:1px solid color-mix(in oklab,var(--bink) 35%,transparent);border-radius:999px;color:var(--bink);text-decoration:none;font-weight:600;font-size:15px}
@@ -89,21 +90,39 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <header class="top band">
 <div class="wrap">
-  <div class="brand"><b>Simuliga</b>
-    <nav aria-label="Secciones"><a href="#jornada">Jornada en directo</a><a href="#cambios">Últimos cambios</a><a href="#tabla">Tabla</a><a href="#equipo">Tu equipo</a><a href="#ysi">¿Y si…?</a><a href="#aciertos">Aciertos</a><a href="#compartir">Compartir</a><a href="#fiable">Fiabilidad</a><a href="#metodo">Método</a></nav>
+  <div class="brand"><a class="logo" href="./" aria-label="Simuliga, portada"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="15" width="6" height="10" rx="1.5" fill="#FFD23F"/><rect x="10" y="8" width="6" height="17" rx="1.5" fill="#FFD23F"/><rect x="19" y="1" width="6" height="24" rx="1.5" fill="#FFD23F"/></svg><b>simuliga</b></a>
+    <nav aria-label="Secciones"><a href="#jornada">La jornada</a><a href="quien-gana-la-liga/">¿Quién gana?</a><a href="quien-va-a-la-champions/">¿Champions?</a><a href="quien-baja-a-segunda/">¿Quién baja?</a><a href="#equipo">Tu equipo</a><a href="#ysi">Juega tú</a><a href="#aciertos">¿Acierta?</a></nav>
   </div>
   <div class="livebar" id="livebar" aria-live="polite"><p id="livetxt">Cargando el estado de la jornada…</p><button type="button" id="demo">Ver demo del directo</button></div>
   <h1 id="h1">El Barça gana la Liga en 92 de cada 100 temporadas simuladas</h1>
   <p class="meta" id="meta">LaLiga 2026-27 · 100.000 simulaciones del resto de la temporada</p>
-  <div class="figs" id="figs"></div>
-  <div class="fig" id="evo" aria-label="Probabilidad de ser campeón a lo largo de la temporada"><svg></svg></div>
-  <div class="leg" id="leg"></div>
   <a class="tg" href="https://t.me/simuliga" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21.5 3.5 2.8 10.7c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.7 3.5c.7.5 1.7.1 1.9-.7l3.2-15.3c.2-1-.8-1.8-1.7-1.4zM9.6 14.3l-.5 3.6-1.3-4.2 9.9-6.4-8.1 7z" fill="currentColor"/></svg>Avisos al momento en Telegram <small>cuando un gol cambia las probabilidades</small></a>
 </div>
 </header>
 
 <style>
-#jornada{background:var(--soft)}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:14px}
+.qc{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.qc h2{font-size:20px;display:flex;align-items:center;gap:8px}
+.qc h2 i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.qc .big{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.qc .big b{font:800 26px Archivo,sans-serif}
+.qc .big strong{font:900 clamp(38px,5vw,48px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qc .tr{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}
+.qc .tr i{display:block;height:100%;background:var(--c);border-radius:4px}
+.qc .row{display:grid;grid-template-columns:7em minmax(0,1fr) 4.6em;gap:10px;align-items:center}
+.qc .row span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qc .row .num{font-weight:700}
+.qc p{margin:0;color:var(--mut);font-size:15px}
+.qc a.all{font-weight:600;text-decoration:none;margin-top:auto;padding-top:4px}
+#carrera>.wrap{background:var(--band);color:var(--bink)}
+#carrera .lede{color:var(--bmut);margin-bottom:10px}
+</style>
+<section class="band plain" id="preguntas" aria-label="Las tres preguntas">
+<div class="wrap"><div class="qs" id="qs"></div></div>
+</section>
+
+<style>
 .qn{display:grid;grid-template-columns:minmax(9.5em,auto) minmax(13em,1fr) repeat(3,minmax(4.6em,6.5em)) minmax(5.5em,auto);border-top:2px solid var(--ink)}
 .qn>div{padding:9px 8px;display:flex;align-items:center}
 .qn .m0{border-top:1px solid var(--rule)}
@@ -111,24 +130,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .r{justify-content:flex-end}
 .when{color:var(--mut);font-size:14px;white-space:nowrap}
 .st{font-size:14px;font-weight:600;white-space:nowrap}
-.st.live{color:var(--acc)}
+.st.live{color:var(--live)}
 .mt{font-weight:600}
 .pc{position:relative;justify-content:flex-end;font-variant-numeric:tabular-nums}
 .pc::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:calc(var(--p) * .92);background:color-mix(in oklab,var(--heat) 22%,transparent);border-radius:3px}
 .pc span{position:relative}
 .pc.max span{font-weight:600;color:var(--acc)}
-.sc{font:800 22px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.sc{font:800 20px Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .sk{font-size:14px;color:var(--mut);padding-block:2px!important}
 .skv{justify-content:flex-end;font-variant-numeric:tabular-nums}
 .skv.on{color:var(--ink);font-weight:600;background:color-mix(in oklab,var(--acc) 12%,transparent);border-radius:4px}
 .legend2{color:var(--mut);font-size:14px;margin-top:12px}
 .qn .sc6{grid-column:2/-1}
-.qn .lv{color:var(--acc);font-weight:600}
+.qn .lv{color:var(--live);font-weight:600}
 @media(max-width:700px){.qn{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(4.5em,auto)}.qn .when,.qn .mt,.qn .qh.w,.qn .qh.m,.qn .sk.l{grid-column:1/-1}.qn .when{padding-bottom:0}.qn .mt{padding-block:0}.qn .qh.w,.qn .qh.m,.qn .sk.e{display:none}.qn .sk.l{padding-bottom:0!important}}
 </style>
 <section class="band" id="jornada">
 <div class="wrap">
-  <h2 id="qt">La próxima jornada, en directo</h2>
+  <h2 id="qt">La jornada</h2>
   <p class="lede">Probabilidad de 1, X y 2 antes de cada partido y, debajo, lo que está en juego: cómo quedaría la Liga con cada resultado. Durante el partido se resalta el escenario del marcador actual; al terminar, la web vuelve a simular la temporada, algo que puede tardar unos minutos.</p>
   <div class="qn" id="qn"></div>
   <p class="legend2" id="qnote"></p>
@@ -147,47 +166,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <section class="band" id="cambios">
 <div class="wrap">
-  <h2 id="ct">Lo que cambió con los últimos resultados</h2>
+  <h2 id="ct">Lo que se movió</h2>
   <p class="lede" id="cl"></p>
   <div class="ch"><div><h3 style="font-size:22px;margin-bottom:10px">Resultados</h3><div class="res" id="res"></div></div>
     <div><h3 style="font-size:22px;margin-bottom:10px">Lo que más se movió</h3><div class="mv" id="mv"></div></div></div>
 </div>
 </section>
 
-<style>
-#tabla table{border-collapse:collapse;width:100%;min-width:1010px}
-#tabla th{font-size:14px;color:var(--mut);font-weight:600;text-align:right;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap;vertical-align:bottom}
-#tabla th.l,#tabla td.l{text-align:left}
-#tabla td{padding:7px 8px;border-bottom:1px solid var(--rule)}
-@media (max-width:600px){#tabla th,#tabla td{padding:6px 4px;font-size:15px}#tabla .rng{display:none}}
-#retro td{white-space:nowrap}
-#tabla tr.z4 td{border-bottom:2px solid var(--mut)}
-#tabla tr.z17 td{border-bottom:2px solid var(--acc)}
-.tm{font-weight:600;white-space:nowrap}
-.rng{color:var(--mut);font-size:14px}
-.strong{font-weight:600}
-.hs{display:grid;grid-template-columns:repeat(20,13px);gap:1px;justify-content:start}
-.hs i{height:22px;border-radius:2px;background:color-mix(in oklab,var(--heat) var(--p),var(--soft))}
-.hs i:nth-child(4){margin-right:3px}.hs i:nth-child(17){margin-right:3px}
-.key{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mut);font-size:14px;margin-top:12px}
-</style>
-<section class="band" id="tabla">
+<section class="band" id="carrera">
 <div class="wrap">
-  <h2>La tabla de las 100.000 ligas</h2>
-  <p class="lede">Clasificación actual y cómo acaba la temporada en las simulaciones. La franja verde muestra en qué puesto termina cada equipo: cuanto más oscura la casilla, más veces acaba ahí.</p>
-  <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Equipo</th><th>PJ</th><th>Pts</th><th>Campeón</th><th>Top 4</th><th>Descenso</th><th>Puntos finales</th><th>Ataque</th><th>Defensa</th><th class="l">Puesto final, del 1.º al 20.º</th></tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="key"><span>Ataque y defensa: goles que el modelo espera que marque y reciba por partido ante un rival medio</span><span>Puntos finales: media y rango del 80 % de las simulaciones</span><span>Línea gris: zona de Champions · línea roja: descenso</span></div>
+  <h2>La carrera por el título</h2>
+  <p class="lede">Probabilidad de ser campeón en cada actualización, calculada solo con lo que se sabía entonces.</p>
+  <div class="figs" id="figs"></div>
+  <div class="fig" id="evo" aria-label="Probabilidad de ser campeón a lo largo de la temporada"><svg></svg></div>
+  <div class="leg" id="leg"></div>
 </div>
 </section>
 
 <style>
-#equipo{--mt:light-dark(#257de0,#338ced);--m4:light-dark(#00b894,#00a888);--mr:light-dark(#f47230,#e76624)}
 .eqh{display:flex;flex-wrap:wrap;align-items:end;gap:10px 18px;margin-bottom:18px}
 .eqh h2{margin-right:auto}
-#tsel{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-width:14em}
+#tsel{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);min-width:14em}
 .eqk{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-bottom:22px}
 .eqk div{background:var(--soft);border-radius:10px;padding:10px 12px}
-.eqk strong{display:block;font:800 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.eqk strong{display:block;font:800 26px/1.05 Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .eqk span{color:var(--mut);font-size:14px}
 .eqg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .eqg h3{font-size:22px;margin-bottom:8px}
@@ -196,7 +198,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pd i.top{background:var(--heat)}
 .pdl{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;font-size:13px;color:var(--mut);text-align:center;margin-top:4px}
 #tevo{height:200px}
-#tevo text{font:14px Barlow,sans-serif;fill:var(--mut)}
+#tevo text{font:14px Inter,sans-serif;fill:var(--mut)}
 .fx{display:grid;grid-template-columns:auto minmax(0,1fr) repeat(3,auto) auto;gap:2px 14px;align-items:center;font-size:15px}
 .fx .h{font-size:13px;color:var(--mut);font-weight:600}
 .fx .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -218,22 +220,50 @@ button{font:inherit;color:inherit;cursor:pointer}
 </section>
 
 <style>
-#ysi{background:var(--soft)}
+#tabla table{border-collapse:collapse;width:100%;min-width:1010px}
+#tabla th{font-size:14px;color:var(--mut);font-weight:600;text-align:right;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap;vertical-align:bottom}
+#tabla th.l,#tabla td.l{text-align:left}
+#tabla td{padding:7px 8px;border-bottom:1px solid var(--rule)}
+@media (max-width:600px){#tabla th,#tabla td{padding:6px 4px;font-size:15px}#tabla .rng{display:none}}
+#retro td{white-space:nowrap}
+#tabla tr.z4 td{border-bottom:2px solid var(--m4)}
+#tabla tr.z17 td{border-bottom:2px solid var(--mr)}
+.tm{font-weight:600;white-space:nowrap}
+.rng{color:var(--mut);font-size:14px}
+.strong{font-weight:600}
+.hs{display:grid;grid-template-columns:repeat(20,13px);gap:1px;justify-content:start}
+.hs i{height:22px;border-radius:2px;background:color-mix(in oklab,var(--heat) var(--p),var(--soft))}
+.hs i:nth-child(4){margin-right:3px}.hs i:nth-child(17){margin-right:3px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mut);font-size:14px;margin-top:12px}
+</style>
+<section class="band" id="tabla">
+<div class="wrap">
+  <h2>Cómo acaba la Liga</h2>
+  <p class="lede">Clasificación actual y cómo acaba la temporada en las simulaciones. La franja azul muestra en qué puesto termina cada equipo: cuanto más oscura la casilla, más veces acaba ahí.</p>
+  <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Equipo</th><th>PJ</th><th>Pts</th><th>Campeón</th><th>Top 4</th><th>Descenso</th><th>Puntos finales</th><th>Ataque</th><th>Defensa</th><th class="l">Puesto final, del 1.º al 20.º</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="key"><span>Ataque y defensa: goles que el modelo espera que marque y reciba por partido ante un rival medio</span><span>Puntos finales: media y rango del 80 % de las simulaciones</span><span>Línea verde: zona de Champions · línea naranja: descenso</span></div>
+</div>
+</section>
+
+<style>
 .ys{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.presets button,.seg button{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:0 14px}
+.presets button,.seg button{min-height:44px;border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:0 14px}
 .presets button:hover,.seg button:hover{border-color:var(--ink)}
 .mrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--rule)}
 .mrow small{display:block;color:var(--mut);font-size:13px}
 .seg{display:flex;gap:4px}
 .seg button{min-width:46px;padding:0 10px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.out{position:sticky;top:12px;background:var(--bg);border-radius:12px;padding:18px}
+.out{position:sticky;top:12px;background:var(--soft);border-radius:12px;padding:18px}
 .out h3{font-size:24px;margin:14px 0 6px}.out h3:first-of-type{margin-top:0}
 .orow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em 4.6em;gap:8px;align-items:center;padding:4px 0}
 .bar{height:10px;background:var(--rule);border-radius:5px;position:relative;overflow:hidden}
 .bar b{position:absolute;inset:0 auto 0 0;background:var(--heat);border-radius:5px}
 .bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.out .bar{background:light-dark(#D9E0EC,#22305A)}
+#o-title .bar b{background:var(--mt)}#o-top4 .bar b{background:var(--m4)}#o-rel .bar b{background:var(--mr)}
+@media(max-width:520px){.out{padding:14px}.orow{grid-template-columns:6.4em minmax(0,1fr) 3.9em 3.4em;gap:6px}}
 .dl{font-size:14px;color:var(--mut)}
 #status{color:var(--mut);font-size:14px;min-height:1.5em}
 #sbar{display:none}
@@ -241,7 +271,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <section class="band" id="ysi">
 <div class="wrap">
-  <h2>¿Y si…? Cambia resultados y vuelve a jugar la Liga</h2>
+  <h2>Juega tú: cambia resultados y vuelve a simular la Liga</h2>
   <p class="lede">Fija el resultado de un partido y el navegador simula 20.000 temporadas nuevas. La raya negra de cada barra marca la probabilidad de partida.</p>
   <div class="ys">
     <div><div class="presets" id="presets"></div><div id="mlist"></div><div id="sbar" aria-hidden="true"></div></div>
@@ -256,13 +286,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pl{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;font-size:15px}
 .pl .d{color:var(--mut);white-space:nowrap;font-size:14px}
 .pl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pl .ok{color:var(--heat);font-weight:600}.pl .ko{color:var(--acc);font-weight:600}
+.pl .ok{color:var(--heat);font-weight:600}.pl .ko{color:var(--mr);font-weight:600}
 .pl hr{grid-column:1/-1;border:0;border-top:1px solid var(--rule);margin:2px 0;width:100%}
 @media(max-width:820px){.ac{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="aciertos" hidden>
 <div class="wrap">
-  <h2 id="act">Cómo va acertando esta temporada</h2>
+  <h2 id="act">¿Acierta el modelo?</h2>
   <p class="lede" id="acl"></p>
   <div class="tiles" id="actiles" style="grid-template-columns:repeat(auto-fit,minmax(11em,1fr))"></div>
   <div class="ac"><div><h3>Últimos pronósticos</h3><div class="pl" id="aclast"></div></div><div><h3>Las mayores sorpresas</h3><div class="pl" id="acsur"></div>
@@ -271,17 +301,46 @@ button{font:inherit;color:inherit;cursor:pointer}
 </section>
 
 <style>
+.fb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+#cal{height:360px;background:var(--soft);border-radius:12px}
+#cal text{font:14px Inter,sans-serif;fill:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tiles div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.tiles div.us{outline:2px solid var(--heat)}
+.tiles strong{font:800 28px/1 Archivo,sans-serif;display:block;font-variant-numeric:tabular-nums}
+.tiles span{color:var(--mut);font-size:14px}
+#retro table{border-collapse:collapse;width:100%;min-width:600px;margin-top:8px}
+#retro th,#retro td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left}
+#retro th{font-size:14px;color:var(--mut);font-weight:600}
+#retro tr.miss td{color:var(--mr)}
+@media(max-width:820px){.fb{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="fiable">
+<div class="wrap">
+  <h2>Y en temporadas pasadas: lo probamos con tres</h2>
+  <p class="lede" id="fl"></p>
+  <div class="fb">
+    <div><div class="fig" id="cal" aria-label="Calibración: probabilidad predicha frente a frecuencia observada"><svg></svg></div>
+      <p class="dl">Cada punto agrupa predicciones parecidas. Si cae sobre la diagonal, lo que el modelo dice que pasa un 40 % de las veces pasó un 40 % de las veces. El tamaño indica cuántos casos hay.</p></div>
+    <div><div class="tiles" id="tiles"></div><p id="weak"></p></div>
+  </div>
+  <h3 style="font-size:26px;margin-top:28px">Lo que decía el modelo en su momento</h3>
+  <div class="scroll" id="retro"></div>
+</div>
+</section>
+
+<style>
 .wg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:start}
-#wsel{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);margin:4px 0 10px;min-width:14em}
+#wsel{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);margin:4px 0 10px;min-width:14em}
 #wcode{display:block;width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:8px;padding:10px;background:var(--soft);color:var(--ink);resize:vertical}
 #wprev{width:100%;border:0;border-radius:12px}
-#wcopy{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:0 12px;margin-top:8px}
+#wcopy{min-height:44px;border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:0 12px;margin-top:8px}
 @media(max-width:760px){.wg{grid-template-columns:minmax(0,1fr)}}
 .sh{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
 .sh figure{margin:0}
 .sh img{width:100%;height:auto;border-radius:8px;display:block}
 .sh figcaption{font-size:14px;color:var(--mut);margin-top:6px}
-.sh button,#copyres{min-height:44px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:0 12px;margin-top:6px}
+.sh button,#copyres{min-height:44px;border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:0 12px;margin-top:6px}
 #res-txt{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:14px;font-size:15px;max-width:80ch}
 </style>
 <section class="band" id="compartir">
@@ -300,43 +359,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 </section>
 
 <style>
-.fb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
-#cal{height:360px;background:var(--soft);border-radius:12px}
-#cal text{font:14px Barlow,sans-serif;fill:var(--mut)}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.tiles div{background:var(--soft);border-radius:10px;padding:12px 14px}
-.tiles div.us{outline:2px solid var(--heat)}
-.tiles strong{font:800 34px/1 "Barlow Condensed",sans-serif;display:block;font-variant-numeric:tabular-nums}
-.tiles span{color:var(--mut);font-size:14px}
-#retro table{border-collapse:collapse;width:100%;min-width:600px;margin-top:8px}
-#retro th,#retro td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left}
-#retro th{font-size:14px;color:var(--mut);font-weight:600}
-#retro tr.miss td{color:var(--acc)}
-@media(max-width:820px){.fb{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="fiable">
-<div class="wrap">
-  <h2>¿Nos podemos fiar? Lo probamos con tres temporadas</h2>
-  <p class="lede" id="fl"></p>
-  <div class="fb">
-    <div><div class="fig" id="cal" aria-label="Calibración: probabilidad predicha frente a frecuencia observada"><svg></svg></div>
-      <p class="dl">Cada punto agrupa predicciones parecidas. Si cae sobre la diagonal, lo que el modelo dice que pasa un 40 % de las veces pasó un 40 % de las veces. El tamaño indica cuántos casos hay.</p></div>
-    <div><div class="tiles" id="tiles"></div><p id="weak"></p></div>
-  </div>
-  <h3 style="font-size:26px;margin-top:28px">Lo que decía el modelo en su momento</h3>
-  <div class="scroll" id="retro"></div>
-</div>
-</section>
-
-<style>
-#metodo{background:var(--soft)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 28px}
 .steps h3{font-size:22px;margin-bottom:4px}
 .steps p{margin:0;color:var(--mut)}
 footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 .fnav{margin-bottom:8px;font-size:15px}.fnav a{color:var(--ink)}
 #toast{position:fixed;z-index:8;right:16px;bottom:16px;max-width:min(420px,calc(100vw - 32px));background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px #0004;display:none}
-#toast b{display:block;font:800 20px "Barlow Condensed",sans-serif;margin-bottom:4px}
+#toast b{display:block;font:800 20px Archivo,sans-serif;margin-bottom:4px}
 #toast ul{margin:6px 0 0;padding-left:18px}
 #toast button{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:transparent;color:var(--bg);font-size:20px}
 </style>
@@ -351,7 +380,7 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
   </div>
 </div>
 </section>
-<footer class="band"><div class="wrap"><nav class="fnav"><a href="quien-gana-la-liga/">¿Quién gana la Liga?</a> · <a href="quien-va-a-la-champions/">¿Quién va a la Champions?</a> · <a href="quien-baja-a-segunda/">¿Quién baja a Segunda?</a> · <a href="partido/index.html">Pronósticos de cada partido</a> · <a href="equipo/index.html">Probabilidades por equipo</a> · <a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a> · <a href="privacidad/">Privacidad</a></nav>Simuliga. Las probabilidades son estimaciones de un modelo estadístico, no recomendaciones de apuesta. <span id="src"></span><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></div></footer>
+<footer class="band plain"><div class="wrap"><nav class="fnav"><a href="quien-gana-la-liga/">¿Quién gana la Liga?</a> · <a href="quien-va-a-la-champions/">¿Quién va a la Champions?</a> · <a href="quien-baja-a-segunda/">¿Quién baja a Segunda?</a> · <a href="partido/index.html">Pronósticos de cada partido</a> · <a href="equipo/index.html">Probabilidades por equipo</a> · <a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a> · <a href="privacidad/">Privacidad</a></nav>Simuliga. Las probabilidades son estimaciones de un modelo estadístico, no recomendaciones de apuesta. <span id="src"></span><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></div></footer>
 <div id="toast" role="status"><button type="button" id="tclose" aria-label="Cerrar">×</button><div id="tbody"></div></div>
 
 <script src="sim.js"></script>
@@ -395,8 +424,29 @@ function renderAll() {
     return `<div style="--c:${TEAMCOL[id] || 'var(--bmut)'}"><span>${esc(D.names[id])}</span><strong>${pct(byId[id].title)}</strong><em>${prev ? pp(d) + ' puntos desde el ' + fdate(prev.date) : ''}</em></div>`; }).join('');
   $('#leg').innerHTML = top3.map(id => `<span><i style="background:${TEAMCOL[id] || 'var(--bmut)'}"></i>${esc(D.names[id])}</span>`).join('') + '<span>Probabilidad de ser campeón, recalculada en cada actualización solo con lo que se sabía entonces</span>';
   evoIds = top3; drawEvo();
-  jornada(); cambios(); table(); team(); whatIf(); aciertos(); widgetBox(); renderLive();
+  preguntas(); jornada(); cambios(); table(); team(); whatIf(); aciertos(); widgetBox(); renderLive();
   $('#src').textContent = `Modelo ajustado con ${nf0.format(D.model.fit_matches)} partidos de Liga (xG en ${D.model.xg_current} de los ${D.matches_played} de esta temporada). Resultados verificados con la clasificación oficial.`;
+}
+
+/* ---------- las tres preguntas ---------- */
+function preguntas() {
+  const T = D.teams, N = D.names;
+  const w = p => (100 * Math.max(0, Math.min(1, p))).toFixed(1) + '%';
+  const row = (t, k) => `<div class="row"><span>${esc(N[t.id])}</span><div class="tr"><i style="width:${w(t[k])}"></i></div><span class="num">${pct(t[k])}</span></div>`;
+  const lst = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : (a[0] || '');
+  const ti = [...T].sort((a, b) => b.title - a.title), L = ti[0];
+  const rest = ti.slice(1, 3).filter(t => t.title > 0).map(t => `${esc(nm(t.id))} ${pct(t.title)}`).join(' · ');
+  const c1 = `<div class="qc" style="--c:var(--mt)"><h2><i></i>¿Quién gana la Liga?</h2><div class="big"><b>${esc(nm(L.id))}</b><strong>${pct(L.title)}</strong></div>`
+    + `<div class="tr"><i style="width:${w(L.title)}"></i></div>${rest ? `<p>${rest}</p>` : ''}<a class="all" href="quien-gana-la-liga/">Todos los equipos</a></div>`;
+  const sure = T.filter(t => t.top4 >= 0.995).map(t => esc(nm(t.id)));
+  const c4 = T.filter(t => t.top4 < 0.995 && t.top4 >= 0.005).sort((a, b) => b.top4 - a.top4).slice(0, sure.length ? 3 : 4);
+  const c2 = `<div class="qc" style="--c:var(--m4)"><h2><i></i>¿Quién va a la Champions?</h2>`
+    + (sure.length ? `<p>${lst(sure)}: más del 99,5 %. La pelea por el resto:</p>` : '') + c4.map(t => row(t, 'top4')).join('')
+    + `<a class="all" href="quien-va-a-la-champions/">Todos los equipos</a></div>`;
+  const r = T.filter(t => t.releg >= 0.005).sort((a, b) => b.releg - a.releg).slice(0, 4);
+  const c3 = `<div class="qc" style="--c:var(--mr)"><h2><i></i>¿Quién baja a Segunda?</h2>${r.map(t => row(t, 'releg')).join('')}`
+    + `<a class="all" href="quien-baja-a-segunda/">Todos los equipos</a></div>`;
+  $('#qs').innerHTML = c1 + c2 + c3;
 }
 
 /* ---------- gráfica de evolución ---------- */
@@ -477,7 +527,7 @@ function liveState() {
 
 function jornada() {
   const next = D.fixtures.filter(f => f.when), N = D.names;
-  if (next.length && next[0].round) $('#qt').textContent = `Jornada ${next[0].round}, en directo`;
+  if (next.length && next[0].round) $('#qt').textContent = `La jornada ${next[0].round}`;
   const stk = {}; (D.stakes || []).forEach(s => stk[s.h + '-' + s.a] = s);
   let h = '<div class="qh w">Fecha</div><div class="qh m">Partido</div><div class="qh r">1</div><div class="qh r">X</div><div class="qh r">2</div><div class="qh r">Marcador</div>';
   next.forEach(f => {
@@ -582,7 +632,7 @@ $('#tclose').onclick = () => $('#toast').style.display = 'none';
 function cambios() {
   const C = D.changes;
   if (!C) { $('#cambios').hidden = true; return; } $('#cambios').hidden = false;
-  $('#ct').textContent = C.demo ? 'Lo que cambió con el partido de la demo' : `Lo que cambió desde el ${fdate(C.since)}`;
+  $('#ct').textContent = C.demo ? 'Lo que se movió con el partido de la demo' : `Lo que se movió desde el ${fdate(C.since)}`;
   $('#cl').textContent = `${C.results.length} resultado${C.results.length === 1 ? '' : 's'} nuevo${C.results.length === 1 ? '' : 's'}. Estos son los movimientos más grandes en las probabilidades de título, top 4 y descenso.`;
   $('#res').innerHTML = C.results.map(m => `<span>${esc(D.names[m.h])} ${m.hg}-${m.ag} ${esc(D.names[m.a])}</span>`).join('');
   $('#mv').innerHTML = C.deltas.slice(0, 8).map(x => `<span class="tm">${esc(nm(x.team))}</span><span class="ft">${MET[x.metric]}: ${pct(x.before)} → ${pct(x.after)}</span><span class="d">${pp(x.d)}</span>`).join('');

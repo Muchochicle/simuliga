@@ -40,7 +40,7 @@ td.tm{white-space:nowrap}
 .chart .hit{fill:transparent}.chart .hit:hover{fill:var(--ink);fill-opacity:.12}
 .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin:6px 0 0}
 .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-.up{color:var(--heat)}.dn{color:var(--mut)}
+.up{color:var(--ink);font-weight:600}.dn{color:var(--mut)}
 details{margin-top:10px;font-size:15px}summary{cursor:pointer;color:var(--mut)}
 .faq h3{font-size:18px;margin:18px 0 4px}.faq p{margin:0}
 .tm a{font-weight:600}
@@ -284,7 +284,8 @@ def generate(data, site_dir, site_url=''):
         canon = f"{base}{cfg['dir']}/" if base else ''
         # vista previa al compartir: la imagen del tema que se genera con cada actualización
         img = f"{base}share/{cfg['share']}.png" if base and os.path.exists(os.path.join(site_dir, 'share', f"{cfg['share']}.png")) else ''
-        doc = page(title, desc, f'<style>{EXTRA_CSS}</style>' + body, canon, img)
+        color = {'title': 'var(--mt)', 'top4': 'var(--m4)', 'releg': 'var(--mr)'}.get(metric, 'var(--heat)')
+        doc = page(title, desc, f'<style>{EXTRA_CSS}\n.bar{{background:{color}}}</style>' + body, canon, img)
         out = os.path.join(site_dir, cfg['dir']); os.makedirs(out, exist_ok=True)
         open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
         hechos.append(cfg['dir'])

@@ -17,7 +17,7 @@ MAD = ZoneInfo('Europe/Madrid')
 DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
 QUE = {'title': 'ganar la Liga', 'top4': 'entrar en Champions', 'releg': 'descender'}
 EXTRA_CSS = """.x3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
-.x3 div{background:var(--soft);border-radius:10px;padding:10px 12px}.x3 b{display:block;font-size:30px}.x3 span{color:var(--mut);font-size:14px}
+.x3 div{background:var(--soft);border-radius:12px;padding:10px 12px}.x3 b{display:block;font:800 30px/1.15 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}.x3 span{color:var(--mut);font-size:14px}
 .x3 .on{outline:2px solid var(--heat)}.fm{font-variant-numeric:tabular-nums;letter-spacing:.08em}"""
 
 

@@ -11,18 +11,22 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 from matplotlib.patches import FancyBboxPatch
+from matplotlib.textpath import TextPath
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, 'fonts')
 for f in os.listdir(FONTS):
     if f.endswith('.ttf'):
         fm.fontManager.addfont(os.path.join(FONTS, f))
-DISPLAY = fm.FontProperties(fname=os.path.join(FONTS, 'BarlowCondensed-ExtraBold.ttf'))
-TEXT = fm.FontProperties(fname=os.path.join(FONTS, 'Barlow-Regular.ttf'))
-SEMI = fm.FontProperties(fname=os.path.join(FONTS, 'Barlow-SemiBold.ttf'))
+_f = lambda n: fm.FontProperties(fname=os.path.join(FONTS, n))
+BLACK, XBOLD, TEXT, SEMI = _f('Archivo-Black.ttf'), _f('Archivo-ExtraBold.ttf'), _f('Inter-Regular.ttf'), _f('Inter-SemiBold.ttf')
+DISPLAY = XBOLD
 
-BAND, INK, MUT, BAR, TRACK, ACC = '#0e2a1f', '#eef4ef', '#a9c2b5', '#4fd39a', '#1d3d30', '#ff8a96'
-W, H = 1080, 1350
+# Marca: azul marino y amarillo; un color por pregunta (campeón azul, Champions verde, descenso naranja)
+BAND, INK, MUT, TRACK, RULE, BRAND = '#0A1B3D', '#FFFFFF', '#B9C4DD', '#13285A', '#2A3D6B', '#FFD23F'
+MT, M4, MR = '#257DE0', '#00B894', '#F47230'
+BAR, ACC = MT, BRAND
+W, H, PAD = 1080, 1350, 76
 CANAL = os.environ.get('SIMULIGA_CANAL', 't.me/simuliga')  # vacío para no mostrarlo
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 SHORT = {'BAR': 'Barça', 'RMA': 'Madrid', 'ATM': 'Atlético'}
@@ -54,55 +58,88 @@ def fecha(iso):
     return f'{d} de {MESES[m - 1]} de {y}'
 
 
-def canvas(head, sub, updated, note=''):
+def pt(px):
+    """Tamaño de letra en puntos para una altura en píxeles (las imágenes se guardan a 100 ppp)."""
+    return px * 0.72
+
+
+def width(text, fp, px):
+    return TextPath((0, 0), text, prop=fp, size=px).get_extents().width if text.strip() else 0
+
+
+def lines(text, fp, px, maxw):
+    """Parte un texto en líneas que caben en maxw píxeles."""
+    out, line = [], ''
+    for w in text.split():
+        t = (line + ' ' + w).strip()
+        if line and width(t, fp, px) > maxw:
+            out.append(line); line = w
+        else:
+            line = t
+    out.append(line)
+    if len(out) == 2:  # dos líneas equilibradas, sin una palabra sola abajo
+        ws = text.split()
+        best = min(range(1, len(ws)), key=lambda k: max(width(' '.join(ws[:k]), fp, px), width(' '.join(ws[k:]), fp, px)))
+        a, b = ' '.join(ws[:best]), ' '.join(ws[best:])
+        if max(width(a, fp, px), width(b, fp, px)) <= maxw:
+            out = [a, b]
+    return out
+
+
+def block(ax, y, text, fp, px, color, lh, maxw=W - 2 * PAD):
+    """Escribe un párrafo desde y (borde superior) y devuelve dónde acaba."""
+    for i, ln in enumerate(lines(text, fp, px, maxw)):
+        ax.text(PAD, y + i * lh + lh / 2, ln, fontproperties=fp, fontsize=pt(px), color=color, va='center_baseline')
+    return y + lh * len(lines(text, fp, px, maxw))
+
+
+def logo(ax, x, y, size):
+    k = size / 26
+    for rx, ry, rh in ((1, 15, 10), (10, 8, 17), (19, 1, 24)):
+        ax.add_patch(FancyBboxPatch((x + rx * k, y + ry * k), 6 * k, rh * k, boxstyle=f'round,pad=0,rounding_size={1.5 * k}', fc=BRAND, ec='none'))
+
+
+def canvas(kicker, color, title, sub, updated, caption, note=''):
+    """Lienzo común: marca, pregunta, frase con el dato y pie con simuliga.es. Devuelve dónde empieza el contenido."""
     fig = plt.figure(figsize=(W / 100, H / 100), dpi=100)
     fig.patch.set_facecolor(BAND)
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(H, 0); ax.axis('off')
-    ax.text(64, 70, 'Simuliga', fontproperties=SEMI, fontsize=26, color=INK, va='center')
-    ax.text(W - 64, 70, f'LaLiga · {fecha(updated)}', fontproperties=TEXT, fontsize=22, color=MUT, va='center', ha='right')
-    th = ax.text(64, 120, head, fontproperties=DISPLAY, fontsize=58, color=INK, va='top', linespacing=1.05)
-    ys = bottom(fig, th) + 18
-    sh = ax.text(64, ys, sub, fontproperties=TEXT, fontsize=24, color=MUT, va='top', linespacing=1.3)
-    ax.text(64, H - 50, '100.000 temporadas simuladas' if CANAL else '100.000 temporadas simuladas con un modelo de goles y goles esperados (xG).',
-            fontproperties=TEXT, fontsize=19, color=MUT, va='center')
-    if CANAL:  # cada imagen que se comparte lleva al canal de avisos
-        ax.text(W - 64, H - 50, f'Avisos en Telegram: {CANAL}', fontproperties=SEMI, fontsize=20, color=INK, va='center', ha='right')
+    logo(ax, PAD, 72, 44)
+    ax.text(PAD + 58, 94, 'simuliga', fontproperties=BLACK, fontsize=pt(42), color=INK, va='center_baseline')
+    ax.text(W - PAD, 94, f'LaLiga · {fecha(updated).rsplit(" de ", 1)[0]}', fontproperties=TEXT, fontsize=pt(26), color=MUT, va='center_baseline', ha='right')
+    ax.add_patch(FancyBboxPatch((PAD, 165), 22, 22, boxstyle='round,pad=0,rounding_size=6', fc=color, ec='none'))
+    ax.text(PAD + 36, 176, kicker, fontproperties=SEMI, fontsize=pt(28), color=MUT, va='center_baseline')
+    y = block(ax, 206, title, BLACK, 92, INK, 94)
+    y = block(ax, y + 18, sub, TEXT, 30, MUT, 42) if sub else y
+    # pie: línea, explicación y la dirección de la web en amarillo
+    ax.plot([PAD, W - PAD], [H - 168, H - 168], color=RULE, lw=2, solid_capstyle='butt')
+    pill = 'simuliga.es'; pw = width(pill, XBOLD, 30) + 44
+    ax.add_patch(FancyBboxPatch((W - PAD - pw, H - 72 - 60), pw, 60, boxstyle='round,pad=0,rounding_size=30', fc=BRAND, ec='none'))
+    ax.text(W - PAD - pw / 2, H - 72 - 30, pill, fontproperties=XBOLD, fontsize=pt(30), color=BAND, va='center_baseline', ha='center')
+    # cada imagen que se comparte lleva también al canal de avisos
+    foot = [caption, '100.000 temporadas simuladas' + (f' · Avisos: {CANAL}' if CANAL else '')]
+    for i, t in enumerate(reversed(foot)):
+        ax.text(PAD, H - 72 - 16 - i * 34, t, fontproperties=TEXT, fontsize=pt(23), color=MUT, va='baseline')
     if note:
-        ax.text(64, H - 84, note, fontproperties=TEXT, fontsize=19, color=MUT, va='center')
-    return fig, ax, bottom(fig, sh) + 48
+        ax.text(W - PAD, H - 196, note, fontproperties=TEXT, fontsize=pt(21), color=MUT, va='baseline', ha='right')
+    return fig, ax, y + 44
 
 
-def bottom(fig, txt):
-    """Borde inferior de un texto, en píxeles desde arriba."""
-    bb = txt.get_window_extent(renderer=fig.canvas.get_renderer())
-    return H - bb.y0
-
-
-def wrap(text, n=27):
-    out, line = [], ''
-    for w in text.split():
-        if len(line) + len(w) + 1 > n and line:
-            out.append(line); line = w
-        else:
-            line = (line + ' ' + w).strip()
-    out.append(line)
-    return '\n'.join(out)
-
-
-def bars(ax, y0, rows, row_h=96, limit=H - 150):
+def bars(ax, y0, rows, row_h=100, limit=H - 230, color=BAR):
     """rows: [(nombre, valor 0-1, texto valor, texto pequeño)]; recorta filas que no caben."""
-    x0, x1 = 64, W - 64
     rows = rows[:max(1, int((limit - y0) // row_h))]
+    namew = min(380, max(250, max(width(r[0], XBOLD, 44) for r in rows) + 28))
+    x0, x1 = PAD + namew, W - PAD - 200
     for i, (name, v, vt, small) in enumerate(rows):
-        y = y0 + i * row_h
-        ax.text(x0, y, name, fontproperties=SEMI, fontsize=30, color=INK, va='center')
-        ax.text(x1, y, vt, fontproperties=DISPLAY, fontsize=40, color=INK, va='center', ha='right')
+        y = y0 + i * row_h + row_h / 2
+        ax.text(PAD, y, name, fontproperties=XBOLD, fontsize=pt(44), color=INK, va='center_baseline')
+        ax.text(W - PAD, y, vt, fontproperties=XBOLD, fontsize=pt(44), color=INK, va='center_baseline', ha='right')
         if small:
-            ax.text(x1 - 190, y, small, fontproperties=TEXT, fontsize=22, color=MUT, va='center', ha='right')
-        by = y + 30
-        ax.add_patch(FancyBboxPatch((x0, by), x1 - x0, 12, boxstyle='round,pad=0,rounding_size=6', fc=TRACK, ec='none'))
+            ax.text(W - PAD, y + 36, small, fontproperties=TEXT, fontsize=pt(21), color=MUT, va='center_baseline', ha='right')
+        ax.add_patch(FancyBboxPatch((x0, y - 13), x1 - x0, 26, boxstyle='round,pad=0,rounding_size=13', fc=TRACK, ec='none'))
         if v > 0:
-            ax.add_patch(FancyBboxPatch((x0, by), max(12, (x1 - x0) * v), 12, boxstyle='round,pad=0,rounding_size=6', fc=BAR, ec='none'))
+            ax.add_patch(FancyBboxPatch((x0, y - 13), max(26, (x1 - x0) * v), 26, boxstyle='round,pad=0,rounding_size=13', fc=color, ec='none'))
+    return y0 + row_h * len(rows)
 
 
 def save(fig, path):
@@ -117,20 +154,21 @@ def generate(data, site_dir):
     evo = data.get('evolution') or []
     prev = evo[-2] if len(evo) >= 2 else None
     since = f" desde el {fecha(prev['date']).rsplit(' de ', 1)[0]}" if prev else ''
-    note = f'En gris, cambio{since}, en puntos.' if prev else ''
+    note = f'Debajo de cada cifra, cambio{since} en puntos' if prev else ''
     items = []
 
     # 1) título
     lead = sorted(T, key=lambda t: -t['title'])
     rows = [t for t in lead if t['title'] >= 0.001][:6]
     L = rows[0]
-    head = wrap(f"{art(L['id'], nm(L['id']))} gana la Liga en {round(100 * L['title'])} de cada 100 temporadas")
-    fig, ax, y0 = canvas(head, 'Probabilidad de ser campeón', up, note)
-    bars(ax, y0 + 30, [(N[t['id']], t['title'], pct(t['title']), pp(t['title'] - prev['title'].get(t['id'], 0)) if prev else '') for t in rows], 120)
-    ytop = y0 + 30 + 120 * len(rows) + 20
-    if len(evo) >= 3 and H - 110 - ytop > 300:
-        ax.text(64, ytop, 'Así ha cambiado durante la temporada', fontproperties=SEMI, fontsize=24, color=INK, va='top')
-        gx = fig.add_axes([140 / W, 150 / H, (W - 140 - 250) / W, (H - 150 - ytop - 70) / H]); gx.set_facecolor(BAND)
+    sub = f"{art(L['id'], nm(L['id']))} gana la Liga en {round(100 * L['title'])} de cada 100 temporadas simuladas."
+    fig, ax, y0 = canvas('Título', MT, '¿Quién gana la Liga?', sub, up, 'Probabilidad de ser campeón', note)
+    ytop = bars(ax, y0, [(N[t['id']], t['title'], pct(t['title']), pp(t['title'] - prev['title'].get(t['id'], 0)) if prev else '') for t in rows], 100, color=MT) + 34
+    gbot = H - 250
+    if len(evo) >= 3 and gbot - ytop > 230:
+        ax.text(PAD, ytop + 14, 'Así ha cambiado durante la temporada', fontproperties=SEMI, fontsize=pt(24), color=INK, va='center_baseline')
+        gtop = ytop + 64
+        gx = fig.add_axes([150 / W, (H - gbot) / H, (W - 150 - 260) / W, (gbot - gtop) / H]); gx.set_facecolor(BAND)
         labs = []
         ds = [dt.date.fromisoformat(e['date']) for e in evo]
         for t in rows[:3]:
@@ -139,14 +177,15 @@ def generate(data, site_dir):
             gx.plot(ds[-1:], vs[-1:], 'o', color=col, ms=9, mec=BAND, mew=2)
             labs.append([vs[-1], f"{nm(t['id'])} {pct(t['title'], 0)}"])
         labs.sort(key=lambda l: -l[0])
-        for i in range(1, len(labs)):  # separa etiquetas que se pisan
-            labs[i][0] = min(labs[i][0], labs[i - 1][0] - 9)
+        labs[-1][0] = max(labs[-1][0], 10)  # separa etiquetas que se pisan, sin bajar hasta las fechas
+        for i in range(len(labs) - 2, -1, -1):
+            labs[i][0] = max(labs[i][0], labs[i + 1][0] + 15)
         for yv, txt in labs:
             gx.annotate(txt, (ds[-1], yv), xytext=(16, 0), textcoords='offset points', va='center',
-                        fontproperties=SEMI, fontsize=21, color=INK, annotation_clip=False)
-        gx.set_ylim(-3, 103); gx.set_yticks([0, 50, 100]); gx.set_yticklabels(['0 %', '50 %', '100 %'], fontproperties=TEXT, fontsize=18, color=MUT)
-        gx.grid(axis='y', color='#ffffff', alpha=.12); gx.tick_params(length=0, colors=MUT)
-        gx.set_xticks([ds[0], ds[-1]]); gx.set_xticklabels([f"{ds[0].day} {MESES[ds[0].month - 1][:3]}", f"{ds[-1].day} {MESES[ds[-1].month - 1][:3]}"], fontproperties=TEXT, fontsize=18, color=MUT)
+                        fontproperties=SEMI, fontsize=pt(24), color=INK, annotation_clip=False)
+        gx.set_ylim(-3, 103); gx.set_yticks([0, 50, 100]); gx.set_yticklabels(['0 %', '50 %', '100 %'], fontproperties=TEXT, fontsize=pt(21), color=MUT)
+        gx.grid(axis='y', color=RULE, lw=1.5); gx.tick_params(length=0, colors=MUT); gx.set_axisbelow(True)
+        gx.set_xticks([ds[0], ds[-1]]); gx.set_xticklabels([f"{ds[0].day} {MESES[ds[0].month - 1][:3]}", f"{ds[-1].day} {MESES[ds[-1].month - 1][:3]}"], fontproperties=TEXT, fontsize=pt(21), color=MUT)
         for sp in gx.spines.values():
             sp.set_visible(False)
     save(fig, os.path.join(out, 'titulo.png'))
@@ -159,12 +198,11 @@ def generate(data, site_dir):
     sure = [nm(t['id']) for t in T if t['top4'] >= 0.995]
     if c:
         mid = min(c, key=lambda t: abs(t['top4'] - 0.5))
-        head = wrap(f"{art(mid['id'], nm(mid['id']))} entra en Champions en el {pct(mid['top4'], 0)} de las simulaciones")
-        sub = 'Probabilidad de acabar entre los cuatro primeros'
+        sub = f"{art(mid['id'], nm(mid['id']))} entra en el {pct(mid['top4'], 0)} de las simulaciones."
         if sure:
-            sub += '\n' + (' y '.join([', '.join(sure[:-1]), sure[-1]]) if len(sure) > 1 else sure[0]) + ': más del 99,5 %'
-        fig, ax, y0 = canvas(head, sub, up, note)
-        bars(ax, y0 + 20, [(N[t['id']], t['top4'], pct(t['top4']), pp(t['top4'] - prev['top4'].get(t['id'], 0)) if prev and 'top4' in prev else '') for t in c], 112)
+            sub += ' ' + (' y '.join([', '.join(sure[:-1]), sure[-1]]) if len(sure) > 1 else sure[0]) + ', más del 99,5 %.'
+        fig, ax, y0 = canvas('Champions', M4, '¿Quién va a la Champions?', sub, up, 'Probabilidad de acabar entre los cuatro primeros', note)
+        bars(ax, y0, [(N[t['id']], t['top4'], pct(t['top4']), pp(t['top4'] - prev['top4'].get(t['id'], 0)) if prev and 'top4' in prev else '') for t in c], 100, color=M4)
         save(fig, os.path.join(out, 'champions.png'))
         items.append(dict(file='champions.png', title='Champions', text=(
             'La pelea por la Champions: ' + ' · '.join(f"{nm(t['id'])} {pct(t['top4'], 0)}" for t in c[:5]) + '. #LaLiga')))
@@ -173,11 +211,12 @@ def generate(data, site_dir):
     r = sorted([t for t in T if t['releg'] >= 0.02], key=lambda t: -t['releg'])[:8]
     if r:
         top = r[0]; nxt = r[1:3]
-        head = wrap(f"{art(top['id'], nm(top['id']))} baja en el {pct(top['releg'], 1 if top['releg'] >= 0.95 else 0)} de las temporadas" if top['releg'] >= 0.8 else
-                    f"{art(top['id'], nm(top['id']))}, el más amenazado: {pct(top['releg'], 0)} de descenso")
-        sub = 'Probabilidad de acabar entre los tres últimos' + ('\nLe siguen ' + ' y '.join(f"{nm(t['id'])} ({pct(t['releg'], 0)})" for t in nxt) if nxt else '')
-        fig, ax, y0 = canvas(head, sub, up, note)
-        bars(ax, y0 + 20, [(N[t['id']], t['releg'], pct(t['releg']), pp(t['releg'] - prev['releg'].get(t['id'], 0)) if prev and 'releg' in prev else '') for t in r], 104)
+        sub = (f"{art(top['id'], nm(top['id']))} baja en el {pct(top['releg'], 1 if top['releg'] >= 0.95 else 0)} de las temporadas." if top['releg'] >= 0.8 else
+               f"{art(top['id'], nm(top['id']))}, el más amenazado: {pct(top['releg'], 0)} de descenso.")
+        if nxt:
+            sub += ' Le siguen ' + ' y '.join(f"{nm(t['id'])} ({pct(t['releg'], 0)})" for t in nxt) + '.'
+        fig, ax, y0 = canvas('Descenso', MR, '¿Quién baja a Segunda?', sub, up, 'Probabilidad de acabar entre los tres últimos', note)
+        bars(ax, y0, [(N[t['id']], t['releg'], pct(t['releg']), pp(t['releg'] - prev['releg'].get(t['id'], 0)) if prev and 'releg' in prev else '') for t in r], 100, color=MR)
         save(fig, os.path.join(out, 'descenso.png'))
         items.append(dict(file='descenso.png', title='Descenso', text=(
             'Así está la lucha por no bajar: ' + ' · '.join(f"{nm(t['id'])} {pct(t['releg'], 0)}" for t in r[:5]) + '. #LaLiga')))
@@ -186,21 +225,25 @@ def generate(data, site_dir):
     nx = [f for f in data['fixtures'] if f.get('when')]
     if nx:
         rd = nx[0].get('round')
-        fig, ax, y0 = canvas(f"Jornada {rd}, según el modelo" if rd else 'La próxima jornada', 'Probabilidad de 1, X y 2 y marcador más probable del favorito', up)
-        cols = [590, 715, 840]; y = y0 + 10
+        fig, ax, y0 = canvas('La jornada', BRAND, f'La jornada {rd}' if rd else 'La próxima jornada',
+                             'Probabilidad de 1, X y 2 y marcador más probable del favorito.', up, 'Antes de cada partido')
+        cols = [600, 725, 850]; y = y0 - 6
         for k, lab in enumerate(['1', 'X', '2']):
-            ax.text(cols[k], y, lab, fontproperties=SEMI, fontsize=24, color=MUT, ha='right', va='center')
-        ax.text(W - 64, y, 'Marcador', fontproperties=SEMI, fontsize=20, color=MUT, ha='right', va='center')
-        rh = min(86, (H - 140 - y) / max(1, len(nx)))
+            ax.text(cols[k], y, lab, fontproperties=SEMI, fontsize=pt(24), color=MUT, ha='right', va='center_baseline')
+        ax.text(W - PAD, y, 'Marcador', fontproperties=SEMI, fontsize=pt(20), color=MUT, ha='right', va='center_baseline')
+        ax.plot([PAD, W - PAD], [y + 24, y + 24], color=RULE, lw=1.5)
+        rh = min(98, (H - 240 - (y + 30)) / max(1, len(nx)))
+        big = rh >= 70
         for i, f in enumerate(nx):
-            yy = y + 56 + i * rh
-            ax.text(64, yy, f"{nm(f['h'])} – {nm(f['a'])}", fontproperties=SEMI, fontsize=27, color=INK, va='center')
-            ax.text(64, yy + 30, f['when'], fontproperties=TEXT, fontsize=18, color=MUT, va='center')
+            yy = y + 30 + i * rh + rh / 2 - (10 if big else 0)
+            ax.text(PAD, yy, f"{nm(f['h'])} – {nm(f['a'])}", fontproperties=XBOLD, fontsize=pt(30 if big else 26), color=INK, va='center_baseline')
+            if big:
+                ax.text(PAD, yy + 28, f['when'], fontproperties=TEXT, fontsize=pt(19), color=MUT, va='center_baseline')
             mx = f['p'].index(max(f['p']))
             for k, p in enumerate(f['p']):
-                ax.text(cols[k], yy, f"{round(100 * p)} %", fontproperties=DISPLAY if k == mx else TEXT, fontsize=30 if k == mx else 26,
-                        color=ACC if k == mx else INK, ha='right', va='center')
-            ax.text(W - 64, yy, f['likely'], fontproperties=TEXT, fontsize=24, color=MUT, ha='right', va='center')
+                ax.text(cols[k], yy, f"{round(100 * p)} %", fontproperties=XBOLD if k == mx else TEXT, fontsize=pt(32 if k == mx else 27),
+                        color=ACC if k == mx else INK, ha='right', va='center_baseline')
+            ax.text(W - PAD, yy, f['likely'], fontproperties=SEMI, fontsize=pt(26), color=MUT, ha='right', va='center_baseline')
         save(fig, os.path.join(out, 'jornada.png'))
         fav = max(nx, key=lambda f: max(f['p']))
         items.append(dict(file='jornada.png', title='Jornada', text=(

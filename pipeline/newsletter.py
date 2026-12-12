@@ -23,7 +23,12 @@ from pages import fecha, slug  # noqa: E402
 
 MAD = ZoneInfo('Europe/Madrid')
 API = 'https://api.brevo.com/v3'
-INK, MUT, RULE, GREEN, BAND = '#14231c', '#5d6b64', '#dfe6e2', '#0f6a45', '#0e2a1f'
+# Colores de la marca: azul marino y amarillo; un color por pregunta (campeón azul, Champions verde, descenso naranja)
+INK, MUT, RULE, GREEN, BAND, BRAND = '#0A1B3D', '#4A5A7A', '#E3E8F2', '#1F4FBF', '#0A1B3D', '#FFD23F'
+COLOR = {'title': '#257DE0', 'top4': '#00B894', 'releg': '#F47230'}
+LOGO = ('<table role="presentation" cellpadding="0" cellspacing="0" style="display:inline-table;vertical-align:middle;margin-right:8px"><tr>'
+        + ''.join(f'<td style="vertical-align:bottom;padding-right:{r}px"><div style="width:6px;height:{h}px;background:{BRAND};border-radius:2px;font-size:0;line-height:0">&nbsp;</div></td>'
+                  for h, r in ((9, 3), (15, 3), (21, 0))) + '</tr></table>')
 QUE = {'title': 'ganar la Liga', 'top4': 'entrar en Champions', 'releg': 'bajar'}
 
 
@@ -47,7 +52,7 @@ def tabla(teams, metric, base, wk, n_max):
                 dlt = f'<span style="color:{MUT};font-size:13px">{"+" if d > 0 else "−"}{num(abs(d))}</span>'
         filas.append(
             f'<tr><td style="padding:6px 0;border-bottom:1px solid {RULE}"><a href="{base}equipo/{slug(t["name"])}.html" style="color:{INK};text-decoration:none">{e(t["name"])}</a>'
-            f'<div style="margin-top:4px">{barra(t[metric])}</div></td>'
+            f'<div style="margin-top:4px">{barra(t[metric], COLOR.get(metric, GREEN))}</div></td>'
             f'<td align="right" style="padding:6px 0 6px 12px;border-bottom:1px solid {RULE};white-space:nowrap"><b>{corto(t[metric])}</b></td>'
             f'<td align="right" style="padding:6px 0 6px 12px;border-bottom:1px solid {RULE};white-space:nowrap;width:44px">{dlt}</td></tr>')
     return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px">{"".join(filas)}</table>'
@@ -55,7 +60,7 @@ def tabla(teams, metric, base, wk, n_max):
 
 def seccion(titulo, cuerpo, link=None, base='', texto='Ver la tabla completa y la evolución'):
     mas = f'<p style="margin:8px 0 0;font-size:14px"><a href="{base}{link}" style="color:{GREEN}">{texto}</a></p>' if link else ''
-    return f'<h2 style="font-size:19px;margin:28px 0 8px;color:{INK}">{titulo}</h2>{cuerpo}{mas}'
+    return f'<h2 style="font-size:20px;font-weight:800;letter-spacing:-.01em;margin:30px 0 8px;color:{INK}">{titulo}</h2>{cuerpo}{mas}'
 
 
 def build(data, rows, base, now=None):
@@ -85,7 +90,7 @@ def build(data, rows, base, now=None):
     if cambios:
         items = ''.join(f"<li style=\"margin:4px 0\">{e(art(t, True))}: sus opciones de {QUE[m]} pasan del {corto(antes)} al {corto(t[m])}.</li>"
                         for _, t, m, antes in cambios[:5])
-        partes.append(seccion('Lo que más ha cambiado esta semana', f'<ul style="padding-left:20px;margin:0;font-size:15px">{items}</ul>'))
+        partes.append(seccion('Lo que se movió esta semana', f'<ul style="padding-left:20px;margin:0;font-size:15px">{items}</ul>'))
 
     # resultados de los últimos 7 días con lo que decía el modelo
     hoy = now.astimezone(MAD).date()
@@ -104,7 +109,7 @@ def build(data, rows, base, now=None):
         partes.append(seccion('Los resultados de la semana', f'<ul style="padding-left:20px;margin:0;font-size:15px">{lis}</ul>{txt}'))
 
     # tablas
-    for m, titulo, nmax in (('title', 'Quién gana la Liga', 4), ('top4', 'Quién entra en Champions (top 4)', 7), ('releg', 'Quién baja a Segunda', 6)):
+    for m, titulo, nmax in (('title', '¿Quién gana la Liga?', 4), ('top4', '¿Quién va a la Champions?', 7), ('releg', '¿Quién baja a Segunda?', 6)):
         _, wk = hace_una_semana(ev, m, data['updated'])
         teams = [t for t in rk[m] if t[m] >= 0.005] or rk[m][:3]
         partes.append(seccion(titulo, tabla(teams, m, base, wk, nmax), f"{TEMAS[m]['dir']}/", base))
@@ -129,18 +134,19 @@ def build(data, rows, base, now=None):
                               f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">{filas}</table>{clave}',
                               'partido/', base, 'Ver el pronóstico de cada partido'))
 
-    boton = (f'<a href="{base}" style="display:inline-block;background:{GREEN};color:#fff;text-decoration:none;font-weight:600;'
-             f'padding:11px 18px;border-radius:8px;margin:6px 8px 0 0">Ver la Liga en directo</a>'
+    boton = (f'<a href="{base}" style="display:inline-block;background:{BRAND};color:{BAND};text-decoration:none;font-weight:700;'
+             f'padding:11px 18px;border-radius:999px;margin:6px 8px 0 0">Ver la Liga en directo</a>'
              f'<a href="https://t.me/simuliga" style="display:inline-block;border:1px solid {RULE};color:{INK};text-decoration:none;'
-             f'font-weight:600;padding:10px 16px;border-radius:8px;margin:6px 0 0">Avisos en Telegram</a>')
+             f'font-weight:600;padding:10px 16px;border-radius:999px;margin:6px 0 0">Avisos en Telegram</a>')
     body = (
         f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-        f'<title>{e(subject)}</title></head><body style="margin:0;background:#f3f6f4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:{INK}">'
+        f'<title>{e(subject)}</title></head><body style="margin:0;background:#F4F6FA;font-family:Inter,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:{INK}">'
         f'<div style="display:none;max-height:0;overflow:hidden">{e(pre)}</div>'
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px">'
-        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:10px">'
-        f'<tr><td style="background:{BAND};color:#eef4ef;padding:20px 24px;border-radius:10px 10px 0 0">'
-        f'<div style="font-size:22px;font-weight:700">Simuliga</div><div style="color:#a9c2b5;font-size:14px">LaLiga a {e(up)} · '
+        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px">'
+        f'<tr><td style="background:{BAND};color:#fff;padding:20px 24px;border-radius:16px 16px 0 0">'
+        f'<div style="margin-bottom:6px">{LOGO}<span style="font-family:Archivo,\'Arial Black\',Arial,sans-serif;font-size:24px;font-weight:900;letter-spacing:-.5px;vertical-align:middle">simuliga</span></div>'
+        f'<div style="color:#B9C4DD;font-size:14px">LaLiga a {e(up)} · '
         f'{data.get("matches_played", 0)} partidos jugados, {data.get("matches_left", 0)} por jugar · 100.000 temporadas simuladas</div></td></tr>'
         f'<tr><td style="padding:8px 24px 24px">'
         f'<p style="font-size:18px;margin:18px 0 0">{e(art(lead, True))} gana la Liga en el <b>{corto(lead["title"])}</b> de las temporadas simuladas. '
