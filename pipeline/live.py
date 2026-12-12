@@ -30,6 +30,27 @@ def summarize(api: dict) -> list[dict]:
     return out
 
 
+RANK = {'SCHEDULED': 0, 'TIMED': 0, 'IN_PLAY': 1, 'PAUSED': 1, 'FINISHED': 2, 'AWARDED': 2}
+
+
+def sticky(new: list[dict], old: list[dict], now: dt.datetime | None = None) -> list[dict]:
+    """El plan gratuito de la API a veces devuelve un partido ya empezado como TIMED (sin marcador) y a la
+    llamada siguiente otra vez IN_PLAY. Para que la web no salte de «en juego» a «pendiente» y vuelta,
+    un partido ya empezado nunca retrocede de estado, y si la API no trae marcador se conserva el último."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    prev = {(m['h'], m['a']): m for m in old}
+    out = []
+    for m in new:
+        o = prev.get((m['h'], m['a']))
+        started = m.get('utc') and dt.datetime.fromisoformat(m['utc'].replace('Z', '+00:00')) <= now
+        if o and started and RANK.get(o['status'], 0) > RANK.get(m['status'], 0):
+            m = dict(o)  # la API ha «retrocedido»: nos quedamos con lo último que sabíamos
+        elif o and started and m.get('score') is None and o.get('score') is not None and RANK.get(m['status'], 0) >= 1:
+            m = dict(m, score=o['score'])
+        out.append(m)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--sample')
@@ -46,6 +67,7 @@ def main():
     done = {(p['h'], p['a']) for p in data['played']}
     new_results = [m for m in matches if m['status'] in ('FINISHED', 'AWARDED') and (m['h'], m['a']) not in done]
     old = json.load(open(LIVE)) if os.path.exists(LIVE) else {}
+    matches = sticky(matches, old.get('matches') or [])
     payload = dict(matches=matches)
     changed = old.get('matches') != matches
     if changed:

@@ -271,3 +271,21 @@ def test_marcador_del_favorito():
     assert likely_score(M) == (2, 1)   # ...pero el que se muestra cuadra con el favorito
     assert likely_score(score_matrix(0.9, 0.9, -0.03))[0] == likely_score(score_matrix(0.9, 0.9, -0.03))[1]  # favorito empate -> marcador de empate
     assert likely_score(score_matrix(0.8, 1.6, -0.03))[0] < likely_score(score_matrix(0.8, 1.6, -0.03))[1]
+
+
+def test_directo_no_retrocede():
+    import datetime as dt
+    from live import sticky
+    ahora = dt.datetime(2026, 12, 11, 21, 21, tzinfo=dt.timezone.utc)
+    jugando = [dict(h='ELC', a='SEV', status='IN_PLAY', utc='2026-12-11T20:00:00Z', score=[0, 0]),
+               dict(h='LEV', a='ALA', status='TIMED', utc='2026-12-12T13:00:00Z', score=None)]
+    vuelve = [dict(h='ELC', a='SEV', status='TIMED', utc='2026-12-11T20:00:00Z', score=None),
+              dict(h='LEV', a='ALA', status='TIMED', utc='2026-12-12T13:00:00Z', score=None)]
+    assert sticky(vuelve, jugando, ahora) == jugando                       # no vuelve a «pendiente»
+    sin_marcador = [dict(jugando[0], score=None), jugando[1]]
+    assert sticky(sin_marcador, jugando, ahora)[0]['score'] == [0, 0]       # conserva el último marcador
+    final = [dict(jugando[0], status='FINISHED', score=[1, 0]), jugando[1]]
+    assert sticky(final, jugando, ahora)[0]['status'] == 'FINISHED'         # avanzar sí se puede
+    assert sticky(jugando, final, ahora)[0]['status'] == 'FINISHED'         # y un final no se deshace
+    aplazado = [dict(jugando[0], utc='2026-12-12T20:00:00Z', status='TIMED', score=None), jugando[1]]
+    assert sticky(aplazado, jugando, ahora)[0]['status'] == 'TIMED'         # si lo mueven al futuro, se respeta
