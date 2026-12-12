@@ -14,6 +14,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
 OPENFOOTBALL = 'https://raw.githubusercontent.com/openfootball/football.json/master/{season}/es.1.json'
 XG_CSV = 'https://raw.githubusercontent.com/anthonyliao77/Football-Match-Prediction/main/football_data/LaLiga/{file}'
+# football-data.co.uk publica desde 2026-27 sus propios xG (HxG/AxG) y actualiza el CSV dos veces por semana.
+# El de arriba (xG de Understat) dejó de actualizarse el 1 de noviembre de 2026, así que este rellena el hueco.
+FD_CSV = 'https://www.football-data.co.uk/mmz4281/{code}/SP1.csv'
+# Sus xG salen algo más bajos que los de Understat: en los 69 partidos con los dos, Understat suma un 11 % más.
+# Se reescalan para que la temporada actual no parezca de menos goles que la historia (que es toda de Understat).
+FD_XG_SCALE = 1.11
 API = 'https://api.football-data.org/v4'
 
 # Palabras clave -> nombre canónico (el que usa engine.py). Si sube un equipo nuevo
@@ -132,8 +138,8 @@ def _num(x):
         return None
 
 
-def load_fd_csv(path: str, season: str) -> list[dict]:
-    """CSV estilo football-data.co.uk con columnas home_xg/away_xg (Understat) y cuotas."""
+def load_fd_csv(path: str, season: str, xg_cols=('home_xg', 'away_xg'), xg_scale: float = 1.0) -> list[dict]:
+    """CSV estilo football-data.co.uk con columnas de xG (por defecto home_xg/away_xg, de Understat) y cuotas."""
     out = []
     for r in csv.DictReader(open(path, encoding='utf-8-sig')):
         if r.get('FTHG', '') == '':
@@ -146,8 +152,12 @@ def load_fd_csv(path: str, season: str) -> list[dict]:
                 odds = v; break
         out.append(dict(season=season, date=f'{y}-{m}-{d}', home=canon(r['HomeTeam']), away=canon(r['AwayTeam']),
                         hg=int(float(r['FTHG'])), ag=int(float(r['FTAG'])),
-                        hxg=_num(r.get('home_xg')), axg=_num(r.get('away_xg')), odds=odds))
+                        hxg=_scale(_num(r.get(xg_cols[0])), xg_scale), axg=_scale(_num(r.get(xg_cols[1])), xg_scale), odds=odds))
     return out
+
+
+def _scale(x, k):
+    return None if x is None else round(x * k, 3)
 
 
 def _xg_file(season: str, refresh: bool) -> str:
@@ -180,11 +190,35 @@ def history_xg(seasons: list[str], refresh: bool = False) -> list[dict]:
     return out
 
 
+def _fd_file(season: str, refresh: bool) -> str:
+    a, b = season.split('-'); code = a[2:] + b
+    f = os.path.join(DATA, 'xg', f'fd-{a}-20{b}.csv')
+    if refresh or not os.path.exists(f):
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        try:
+            req = urllib.request.Request(FD_CSV.format(code=code), headers={'User-Agent': 'simuliga (+https://simuliga.es)'})
+            with urllib.request.urlopen(req, timeout=30) as r, open(f + '.tmp', 'wb') as out:
+                out.write(r.read())
+            os.replace(f + '.tmp', f)
+        except Exception:
+            if not os.path.exists(f):
+                raise
+            print(f'Aviso: no pude actualizar el CSV de football-data.co.uk de {season}; uso la copia guardada')
+    return f
+
+
 def current_xg(season: str, refresh: bool = True) -> dict:
-    """xG de la temporada en curso (puede ir con retraso): {(local, visitante): (xg_local, xg_visitante)}."""
+    """xG de la temporada en curso: {(local, visitante): (xg_local, xg_visitante)}.
+    Primero los de Understat (los mismos que la historia); donde falten, los de football-data.co.uk reescalados."""
+    us, fd = {}, {}
     try:
-        rows = load_fd_csv(_xg_file(season, refresh), season)
-    except Exception as e:  # sin xG seguimos solo con goles
-        print('Aviso: sin xG de la temporada actual:', e)
-        return {}
-    return {(m['home'], m['away']): (m['hxg'], m['axg']) for m in rows if m['hxg'] is not None}
+        us = {(m['home'], m['away']): (m['hxg'], m['axg']) for m in load_fd_csv(_xg_file(season, refresh), season) if m['hxg'] is not None}
+    except Exception as e:
+        print('Aviso: sin xG de Understat de la temporada actual:', e)
+    try:
+        fd = {(m['home'], m['away']): (m['hxg'], m['axg'])
+              for m in load_fd_csv(_fd_file(season, refresh), season, ('HxG', 'AxG'), FD_XG_SCALE) if m['hxg'] is not None}
+    except Exception as e:
+        print('Aviso: sin xG de football-data.co.uk de la temporada actual:', e)
+    print(f'xG de la temporada actual: {len(us)} partidos de Understat, {len(set(fd) - set(us))} más de football-data.co.uk')
+    return {**fd, **us}

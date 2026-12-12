@@ -289,3 +289,17 @@ def test_directo_no_retrocede():
     assert sticky(jugando, final, ahora)[0]['status'] == 'FINISHED'         # y un final no se deshace
     aplazado = [dict(jugando[0], utc='2026-12-12T20:00:00Z', status='TIMED', score=None), jugando[1]]
     assert sticky(aplazado, jugando, ahora)[0]['status'] == 'TIMED'         # si lo mueven al futuro, se respeta
+
+
+def test_xg_actual_combina_fuentes(tmp_path, monkeypatch):
+    import sources
+    os.makedirs(tmp_path / 'xg')
+    cab = 'Div,Date,HomeTeam,AwayTeam,FTHG,FTAG,HxG,AxG,home_xg,away_xg\n'
+    # Understat (el CSV de siempre) solo tiene el primer partido; football-data.co.uk tiene los dos
+    (tmp_path / 'xg' / '2026-2027.csv').write_text(cab + 'SP1,15/08/2026,Barcelona,Getafe,2,0,1.8,0.4,2.0,0.5\n')
+    (tmp_path / 'xg' / 'fd-2026-2027.csv').write_text(cab + 'SP1,15/08/2026,Barcelona,Getafe,2,0,1.8,0.4,,\n'
+                                                            'SP1,07/12/2026,Sevilla,Malaga,6,1,2.34,0.38,,\n')
+    monkeypatch.setattr(sources, 'DATA', str(tmp_path))
+    xg = sources.current_xg('2026-27', refresh=False)
+    assert xg[('Barcelona', 'Getafe')] == (2.0, 0.5)                         # manda Understat
+    assert xg[('Sevilla', 'Málaga')] == (round(2.34 * 1.11, 3), round(0.38 * 1.11, 3))  # hueco cubierto y reescalado
