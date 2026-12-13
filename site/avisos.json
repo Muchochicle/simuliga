@@ -4,7 +4,13 @@
   "2026-12-11:ELC-SEV",
   "2026-12-12:LEV-ALA",
   "2026-12-12:VIL-RVC",
-  "2026-12-12:MCF-BAR"
+  "2026-12-12:MCF-BAR",
+  "2026-12-12:BET-RAC"
  ],
- "publicados": []
+ "publicados": [
+  {
+   "when": "2026-12-13T03:12:06+00:00",
+   "text": "Final: Betis 1-1 Racing\n\n↓ Betis, Champions: 58,2 % → 49,9 %\n\nhttps://simuliga.es/quien-va-a-la-champions/"
+  }
+ ]
 }
