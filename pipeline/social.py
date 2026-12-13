@@ -1,15 +1,18 @@
-"""Publica una imagen de site/share/ con su texto en Telegram y/o Bluesky.
+"""Publica una imagen de site/share/ con su texto en Telegram, Bluesky y/o X.
 
 Solo publica en las redes cuyos secretos existan (si no hay ninguno, no hace nada):
   TELEGRAM_TOKEN + TELEGRAM_CHAT   bot de Telegram y canal (p. ej. @simuliga)
   BSKY_HANDLE + BSKY_APP_PASSWORD  cuenta de Bluesky y una contraseña de aplicación
+  X_API_KEY + X_API_SECRET + X_ACCESS_TOKEN + X_ACCESS_SECRET
+                                   app de X (console.x.com, pago por uso) con permiso de lectura y escritura.
+                                   En X no se ponen enlaces: un post con enlace cuesta unas 13 veces más.
   SITE_URL                         dirección de la web, para añadirla al texto
 Uso: python pipeline/social.py titulo            (titulo, champions, descenso, jornada u hoy)
      «hoy» es un texto sin imagen con los partidos del día, sus probabilidades y lo que más está en juego.
      python pipeline/social.py titulo --dry-run  (enseña lo que publicaría, sin publicar)
 """
 from __future__ import annotations
-import argparse, datetime as dt, json, os, sys, urllib.request, uuid
+import argparse, base64, datetime as dt, hashlib, hmac, json, os, sys, time, urllib.parse, urllib.request, uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARE = os.path.join(ROOT, 'site', 'share')
@@ -60,6 +63,50 @@ def bluesky(handle, password, text, png=None, alt='', url=''):
     return _req(host + 'com.atproto.repo.createRecord', json.dumps({'repo': s['did'], 'collection': 'app.bsky.feed.post',
                                                                      'record': bluesky_record(text, blob, alt, url)}).encode(),
                 {**auth, 'Content-Type': 'application/json'})
+
+
+# ---------- X (OAuth 1.0a de usuario, sin dependencias) ----------
+def _q(v):
+    return urllib.parse.quote(str(v), safe='-._~')
+
+
+def oauth1(method, url, ck, cs, tk, ts, params=None, nonce=None, stamp=None):
+    """Cabecera Authorization de OAuth 1.0a (HMAC-SHA1). `params`: parámetros de formulario o de la URL;
+    un cuerpo JSON no entra en la firma."""
+    o = {'oauth_consumer_key': ck, 'oauth_nonce': nonce or uuid.uuid4().hex, 'oauth_signature_method': 'HMAC-SHA1',
+         'oauth_timestamp': str(stamp or int(time.time())), 'oauth_token': tk, 'oauth_version': '1.0'}
+    allp = sorted((_q(k), _q(v)) for k, v in {**o, **(params or {})}.items())
+    base = '&'.join([method.upper(), _q(url), _q('&'.join(f'{k}={v}' for k, v in allp))])
+    sig = base64.b64encode(hmac.new(f'{_q(cs)}&{_q(ts)}'.encode(), base.encode(), hashlib.sha1).digest()).decode()
+    o['oauth_signature'] = sig
+    return 'OAuth ' + ', '.join(f'{_q(k)}="{_q(v)}"' for k, v in sorted(o.items()))
+
+
+def _x(url, body):
+    e = os.environ
+    auth = oauth1('POST', url, e['X_API_KEY'], e['X_API_SECRET'], e['X_ACCESS_TOKEN'], e['X_ACCESS_SECRET'])
+    return _req(url, json.dumps(body).encode(), {'Authorization': auth, 'Content-Type': 'application/json'})
+
+
+def x_post(text, png=None):
+    """Publica en X. Con imagen, la sube primero; si la subida falla, publica solo el texto."""
+    body = {'text': text}
+    if png:
+        try:
+            mid = _x('https://api.x.com/2/media/upload', {'media': base64.b64encode(png).decode(), 'media_category': 'tweet_image'})['data']['id']
+            body['media'] = {'media_ids': [mid]}
+        except Exception as ex:  # noqa: BLE001
+            print(f'  X: no se pudo subir la imagen ({ex}); publico solo el texto')
+    return _x('https://api.x.com/2/tweets', body)
+
+
+def x_fit(text, limit=280):
+    """X admite 280 caracteres (los acentos cuentan como uno): recorta por líneas y, si hace falta, con «…»."""
+    lines = text.split('\n')
+    while len('\n'.join(lines)) > limit and len(lines) > 1:
+        lines.pop()
+    out = '\n'.join(lines).rstrip()
+    return out if len(out) <= limit else out[:limit - 1].rstrip() + '…'
 
 
 PAGINA = {'titulo': 'quien-gana-la-liga/', 'champions': 'quien-va-a-la-champions/', 'descenso': 'quien-baja-a-segunda/',
@@ -115,6 +162,8 @@ def red(nombre):
         return False
     if nombre == 'telegram':
         return bool(os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT'))
+    if nombre == 'x':
+        return all(os.environ.get(k) for k in ('X_API_KEY', 'X_API_SECRET', 'X_ACCESS_TOKEN', 'X_ACCESS_SECRET'))
     return bool(os.environ.get('BSKY_HANDLE') and os.environ.get('BSKY_APP_PASSWORD'))
 
 
@@ -137,7 +186,7 @@ def main():
     if len(text) > 300:  # límite de Bluesky
         text = item['text'][:300 - len(url) - 2].rstrip() + '…' + (f'\n{url}' if url else '')
     alt = f"{item['title']}: {item['text']}"
-    targets = [r for r in ('telegram', 'bluesky') if red(r)]
+    targets = [r for r in ('telegram', 'bluesky', 'x') if red(r)]
     print(f"Imagen: {item['file']} ({len(png) // 1024} KB) · texto ({len(text)} caracteres):\n{text}")
     if a.dry_run:
         print('Simulación: publicaría en', targets or 'ninguna red (faltan secretos)')
@@ -149,6 +198,8 @@ def main():
         telegram(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], text, png); print('Publicado en Telegram')
     if 'bluesky' in targets:
         bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], text, png, alt, url); print('Publicado en Bluesky')
+    if 'x' in targets:  # sin enlace
+        x_post(x_fit(item['text']), png); print('Publicado en X')
 
 
 def main_hoy(dry):
@@ -169,6 +220,8 @@ def main_hoy(dry):
             short = '\n'.join(short.split('\n')[:6])
         bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], short + (f'\n\n{enlace}' if enlace else ''), url=enlace)
         print('Publicado en Bluesky')
+    if red('x'):  # solo los partidos, sin enlace
+        x_post(x_fit(text.split('\n\nLo que más')[0].split('\n\nMarcadores')[0])); print('Publicado en X')
 
 
 if __name__ == '__main__':

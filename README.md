@@ -32,8 +32,9 @@ pipeline/partidos.py   Páginas estáticas por partido -> site/partido/ (lo llam
 pipeline/temas.py      Páginas «¿Quién gana / va a la Champions / baja?» -> site/quien-*/ (lo llama build.py)
 pipeline/newsletter.py Correo semanal con Brevo (lo lanza el vigilante los lunes)
 pipeline/ledger.py     Registro de pronósticos; --backfill reconstruye los partidos ya jugados
-pipeline/social.py     Publica una imagen en Telegram y/o Bluesky (si hay secretos)
-pipeline/avisos.py     Aviso al momento cuando un resultado mueve mucho una probabilidad
+pipeline/social.py     Publica una imagen o la previa del día en Telegram, Bluesky y/o X (si hay secretos)
+pipeline/cronica.py    Tras cada partido, en Bluesky y X: el resultado y lo que cambia para los dos equipos
+pipeline/avisos.py     Aviso en Telegram cuando un resultado mueve mucho una probabilidad
 pipeline/vigilante.py  Hace de reloj: mira los partidos cada 3 minutos y lanza el directo cuando cambia algo
 worker/                Directo al minuto en Cloudflare Workers (opcional; instrucciones en worker/LEEME.md)
 site/widget.html       Tarjeta para incrustar en otras webs
@@ -88,15 +89,17 @@ Añade estos secretos en el repositorio (Settings → Secrets and variables → 
 - **Telegram**: crea un bot con @BotFather (te da `TELEGRAM_TOKEN`), añádelo como administrador de tu canal y usa el nombre del canal (por ejemplo `@simuliga`) como `TELEGRAM_CHAT`.
 - **Bluesky**: `BSKY_HANDLE` (por ejemplo `simuliga.bsky.social`) y una contraseña de aplicación creada en Ajustes → Privacidad y seguridad → Contraseñas de aplicación (`BSKY_APP_PASSWORD`). Nunca la contraseña principal.
 
-Con los mismos secretos, cada vez que acaba un partido que mueve 5 puntos o más una probabilidad (ganar la Liga, Champions o descenso), el bot publica un aviso corto al momento, por ejemplo:
+- **X**: crea una app en console.x.com (pago por uso: compra créditos y pon un límite de gasto), dale permiso de lectura y escritura y genera sus claves: `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN` y `X_ACCESS_SECRET`. En X no se ponen enlaces, porque un post con enlace cuesta unas 13 veces más.
+
+Cada vez que acaba un partido se publica en Bluesky y X una crónica corta con el resultado y lo que cambia para los dos equipos, en frases normales (`pipeline/cronica.py`), por ejemplo:
 
 ```
-Final: Elche 2-0 Sevilla
-
-↓ Elche, descenso: 42,7 % → 33,1 %
+El Betis no pasa del empate ante el Racing (1-1) y se le complica la Champions: ahora la alcanza en el 50 % de las temporadas simuladas, cuando antes del partido lo hacía en el 58 %. El Racing respira un poco: su riesgo de descenso baja del 18 % al 14 %.
 ```
 
-Para probar sin publicar: `python pipeline/social.py titulo --dry-run` y `python pipeline/avisos.py --dry-run`.
+En Telegram solo se avisa, con el mismo texto, de los partidos que mueven 5 puntos o más una probabilidad (ganar la Liga, Champions o descenso).
+
+Para probar sin publicar: `python pipeline/social.py titulo --dry-run`, `python pipeline/cronica.py --dry-run` y `python pipeline/avisos.py --dry-run`.
 
 ## Contador de visitas y newsletter (opcional)
 

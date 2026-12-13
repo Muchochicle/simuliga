@@ -1,7 +1,9 @@
 """Avisos al momento: cuando un partido recién acabado mueve mucho una probabilidad, lo publica.
 
 Se ejecuta después de build.py. Lee data.json (sección «changes»: resultados nuevos y lo que han
-movido) y publica un texto corto en Telegram y/o Bluesky si algún cambio supera el umbral.
+movido) y publica en Telegram, con las mismas frases que la crónica de cada partido (cronica.py),
+los partidos que han movido mucho alguna probabilidad. Bluesky y X reciben la crónica de todos los
+partidos desde cronica.py, así que aquí ya no se publica en ellas.
 Guarda en site/avisos.json los partidos ya avisados para no repetir (también sin secretos,
 para no soltar avisos viejos el día que se configuren).
 
@@ -11,7 +13,8 @@ from __future__ import annotations
 import argparse, datetime as dt, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from social import telegram_text, bluesky  # noqa: E402
+from social import telegram_text  # noqa: E402
+import cronica  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'site')
@@ -51,13 +54,8 @@ def compose(data, umbral, avisados):
     # el resultado que explica los cambios primero; si acaban muchos a la vez, solo los que importan
     mov = {d['team'] for d in grandes}
     rel = [r for r in recientes if r['h'] in mov or r['a'] in mov] or recientes
-    shown = rel[:3]
-    res = ' · '.join(f"{N[r['h']]} {r['hg']}-{r['ag']} {N[r['a']]}" for r in shown)
-    extra = len(recientes) - len(shown)
-    head = ('Final: ' if len(recientes) == 1 else 'Finales: ') + res + (f' (y {extra} más)' if extra else '')
-    lines = [f"{'↑' if d['d'] > 0 else '↓'} {N[d['team']]}, {QUE[d['metric']]}: {pct(d['before'])} → {pct(d['after'])}"
-             for d in grandes[:4]]
-    return head + '\n\n' + '\n'.join(lines), nuevos
+    vals = cronica.valores(data)
+    return '\n\n'.join(cronica.frase(data, r, limite=600, vals=vals) for r in rel[:3]), nuevos
 
 
 PAGINA = {'title': 'quien-gana-la-liga/', 'top4': 'quien-va-a-la-champions/', 'releg': 'quien-baja-a-segunda/'}
@@ -94,18 +92,14 @@ def main():
         print('No hay resultados nuevos que avisar.'); return
     url = (os.environ.get('SITE_URL') or '').rstrip('/')
     url = url + '/' + tema(data, a.umbral) if url else ''
-    if text:
-        text = fit(text, url)
-    targets = [n for n, ok in (('telegram', os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT')),
-                               ('bluesky', os.environ.get('BSKY_HANDLE') and os.environ.get('BSKY_APP_PASSWORD'))) if ok]
+    if text and url:
+        text += f'\n\n{url}'
+    targets = ['telegram'] if os.environ.get('TELEGRAM_TOKEN') and os.environ.get('TELEGRAM_CHAT') else []
     print(text or f'Sin aviso: ningún cambio llega al {a.umbral * 100:.0f} % o hay resultados de días anteriores.')
     if a.dry_run:
         print('Simulación: publicaría en', (targets or 'ninguna red (faltan secretos)') if text else 'ninguna red'); return
     if text and targets:
-        if 'telegram' in targets:
-            telegram_text(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], text); print('Publicado en Telegram')
-        if 'bluesky' in targets:
-            bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], text, url=url); print('Publicado en Bluesky')
+        telegram_text(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], text); print('Publicado en Telegram')
         log['publicados'] = (log['publicados'] + [{'when': data.get('generated'), 'text': text}])[-50:]
     log['avisados'] = (log['avisados'] + [key(r) for r in nuevos])[-400:]
     json.dump(log, open(path, 'w'), ensure_ascii=False, indent=1)

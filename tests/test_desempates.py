@@ -84,7 +84,7 @@ def test_avisos_solo_de_partidos_recientes():
          'changes': {'results': [{'h': 'ELC', 'a': 'SEV', 'hg': 2, 'ag': 0, 'date': '2026-12-11'}],
                      'deltas': [{'team': 'ELC', 'metric': 'releg', 'before': 0.43, 'after': 0.33, 'd': -0.10}]}}
     t, n = avisos.compose(d, 0.05, set())
-    assert t.startswith('Final: Elche 2-0 Sevilla') and len(n) == 1
+    assert t.startswith('El Elche') and 'al Sevilla (2-0)' in t and '43 %' in t and len(n) == 1  # frases, no «Elche, descenso: …»
     assert avisos.compose(d, 0.05, {'2026-12-11:ELC-SEV'}) == (None, [])  # ya avisado
     d['changes']['results'].append({'h': 'GET', 'a': 'SEV', 'hg': 0, 'ag': 0, 'date': '2026-12-01'})
     t, n = avisos.compose(d, 0.05, set())
@@ -303,3 +303,39 @@ def test_xg_actual_combina_fuentes(tmp_path, monkeypatch):
     xg = sources.current_xg('2026-27', refresh=False)
     assert xg[('Barcelona', 'Getafe')] == (2.0, 0.5)                         # manda Understat
     assert xg[('Sevilla', 'Málaga')] == (round(2.34 * 1.11, 3), round(0.38 * 1.11, 3))  # hueco cubierto y reescalado
+
+
+def test_cronica_de_cada_partido():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import cronica
+    names = {'BET': 'Betis', 'RAC': 'Racing', 'RSO': 'Real Sociedad', 'GET': 'Getafe', 'RCC': 'Celta', 'ALA': 'Alavés', 'BAR': 'Barcelona', 'MCF': 'Málaga'}
+    after = {'BET': (0, 0.50, 0), 'RAC': (0, 0, 0.14), 'RSO': (0, 0.02, 0.01), 'GET': (0, 0, 0.52), 'RCC': (0, 0.01, 0.03),
+             'ALA': (0, 0, 0.04), 'BAR': (0.94, 1, 0), 'MCF': (0, 0, 0.999)}
+    before = {'BET': (0, 0.58, 0), 'RAC': (0, 0, 0.18), 'RSO': (0, 0.02, 0.01), 'GET': (0, 0, 0.44), 'RCC': (0, 0.01, 0.03),
+              'ALA': (0, 0, 0.04), 'BAR': (0.926, 1, 0), 'MCF': (0, 0, 0.997)}
+    d = {'names': names, 'teams': [dict(id=t, title=v[0], top4=v[1], releg=v[2]) for t, v in after.items()],
+         'changes': {'before': {t: dict(title=v[0], top4=v[1], releg=v[2]) for t, v in before.items()}, 'deltas': []}}
+    f = lambda h, a, hg, ag: cronica.frase(d, dict(h=h, a=a, hg=hg, ag=ag, date='2026-12-13'))
+    t = f('BET', 'RAC', 1, 1)
+    assert t.startswith('El Betis no pasa del empate ante el Racing (1-1) y se le complica la Champions')
+    assert 'El Racing respira un poco: su riesgo de descenso baja del 18 % al 14 %.' in t and len(t) <= 280
+    t = f('RSO', 'GET', 1, 0)
+    assert t.startswith('El Getafe') and 'ante la Real Sociedad (1-0)' in t and 'se le complica la permanencia' in t
+    assert 'apenas mueve' in f('RCC', 'ALA', 1, 1)
+    t = f('MCF', 'BAR', 0, 3)
+    assert t.startswith('El Barça') and 'campo del Málaga (0-3)' in t and 'Para el Málaga es casi una condena' in t
+    assert f('BET', 'RAC', 1, 1) == f('BET', 'RAC', 1, 1)  # el mismo texto si se vuelve a generar
+
+
+def test_publicar_en_x():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import social
+    # ejemplo oficial de firma OAuth 1.0a de la documentación de X («Creating a signature»)
+    h = social.oauth1('POST', 'https://api.twitter.com/1.1/statuses/update.json', 'xvz1evFS4wEEPTGEFPHBog', 'kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw',
+                      '370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb', 'LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE',
+                      params={'status': 'Hello Ladies + Gentlemen, a signed OAuth request!', 'include_entities': 'true'},
+                      nonce='kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg', stamp=1318622958)
+    assert 'oauth_signature="hCtSmYh%2BiHYCEqBWrE7C7hYmtUk%3D"' in h
+    assert len(social.x_fit('\n'.join(['a' * 100] * 5))) <= 280 and len(social.x_fit('b' * 400)) == 280
+    os.environ.pop('X_API_KEY', None)
+    assert not social.red('x')  # sin claves no se publica en X

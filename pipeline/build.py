@@ -178,7 +178,9 @@ def main():
                   for t in now if t in before for m in METRICS if abs(now[t][m] - before[t][m]) >= 0.005]
         deltas.sort(key=lambda x: -abs(x['d']))
         changes = dict(since=since, results=[dict(h=tid(m['home']), a=tid(m['away']), hg=m['hg'], ag=m['ag'], date=m['date'])
-                                             for m in sorted(new_matches, key=lambda m: m['date'])], deltas=deltas[:10])
+                                             for m in sorted(new_matches, key=lambda m: m['date'])], deltas=deltas[:10],
+                       # todos los equipos, para contar cada partido en redes (cronica.py)
+                       before={t: {m: round(before[t][m], 4) for m in METRICS} for t in now if t in before})
     if prev and not new_matches and not args.changes_since and (prev.get('changes') or {}).get('results'):
         # sin resultados nuevos (repaso diario o regeneración a mano): se mantienen los últimos cambios,
         # con el «después» al día, para que la web no se quede sin «Lo que cambió»
