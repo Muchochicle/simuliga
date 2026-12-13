@@ -63,8 +63,10 @@ jobs:
           python pipeline/build.py --source api ${{ inputs.forzar && '--force' || '' }}
           echo "ran=true" >> "$GITHUB_OUTPUT"
 
+      # Avisos y crónica, siempre que se haya vuelto a simular: a veces el resultado llega a la simulación una
+      # ejecución después de detectarlo en directo. Cada script lleva su registro y no repite partidos.
       - name: Avisos en Telegram (si un resultado mueve mucho una probabilidad)
-        if: steps.live.outputs.new_results == 'true' && steps.build.outputs.ran == 'true'
+        if: steps.build.outputs.ran == 'true'
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
@@ -73,7 +75,7 @@ jobs:
         run: python pipeline/avisos.py || true
 
       - name: Crónica de cada partido en Bluesky y X
-        if: steps.live.outputs.new_results == 'true' && steps.build.outputs.ran == 'true'
+        if: steps.build.outputs.ran == 'true'
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
