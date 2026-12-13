@@ -40,7 +40,7 @@ worker/                Directo al minuto en Cloudflare Workers (opcional; instru
 site/widget.html       Tarjeta para incrustar en otras webs
 docs/legal/            Borradores de aviso legal, privacidad y cookies
 pipeline/seo.py        robots.txt, sitemap.xml y vista previa con la dirección real (lo llama el flujo)
-pipeline/fonts/        Tipografía Barlow (licencia OFL) para las imágenes
+pipeline/fonts/        Tipografías Archivo e Inter (licencia OFL) para las imágenes
 tests/                 Pruebas: reglamento de desempates en Python y JavaScript, coherencia del motor
 docs/PLAN.md           Plan de lanzamiento, contenidos, costes, ingresos y lista legal
 docs/LANZAMIENTO.md    Textos listos para las redes, respuestas a críticas, guion de vídeo y primera newsletter
@@ -94,10 +94,12 @@ Añade estos secretos en el repositorio (Settings → Secrets and variables → 
 Cada vez que acaba un partido se publica en Bluesky y X una crónica corta con el resultado y lo que cambia para los dos equipos, en frases normales (`pipeline/cronica.py`), por ejemplo:
 
 ```
-El Betis no pasa del empate ante el Racing (1-1) y se le complica la Champions: ahora la alcanza en el 50 % de las temporadas simuladas, cuando antes del partido lo hacía en el 58 %. El Racing respira un poco: su riesgo de descenso baja del 18 % al 14 %.
+El Betis no pasa del empate ante el Racing (1-1) y se le complica entrar en la Champions: se clasifica en el 50 % de las temporadas simuladas (antes del partido, en el 58 %). El Racing respira un poco: su riesgo de descenso baja del 18 % al 14 %.
 ```
 
-En Telegram solo se avisa, con el mismo texto, de los partidos que mueven 5 puntos o más una probabilidad (ganar la Liga, Champions o descenso).
+El tono depende de cuánto cambia la cifra y desde qué nivel (con un 96 % de plaza de Champions, perder un punto es «sigue muy bien encarrilada», no «se le complica»), y la Champions es siempre clasificarse, nunca jugarla. Solo se cuentan los resultados que entran en esa misma actualización.
+
+En Telegram solo se avisa, con el mismo texto, de los partidos que mueven 5 puntos o más una probabilidad (ganar la Liga, entrar en la Champions o descender).
 
 Para probar sin publicar: `python pipeline/social.py titulo --dry-run`, `python pipeline/cronica.py --dry-run` y `python pipeline/avisos.py --dry-run`.
 
