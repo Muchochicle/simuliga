@@ -317,7 +317,7 @@ def test_cronica_de_cada_partido():
          'changes': {'before': {t: dict(title=v[0], top4=v[1], releg=v[2]) for t, v in before.items()}, 'deltas': []}}
     f = lambda h, a, hg, ag: cronica.frase(d, dict(h=h, a=a, hg=hg, ag=ag, date='2026-12-13'))
     t = f('BET', 'RAC', 1, 1)
-    assert t.startswith('El Betis no pasa del empate ante el Racing (1-1) y se le complica la Champions')
+    assert t.startswith('El Betis no pasa del empate ante el Racing (1-1) y se le complica entrar en la Champions')
     assert 'El Racing respira un poco: su riesgo de descenso baja del 18 % al 14 %.' in t and len(t) <= 280
     t = f('RSO', 'GET', 1, 0)
     assert t.startswith('El Getafe') and 'ante la Real Sociedad (1-0)' in t and 'se le complica la permanencia' in t
@@ -361,4 +361,5 @@ def test_cronica_tono_segun_nivel():
          'changes': {'before': {'ATM': dict(title=0.002, top4=0.971, releg=0), 'VCF': dict(title=0, top4=0.0015, releg=0.071)}, 'deltas': []}}
     t = cronica.frase(d, dict(h='ATM', a='VCF', hg=2, ag=2, date='2026-12-13'))
     # con un 96 % de Champions, perder un punto no «complica» nada
-    assert 'aunque sigue con la Champions muy bien encarrilada' in t and 'complica' not in t
+    assert 'aunque sigue con la plaza de Champions muy bien encarrilada' in t and 'complica' not in t
+    assert 'pelea por la Champions' not in t and 'se clasifica en el 96 %' in t
