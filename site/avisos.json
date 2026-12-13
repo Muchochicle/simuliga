@@ -7,12 +7,17 @@
   "2026-12-12:MCF-BAR",
   "2026-12-12:BET-RAC",
   "2026-12-13:ATM-VCF",
-  "2026-12-13:DEP-ATH"
+  "2026-12-13:DEP-ATH",
+  "2026-12-13:RSO-GET"
  ],
  "publicados": [
   {
    "when": "2026-12-13T03:12:06+00:00",
    "text": "Final: Betis 1-1 Racing\n\n↓ Betis, Champions: 58,2 % → 49,9 %\n\nhttps://simuliga.es/quien-va-a-la-champions/"
+  },
+  {
+   "when": "2026-12-13T19:36:48+00:00",
+   "text": "El Getafe cae ante la Real Sociedad (2-0) y se le complica la permanencia: ahora baja en el 54 % de las temporadas simuladas, cuando antes del partido bajaba en el 49 %.\n\nhttps://simuliga.es/quien-baja-a-segunda/"
   }
  ]
 }
