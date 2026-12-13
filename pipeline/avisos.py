@@ -49,7 +49,8 @@ def compose(data, umbral, avisados):
     recientes = [r for r in nuevos if r['date'] >= desde]
     N = data['names']
     grandes = [d for d in ch.get('deltas', []) if abs(d['d']) >= umbral]
-    if len(recientes) < len(nuevos) or not grandes:  # con partidos viejos mezclados, los cambios no serían de hoy
+    arrastrados = ch.get('nuevos') is False  # cambios de una actualización anterior: no se avisa tarde
+    if len(recientes) < len(nuevos) or not grandes or arrastrados:  # con partidos viejos mezclados, los cambios no serían de hoy
         return None, nuevos
     # el resultado que explica los cambios primero; si acaban muchos a la vez, solo los que importan
     mov = {d['team'] for d in grandes}

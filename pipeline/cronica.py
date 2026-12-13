@@ -241,9 +241,18 @@ def main():
     path = os.path.join(SITE, 'cronicas.json')
     log = json.load(open(path)) if os.path.exists(path) else {'contados': [], 'publicados': []}
     hechos = set(log['contados'])
-    nuevos = [r for r in (data.get('changes') or {}).get('results', []) if key(r) not in hechos]
+    ch = data.get('changes') or {}
+    nuevos = [r for r in ch.get('results', []) if key(r) not in hechos]
     if not nuevos:
         print('No hay partidos nuevos que contar.'); return
+    if not ch.get('nuevos'):
+        # cambios arrastrados de una actualización anterior (los datos aún no traían el resultado nuevo,
+        # o es el repaso diario): no se publican tarde; se apuntan como contados
+        print('Los cambios no son de esta actualización: no se publica.')
+        if not a.dry_run:
+            log['contados'] = (log['contados'] + [key(r) for r in nuevos])[-600:]
+            json.dump(log, open(path, 'w'), ensure_ascii=False, indent=1)
+        return
     # solo partidos de ayer u hoy: con resultados viejos mezclados, los cambios no serían de ese partido
     desde = (dt.date.fromisoformat(data['generated'][:10]) - dt.timedelta(days=1)).isoformat()
     frescos = [r for r in nuevos if r['date'] >= desde]

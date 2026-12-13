@@ -339,3 +339,15 @@ def test_publicar_en_x():
     assert len(social.x_fit('\n'.join(['a' * 100] * 5))) <= 280 and len(social.x_fit('b' * 400)) == 280
     os.environ.pop('X_API_KEY', None)
     assert not social.red('x')  # sin claves no se publica en X
+
+
+def test_redes_no_cuentan_cambios_arrastrados():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import avisos
+    d = {'generated': '2026-12-13T15:04:00+00:00', 'names': {'BET': 'Betis', 'RAC': 'Racing'},
+         'changes': {'nuevos': False, 'results': [dict(h='BET', a='RAC', hg=1, ag=1, date='2026-12-12')],
+                     'deltas': [dict(team='BET', metric='top4', before=0.58, after=0.50, d=-0.08)]}}
+    t, n = avisos.compose(d, 0.05, set())
+    assert t is None and len(n) == 1  # se marca como avisado, sin publicar
+    d['changes']['nuevos'] = True
+    assert avisos.compose(d, 0.05, set())[0]

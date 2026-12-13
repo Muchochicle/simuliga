@@ -180,11 +180,13 @@ def main():
         changes = dict(since=since, results=[dict(h=tid(m['home']), a=tid(m['away']), hg=m['hg'], ag=m['ag'], date=m['date'])
                                              for m in sorted(new_matches, key=lambda m: m['date'])], deltas=deltas[:10],
                        # todos los equipos, para contar cada partido en redes (cronica.py)
-                       before={t: {m: round(before[t][m], 4) for m in METRICS} for t in now if t in before})
+                       before={t: {m: round(before[t][m], 4) for m in METRICS} for t in now if t in before},
+                       nuevos=bool(new_matches))  # ¿resultados incorporados en esta actualización? (cronica.py solo cuenta esos)
     if prev and not new_matches and not args.changes_since and (prev.get('changes') or {}).get('results'):
         # sin resultados nuevos (repaso diario o regeneración a mano): se mantienen los últimos cambios,
         # con el «después» al día, para que la web no se quede sin «Lo que cambió»
         changes = prev['changes']
+        changes['nuevos'] = False  # son los de antes: no se vuelven a contar en redes
         for d in changes.get('deltas', []):
             if d['team'] in now:
                 d['after'] = round(now[d['team']][d['metric']], 4); d['d'] = round(d['after'] - d['before'], 4)
