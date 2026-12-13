@@ -3,7 +3,8 @@
   "2026-12-12:BET-RAC",
   "2026-12-13:ATM-VCF",
   "2026-12-13:DEP-ATH",
-  "2026-12-13:RSO-GET"
+  "2026-12-13:RSO-GET",
+  "2026-12-13:RMA-OSA"
  ],
  "publicados": [
   {
@@ -17,6 +18,10 @@
   {
    "partido": "2026-12-13:RSO-GET",
    "texto": "El Getafe cae ante la Real Sociedad (2-0) y se le complica la permanencia: ahora baja en el 54 % de las temporadas simuladas, cuando antes del partido bajaba en el 49 %."
+  },
+  {
+   "partido": "2026-12-13:RMA-OSA",
+   "texto": "El Madrid golea al Osasuna (5-0), un resultado que apenas mueve sus opciones."
   }
  ]
 }
