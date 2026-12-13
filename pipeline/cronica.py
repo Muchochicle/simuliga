@@ -110,26 +110,57 @@ PRES = {'title': 'es campeón', 'top4': 'la alcanza', 'releg': 'baja'}
 IMP = {'title': 'lo era', 'top4': 'lo hacía', 'releg': 'bajaba'}
 
 
+def objetivo(m, x):
+    """Probabilidad de lo que el equipo quiere: título, Champions o salvarse (1 − descenso)."""
+    return 1 - x if m == 'releg' else x
+
+
+OBJ_PELEA = {'title': 'el título', 'top4': 'la Champions', 'releg': 'la permanencia'}
+ENCARRILADO = {'title': 'encarrilado', 'top4': 'encarrilada', 'releg': 'encarrilada'}
+
+
+def tono(m, b, a):
+    """(conector, frase) según cuánto cambia y desde qué nivel: con un 96 % de Champions, perder
+    un punto no es «se le complica», es «sigue con la Champions muy bien encarrilada»."""
+    g, d, P, o = bueno(m, b, a), abs(a - b), objetivo(m, a), OBJ_PELEA[m]
+    alto, bajo = P >= 0.85, P <= 0.15
+    bien = f'sigue con {o} muy bien {ENCARRILADO[m]}'
+    if d >= 0.10:
+        if g > 0:
+            return ' y ', 'toma aire en la pelea por no bajar' if m == 'releg' else f'da un gran paso hacia {o}'
+        return ' y ', 'se mete en un buen lío' if m == 'releg' else f've cómo se le escapa {o}'
+    if d >= 0.03:
+        if g > 0:
+            if m == 'releg':
+                return ' y ', 'se aleja del descenso'
+            return ' y ', (f'afianza {o}' if alto else f"se acerca {'al título' if m == 'title' else 'a la Champions'}")
+        if alto:
+            return ', aunque ', 'sigue lejos del descenso' if m == 'releg' else f'sigue con {o} bien {ENCARRILADO[m]}'
+        if bajo:
+            return ' y ', 'se hunde un poco más' if m == 'releg' else f"se aleja un poco más {'del título' if m == 'title' else 'de la Champions'}"
+        return ' y ', f'se le complica {o}'
+    # cambio pequeño (1-3 puntos)
+    if alto:
+        return (' y ' if g > 0 else ', aunque '), ('sigue lejos del descenso' if m == 'releg' else bien)
+    if bajo:
+        if g > 0:
+            return ' y ', f'gana algo de terreno, aunque {o} sigue lejos'
+        return ' y ', 'se hunde un poco más' if m == 'releg' else f"se aleja un poco más {'del título' if m == 'title' else 'de la Champions'}"
+    return ' y ', f"{'gana' if g > 0 else 'pierde'} algo de terreno en la pelea por {o}"
+
+
 def efecto(m, b, a, key):
-    """Lo que le pasa al equipo protagonista, para encadenar tras «y …»."""
-    g, big = bueno(m, b, a), abs(a - b) >= 0.10
+    """(conector, lo que le pasa al protagonista) para encadenar tras el resultado."""
     if a >= 0.995:
-        return {'title': 'ya es campeón en prácticamente todas las temporadas simuladas',
-                'top4': 'tiene la Champions prácticamente asegurada',
-                'releg': 'su descenso es casi seguro: baja en prácticamente todas las temporadas simuladas'}[m]
+        return ' y ', {'title': 'ya es campeón en prácticamente todas las temporadas simuladas',
+                       'top4': 'tiene la Champions prácticamente asegurada',
+                       'releg': 'su descenso es casi seguro: baja en prácticamente todas las temporadas simuladas'}[m]
     if a <= 0.005:
-        return {'title': 'se despide del título: ya casi no es campeón en ninguna temporada simulada',
-                'top4': 'se despide de la Champions: ya casi no la alcanza en ninguna temporada simulada',
-                'releg': 'deja atrás el descenso: ya casi no baja en ninguna temporada simulada'}[m]
-    if g > 0:
-        expr = {'title': ('da un gran paso hacia el título' if big else 'se acerca al título'),
-                'top4': ('da un gran paso hacia la Champions' if big else 'se acerca a la Champions'),
-                'releg': ('toma aire en la pelea por no bajar' if big else 'se aleja del descenso')}[m]
-    else:
-        expr = {'title': ('ve cómo se le escapa el título' if big else 'se aleja del título'),
-                'top4': ('ve cómo se le escapa la Champions' if big else 'se le complica la Champions'),
-                'releg': ('se mete en un buen lío' if big else 'se le complica la permanencia')}[m]
-    return expr + pick(key + m, [
+        return ' y ', {'title': 'se despide del título: ya casi no es campeón en ninguna temporada simulada',
+                       'top4': 'se despide de la Champions: ya casi no la alcanza en ninguna temporada simulada',
+                       'releg': 'deja atrás el descenso: ya casi no baja en ninguna temporada simulada'}[m]
+    con, expr = tono(m, b, a)
+    return con, expr + pick(key + m, [
         f': ahora {PRES[m]} {en(a, b)} de las temporadas simuladas, cuando antes del partido {IMP[m]} {en(b, a)}',
         f': {PRES[m]} {en(a, b)} de las temporadas simuladas (antes del partido, {en(b, a)})',
     ])
@@ -137,34 +168,38 @@ def efecto(m, b, a, key):
 
 def efecto_corto(m, b, a):
     """Variante corta del efecto, por si el texto no cabe."""
-    g = bueno(m, b, a)
     if a >= 0.995 or a <= 0.005:
         return efecto(m, b, a, '')
+    con, expr = tono(m, b, a)
     que = {'title': 'sus opciones de título', 'top4': 'sus opciones de Champions', 'releg': 'su riesgo de descenso'}[m]
-    verbo = 'suben' if a > b else 'bajan'
-    if m == 'releg':
-        verbo = 'sube' if a > b else 'baja'
-    return ('se acerca a su objetivo' if g > 0 else 'da un paso atrás') + f': {que} {verbo} {de_a(b, a)}'
+    verbo = ('sube' if a > b else 'baja') if m == 'releg' else ('suben' if a > b else 'bajan')
+    return con, f'{expr}: {que} {verbo} {de_a(b, a)}'
 
 
 def segunda(data, t, m, b, a):
-    """Una frase para el otro equipo."""
+    """Una frase para el otro equipo, con el mismo cuidado por el nivel."""
     T = cap(el(data, t))
-    g = bueno(m, b, a)
-    poco = ' un poco' if abs(a - b) < 0.05 else ''
+    g, d, P = bueno(m, b, a), abs(a - b), objetivo(m, a)
+    o = 'el título' if m == 'title' else 'la Champions'
     if m == 'releg':
         if a >= 0.995:
             return f'Para {el(data, t)} es casi una condena: baja en prácticamente todas las temporadas simuladas.'
         if a <= 0.005:
             return f'{T} deja atrás el descenso: ya casi no baja en ninguna temporada simulada.'
-        return (f'{T} respira{poco}: su riesgo de descenso baja {de_a(b, a)}.' if g > 0 else
-                f'Malas noticias para {el(data, t)}: su riesgo de descenso sube {de_a(b, a)}.')
-    que = 'el título' if m == 'title' else 'la Champions'
+        if g > 0:
+            return f"{T} respira{' un poco' if d < 0.05 else ''}: su riesgo de descenso baja {de_a(b, a)}."
+        if d < 0.03 and P >= 0.85:
+            return f'{T} apenas lo nota: su riesgo de descenso pasa {de_a(b, a)}.'
+        return f'Malas noticias para {el(data, t)}: su riesgo de descenso sube {de_a(b, a)}.'
     if a >= 0.995:
         return f'{T} es campeón en prácticamente todas las temporadas simuladas.' if m == 'title' else f'{T} tiene la Champions prácticamente asegurada.'
     if a <= 0.005:
-        return f'{T} se despide de {que}.'
-    return f"{T} {'gana' if g > 0 else 'pierde'} terreno en la pelea por {que}: {de_a(b, a)}."
+        return f'{T} se despide de {o}.'
+    if P >= 0.85 and d < 0.03:
+        return f'{T} sigue con {o} muy bien {ENCARRILADO[m]}: {de_a(b, a)}.'
+    if P <= 0.15 and g < 0:
+        return f"{T} se aleja un poco más {'del título' if m == 'title' else 'de la Champions'}: {de_a(b, a)}."
+    return f"{T} {'gana' if g > 0 else 'pierde'} terreno en la pelea por {o}: {de_a(b, a)}."
 
 
 def sentencia(data, t, v):
@@ -219,8 +254,10 @@ def frase(data, r, limite=LIMITE, vals=None):
     # protagonista: el equipo al que más le cambia
     (t, f), other = ((r['h'], fh), (r['a'], fa)) if (fh and (not fa or abs(fh[2] - fh[1]) >= abs(fa[2] - fa[1]))) else ((r['a'], fa), (r['h'], fh))
     m, b, a = f
-    s1 = resultado(data, r, t, bueno(m, b, a)) + ' y ' + efecto(m, b, a, key) + '.'
-    s1c = resultado(data, r, t, bueno(m, b, a)) + ' y ' + efecto_corto(m, b, a) + '.'
+    con, ef = efecto(m, b, a, key)
+    con2, ef2 = efecto_corto(m, b, a)
+    s1 = resultado(data, r, t, bueno(m, b, a)) + con + ef + '.'
+    s1c = resultado(data, r, t, bueno(m, b, a)) + con2 + ef2 + '.'
     s2 = segunda(data, other[0], *other[1]) if other[1] else sentencia(data, other[0], vals.get(other[0], {}))
     for txt in (f'{s1} {s2}'.strip(), f'{s1c} {s2}'.strip(), s1, s1c):
         if len(txt) <= limite:

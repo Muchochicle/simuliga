@@ -351,3 +351,14 @@ def test_redes_no_cuentan_cambios_arrastrados():
     assert t is None and len(n) == 1  # se marca como avisado, sin publicar
     d['changes']['nuevos'] = True
     assert avisos.compose(d, 0.05, set())[0]
+
+
+def test_cronica_tono_segun_nivel():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import cronica
+    d = {'names': {'ATM': 'Atlético', 'VCF': 'Valencia'},
+         'teams': [dict(id='ATM', title=0.001, top4=0.96, releg=0), dict(id='VCF', title=0, top4=0.001, releg=0.062)],
+         'changes': {'before': {'ATM': dict(title=0.002, top4=0.971, releg=0), 'VCF': dict(title=0, top4=0.0015, releg=0.071)}, 'deltas': []}}
+    t = cronica.frase(d, dict(h='ATM', a='VCF', hg=2, ag=2, date='2026-12-13'))
+    # con un 96 % de Champions, perder un punto no «complica» nada
+    assert 'aunque sigue con la Champions muy bien encarrilada' in t and 'complica' not in t
