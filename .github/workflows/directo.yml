@@ -63,7 +63,7 @@ jobs:
           python pipeline/build.py --source api ${{ inputs.forzar && '--force' || '' }}
           echo "ran=true" >> "$GITHUB_OUTPUT"
 
-      - name: Avisos al momento (si un resultado mueve mucho una probabilidad)
+      - name: Avisos en Telegram (si un resultado mueve mucho una probabilidad)
         if: steps.live.outputs.new_results == 'true' && steps.build.outputs.ran == 'true'
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -71,6 +71,17 @@ jobs:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
         run: python pipeline/avisos.py || true
+
+      - name: Crónica de cada partido en Bluesky y X
+        if: steps.live.outputs.new_results == 'true' && steps.build.outputs.ran == 'true'
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: python pipeline/cronica.py || true
 
       - name: SEO (dirección de la web, robots.txt, sitemap.xml, contador de visitas)
         env:

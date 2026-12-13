@@ -1,5 +1,5 @@
 # Publicación automática en redes (opcional). Solo publica si existen los secretos:
-# TELEGRAM_TOKEN y TELEGRAM_CHAT, o BSKY_HANDLE y BSKY_APP_PASSWORD.
+# TELEGRAM_TOKEN y TELEGRAM_CHAT, BSKY_HANDLE y BSKY_APP_PASSWORD, o los cuatro X_* de la app de X.
 # Lunes: cómo queda la Liga. Viernes: la jornada como una quiniela. La lanza el «Vigilante del
 # directo» (los horarios de GitHub no son fiables en repositorios nuevos). También a mano.
 name: Publicar en redes
@@ -13,7 +13,7 @@ on:
       redes:
         description: 'Dónde publicar'
         type: choice
-        options: [todas, telegram, bluesky]
+        options: [todas, telegram, bluesky, x]
         default: todas
 jobs:
   publicar:
@@ -33,6 +33,10 @@ jobs:
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
           REDES: ${{ inputs.redes || 'todas' }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           BREVO_LIST_ID: ${{ vars.BREVO_LIST_ID }}
