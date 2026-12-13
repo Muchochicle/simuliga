@@ -276,6 +276,18 @@ def frase(data, r, limite=LIMITE, vals=None):
     return s1c[:limite - 1].rstrip() + '…'
 
 
+TEMA = {'title': 'quien-gana-la-liga/', 'top4': 'quien-va-a-la-champions/', 'releg': 'quien-baja-a-segunda/'}
+
+
+def enlace(data, r, vals=None):
+    """Página a la que enlaza la crónica: la de la pregunta que protagoniza el partido. Su imagen de vista
+    previa enseña las cifras de ahora; la de /partido/ enseñaba los pronósticos de antes de jugarse y no cuadraba."""
+    vals = vals if vals is not None else valores(data)
+    fh, fa = foco(vals.get(r['h'], {})), foco(vals.get(r['a'], {}))
+    f = max([x for x in (fh, fa) if x], key=lambda x: abs(x[2] - x[1]), default=None)
+    return TEMA[f[0]] if f else ''
+
+
 def key(r):
     return f"{r['date']}:{r['h']}-{r['a']}"
 
@@ -306,11 +318,11 @@ def main():
     frescos = [r for r in nuevos if r['date'] >= desde]
     if len(frescos) < len(nuevos):
         frescos = []
-    url = (os.environ.get('SITE_URL') or '').rstrip('/')
-    url = url + '/partido/' if url else ''
+    base = (os.environ.get('SITE_URL') or '').rstrip('/')
     vals = valores(data)
     for r in frescos:
         txt = frase(data, r, vals=vals)
+        url = f'{base}/{enlace(data, r, vals)}' if base else ''
         bsky = txt + (f'\n\n{url}' if url and len(txt) + len(url) + 2 <= 300 else '')
         print(f'— {key(r)}\n{txt}')
         if a.dry_run:

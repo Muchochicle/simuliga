@@ -363,3 +363,13 @@ def test_cronica_tono_segun_nivel():
     # con un 96 % de Champions, perder un punto no «complica» nada
     assert 'aunque sigue con la plaza de Champions muy bien encarrilada' in t and 'complica' not in t
     assert 'pelea por la Champions' not in t and 'se clasifica en el 96 %' in t
+
+
+def test_cronica_enlaza_a_su_pregunta():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import cronica
+    d = {'names': {'RSO': 'Real Sociedad', 'GET': 'Getafe'},
+         'teams': [dict(id='RSO', title=0, top4=0.01, releg=0.01), dict(id='GET', title=0, top4=0, releg=0.54)],
+         'changes': {'before': {'RSO': dict(title=0, top4=0.01, releg=0.01), 'GET': dict(title=0, top4=0, releg=0.49)}, 'deltas': []}}
+    # la imagen de /partido/ enseña pronósticos de antes del partido: se enlaza a la pregunta del protagonista
+    assert cronica.enlace(d, dict(h='RSO', a='GET', hg=2, ag=0, date='2026-12-13')) == 'quien-baja-a-segunda/'
