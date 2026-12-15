@@ -202,6 +202,23 @@ def test_cuantos_puntos_hacen_falta():
         assert v and all(b >= a - 0.05 for a, b in zip(v, v[1:])) and all(0.01 <= x <= 0.99 for x in v)
 
 
+def test_resultado_que_la_api_vuelve_a_dar_como_no_terminado():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import datetime as dt
+    import build
+    now = dt.datetime(2026, 12, 15, 11, 0, tzinfo=dt.timezone.utc)
+    ids = {v: k for k, v in build.ABBR.items()}
+    m = lambda h, a, utc, st: dict(home=ids[h], away=ids[a], utc=utc, date=utc[:10], status=st)
+    pending = [m('ESP', 'RCC', '2026-12-14T20:00:00Z', 'TIMED'),     # ya jugado y simulado: se conserva
+               m('SEV', 'RAC', '2026-12-19T13:00:00Z', 'TIMED'),     # futuro: sigue pendiente
+               m('GET', 'LEV', '2026-12-14T19:00:00Z', 'POSTPONED')]  # aplazado: sigue pendiente
+    prev = [dict(h='ESP', a='RCC', hg=1, ag=1), dict(h='GET', a='LEV', hg=0, ag=0)]
+    played, rest, kept = build.keep_known_results([], pending, prev, now)
+    assert [(build.tid(x['home']), build.tid(x['away']), x['hg'], x['ag']) for x in kept] == [('ESP', 'RCC', 1, 1)]
+    assert played == kept and len(rest) == 2
+    assert build.keep_known_results([], pending, prev, dt.datetime(2026, 12, 14, 21, 0, tzinfo=dt.timezone.utc))[2] == []  # recién empezado: no
+
+
 def test_posts_de_miercoles_y_jueves():
     sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
     import datetime as dt

@@ -49,6 +49,24 @@ def summarize(ids, r):
     return {t: dict(title=float(d[i, 0]), top4=float(d[i, :4].sum()), releg=float(d[i, 17:].sum())) for i, t in enumerate(ids)}
 
 
+def keep_known_results(played, pending, prev_played, now_utc, hours=3):
+    """football-data.org a veces vuelve a dar como no terminado (o sin marcador) un partido que ya habíamos
+    simulado, aunque su clasificación oficial ya lo cuenta, y entonces no se publica nada. Si un partido así
+    empezó hace más de `hours` horas y no está aplazado, se conserva el resultado que ya teníamos. La
+    comparación con la clasificación oficial sigue decidiendo si se publica. Devuelve (jugados, pendientes, conservados)."""
+    known = {(p['h'], p['a']): (p['hg'], p['ag']) for p in prev_played or []}
+    have = {(tid(m['home']), tid(m['away'])) for m in played}
+    keep, rest = [], []
+    for m in pending:
+        k = (tid(m['home']), tid(m['away']))
+        old = bool(m.get('utc')) and dt.datetime.fromisoformat(m['utc'].replace('Z', '+00:00')) < now_utc - dt.timedelta(hours=hours)
+        if k in known and k not in have and old and m.get('status') not in ('POSTPONED', 'SUSPENDED', 'CANCELLED'):
+            keep.append({**m, 'status': 'FINISHED', 'hg': known[k][0], 'ag': known[k][1]})
+        else:
+            rest.append(m)
+    return played + keep, rest, keep
+
+
 def umbrales(cuts, minimo=200):
     """¿Cuántos puntos hacen falta? Para cada total de puntos finales con suficientes casos, en qué parte de
     las temporadas simuladas se salva el equipo que los saca (no acaba en los tres últimos) y en cuál entra en
@@ -114,6 +132,13 @@ def main():
         played, pending, official = sources.current_season_api(SEASON_YEAR, token)
     else:
         played, pending, official = sources.current_season_local()
+    out_path = os.path.join(SITE, 'data.json')
+    prev = json.load(open(out_path)) if os.path.exists(out_path) else None
+    kept = []
+    if args.source == 'api':
+        played, pending, kept = keep_known_results(played, pending, (prev or {}).get('played'), dt.datetime.now(dt.timezone.utc))
+    for m in kept:
+        print(f"La API da {m['home']} – {m['away']} como no terminado; conservo el {m['hg']}-{m['ag']} que ya teníamos")
     try:
         sources.check_against_official(played, official)
     except sources.Mismatch as e:  # p. ej. la clasificación oficial aún no recoge el último partido
@@ -124,8 +149,6 @@ def main():
         m['hxg'], m['axg'] = xg.get((m['home'], m['away']), (None, None))
 
     h = hashlib.sha1(json.dumps(sorted((m['home'], m['away'], m['hg'], m['ag'], m['hxg'] is not None) for m in played)).encode()).hexdigest()[:12]
-    out_path = os.path.join(SITE, 'data.json')
-    prev = json.load(open(out_path)) if os.path.exists(out_path) else None
     if not args.force and prev and prev.get('played_hash') == h and 'umbrales' in prev:
         print('Sin resultados nuevos; no hago nada.'); return  # (si falta algún dato nuevo de data.json, se recalcula)
 
