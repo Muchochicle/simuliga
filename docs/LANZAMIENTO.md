@@ -11,7 +11,7 @@ Textos listos para copiar. Las cifras son las del 8 de diciembre: antes de publi
 > LaLiga en directo: simulamos la temporada 100.000 veces y recalculamos tras cada partido. Probabilidades de título, Champions y descenso.
 
 **Descripción del canal de Telegram**:
-> Avisos de Simuliga: cuando un resultado cambia mucho las probabilidades de título, Champions o descenso, te llega aquí al momento. Lunes: cómo queda la Liga. Viernes: la jornada.
+> Avisos de Simuliga: cuando un resultado cambia mucho las probabilidades de título, Champions o descenso, te llega aquí al momento. Martes: cómo queda la Liga. Viernes: la jornada.
 
 ## Publicación de lanzamiento
 
@@ -86,7 +86,7 @@ Lo que ya trabaja solo: la web enseña un botón «Avisos al momento en Telegram
 Lo que publica el canal sin que hagas nada:
 - **Al momento**, cuando un resultado mueve 5 puntos o más una probabilidad de título, Champions o descenso.
 - **Los días con partido**, hacia las 11:00, «Hoy en LaLiga»: horarios, 1X2 de cada partido y lo que más está en juego.
-- **Lunes**: cómo queda la Liga (título y descenso). **Viernes**: la previa de la jornada.
+- **Martes**: cómo queda la Liga (título y descenso). **Miércoles**: los puntos que hacen falta o el equipo de la semana, alternos. **Jueves**: el partido clave. **Viernes**: la previa de la jornada.
 
 ### Mensaje fijado del canal (publícalo y fíjalo)
 
@@ -95,7 +95,7 @@ Lo que publica el canal sin que hagas nada:
 > Simulamos lo que queda de LaLiga 100.000 veces y lo recalculamos tras cada partido. Aquí te llega:
 > • Un aviso cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.
 > • Los días de partido, a media mañana, las probabilidades de cada encuentro.
-> • Los lunes, cómo queda la Liga; los viernes, la previa de la jornada.
+> • Los martes, cómo queda la Liga; los viernes, la previa de la jornada.
 >
 > Todo con su porqué en la web: simuliga.es
 > Son probabilidades, no recomendaciones de apuesta.

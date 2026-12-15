@@ -7,9 +7,11 @@ Corre dentro de GitHub Actions hasta ~5,5 horas y, al acabar, el flujo se relanz
 - Si cambia algo (empieza un partido, hay gol, acaba), lanza «Simuliga en directo», que
   recalcula si hace falta y publica la web. Durante el partido, como mucho cada 5 minutos.
 - Una vez al día (05:30 UTC) lanza el repaso completo.
-- Lunes 08:07 UTC (cómo queda la Liga), lunes 08:37 UTC (newsletter) y viernes 09:07 UTC (la jornada) lanza «Publicar en redes»;
-  los demás días con partido, a las 10:07 UTC, el texto «Hoy en LaLiga».
-  Antes mira si ya se publicó en las últimas horas, para no repetir aunque se crucen dos turnos.
+- Martes 08:07 UTC (cómo queda la Liga; el lunes suele haber partido), martes 08:37 UTC (newsletter) y
+  viernes 09:07 UTC (la jornada) lanza «Publicar en redes». A las 10:07 UTC: los días con partido (menos
+  el viernes), el texto «Hoy en LaLiga»; el miércoles sin partido, una semana «¿Cuántos puntos hacen falta?»
+  y la siguiente «El equipo de la semana», y el jueves sin partido, «El partido clave» (el que más se juega).
+  Antes mira si ya se publicó (las semanales, en los últimos 3 días), para no repetir aunque se crucen dos turnos.
 Coste: 1 llamada a la API por consulta (el plan gratuito admite 10 por minuto).
 
 Uso: python pipeline/vigilante.py [--max-minutes 330] [--once]
@@ -30,10 +32,16 @@ BEFORE, AFTER = 10, 150  # ventana de partido: de 10 min antes a 150 min despué
 LATE = 6 * 60            # con el plan gratuito los datos llegan con retraso: si ya debería haber
                          # empezado y la API aún no lo dice, sigue mirando hasta 6 h después del inicio
 DAILY = dt.time(5, 30)   # repaso diario (UTC)
-POSTS = [(0, dt.time(8, 7), ['titulo', 'descenso']), (0, dt.time(8, 37), ['newsletter']),  # (día de la semana, hora UTC, imágenes)
-         (4, dt.time(9, 7), ['jornada']),
-         ('partido', dt.time(10, 7), ['hoy'])]  # cualquier día con partido salvo el viernes (ya va la jornada)
+# (día de la semana: 0 = lunes; hora UTC; publicaciones; cuándo). «cuándo»: None = siempre ese día;
+# 'sin partido' = solo si ese día no hay partido. 'partido' = cualquier día con partido salvo el viernes.
+POSTS = [(1, dt.time(8, 7), ['titulo', 'descenso'], None),   # martes: cómo queda la Liga (el lunes suele haber partido)
+         (1, dt.time(8, 37), ['newsletter'], None),
+         (2, dt.time(10, 7), ['miercoles'], 'sin partido'),   # miércoles: puntos para salvarse o equipo de la semana, alternos
+         (3, dt.time(10, 7), ['clave'], 'sin partido'),       # jueves: el partido clave
+         (4, dt.time(9, 7), ['jornada'], None),               # viernes: la jornada (sustituye a «Hoy en LaLiga»)
+         ('partido', dt.time(10, 7), ['hoy'], None)]
 POST_WINDOW = dt.timedelta(hours=3)  # si el vigilante llega tarde, aún publica dentro de este margen
+SEMANAL_H = 72  # una publicación semanal no se repite si ya salió en los últimos 3 días
 
 
 def kickoff(m):
@@ -102,11 +110,15 @@ def matches_today(matches, now):
 
 
 def due_posts(now, hay_partido=False):
-    """Publicaciones que tocaría lanzar ahora (dentro del margen tras su hora), o []."""
+    """Publicaciones que tocaría lanzar ahora (dentro del margen tras su hora), o [].
+    hay_partido: True o False si se sabe si hoy hay partido; None si no se sabe (la API no responde):
+    entonces no sale nada que dependa de ello."""
     out = []
-    for wd, t, imgs in POSTS:
+    for wd, t, imgs, cuando in POSTS:
         at = dt.datetime.combine(now.date(), t, tzinfo=dt.timezone.utc)
-        ok = (hay_partido and now.weekday() != 4) if wd == 'partido' else now.weekday() == wd
+        ok = (hay_partido is True and now.weekday() != 4) if wd == 'partido' else now.weekday() == wd
+        if cuando == 'sin partido':
+            ok = ok and hay_partido is False
         if ok and at <= now < at + POST_WINDOW:
             out += imgs
     return out
@@ -114,7 +126,7 @@ def due_posts(now, hay_partido=False):
 
 def next_post(now):
     cands = []
-    for wd, t, _ in POSTS:
+    for wd, t, *_ in POSTS:
         days = 0 if wd == 'partido' else (wd - now.weekday()) % 7
         at = dt.datetime.combine(now.date() + dt.timedelta(days=days), t, tzinfo=dt.timezone.utc)
         if at <= now:
@@ -123,13 +135,15 @@ def next_post(now):
     return min(cands)
 
 
-def recently_posted(img, hours=4):
+def recently_posted(img, hours=None):
     """¿Se publicó ya esta imagen hace poco? Lo pregunta a GitHub (el nombre de cada ejecución lleva
-    la imagen), así vale aunque se crucen dos turnos del vigilante."""
+    la imagen), así vale aunque se crucen dos turnos del vigilante. «Hoy en LaLiga» mira las últimas
+    4 horas; las semanales, los últimos 3 días."""
+    hours = hours or (4 if img == 'hoy' else SEMANAL_H)
     repo = os.environ.get('GITHUB_REPOSITORY')
     if not repo:
         return False
-    r = subprocess.run(['gh', 'run', 'list', '--repo', repo, '--workflow', 'redes.yml', '--limit', '10', '--json', 'createdAt,displayTitle'],
+    r = subprocess.run(['gh', 'run', 'list', '--repo', repo, '--workflow', 'redes.yml', '--limit', '30', '--json', 'createdAt,displayTitle'],
                        capture_output=True, text=True)
     if r.returncode != 0:
         return True  # ante la duda, no publicar dos veces
@@ -181,7 +195,8 @@ def main():
             nw = next_window(matches, now)
             estado = 'partido en curso o a punto' if in_window(near, now) else 'sin partidos ahora'
             print(f"{now:%H:%M} · {estado}" + (f" · próxima ventana: {nw:%d/%m %H:%M} UTC" if nw else ''), flush=True)
-        imgs = [i for i in due_posts(now, matches is not None and matches_today(matches, now)) if not recently_posted(i)]
+        hay = None if matches is None else matches_today(matches, now)
+        imgs = [i for i in due_posts(now, hay) if not recently_posted(i)]
         if imgs:
             repo = os.environ.get('GITHUB_REPOSITORY')
             for img in imgs:

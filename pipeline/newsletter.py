@@ -7,7 +7,7 @@ Necesita (en GitHub: secreto BREVO_API_KEY y variables BREVO_LIST_ID y BREVO_SEN
   BREVO_SENDER_EMAIL   remitente verificado en Brevo (p. ej. hola@simuliga.es)
   BREVO_SENDER_NAME    opcional, «Simuliga» por defecto
   SITE_URL             dirección de la web
-Sin ellos no envía nada. Lo lanza el vigilante los lunes por la mañana (vía «Publicar en redes»).
+Sin ellos no envía nada. Lo lanza el vigilante los martes por la mañana, vía «Publicar en redes» (el lunes suele haber partido).
 
 Uso: python pipeline/newsletter.py --dry-run [salida.html]   (genera el correo sin enviarlo)
      python pipeline/newsletter.py                           (lo envía)

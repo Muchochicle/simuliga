@@ -38,7 +38,7 @@ nl = (os.environ.get('NEWSLETTER_URL') or '').strip()
 TAG = ('<!--visitas--><script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
        f"data-cf-beacon='{{\"token\": \"{beacon}\"}}'></script>") if re.fullmatch(r'[0-9a-f]{20,64}', beacon) else ''
 BOX = (f'<p class="nlbox" style="margin-top:12px;padding:12px 14px;background:light-dark(#EEF2F8,#17244A);border-radius:12px;font-size:15px">'
-       f'<a href="{nl}" rel="noopener" style="font-weight:600">El resumen de LaLiga, cada lunes por correo</a>: '
+       f'<a href="{nl}" rel="noopener" style="font-weight:600">El resumen de LaLiga, cada martes por correo</a>: '
        'cómo queda todo tras la jornada, lo que más ha cambiado y lo que viene. Gratis y te das de baja cuando quieras. '
        f'<a href="{url}privacidad/" style="font-size:13px">Privacidad</a></p>') if nl.startswith('https://') else ''
 n = 0

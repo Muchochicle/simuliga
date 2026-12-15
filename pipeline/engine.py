@@ -266,6 +266,8 @@ def simulate_season(teams, played, remaining, matrices, n_sims=100_000, chunk=10
     pts_sum = np.zeros(T); pts_all = []
     # para el gráfico de "puntos finales" guardamos histogramas
     pts_hist = np.zeros((T, 115), np.int64)
+    # para «¿cuántos puntos hacen falta?»: por puntos finales, temporadas-equipo en total, salvadas y en Champions
+    cut_n = np.zeros(115, np.int64); cut_safe = np.zeros(115, np.int64); cut_top4 = np.zeros(115, np.int64)
     done = 0
     while done < n_sims:
         N = min(chunk, n_sims - done)
@@ -296,8 +298,13 @@ def simulate_season(teams, played, remaining, matrices, n_sims=100_000, chunk=10
         for t in range(T):
             pos_count[t] += np.bincount(pos[:, t], minlength=T)
             pts_hist[t] += np.bincount(np.minimum(pts[:, t], 114), minlength=115)
+        pc = np.minimum(pts, 114)
+        cut_n += np.bincount(pc.ravel(), minlength=115)
+        cut_safe += np.bincount(pc[pos < T - 3], minlength=115)   # se salva: no acaba en los tres últimos
+        cut_top4 += np.bincount(pc[pos < 4], minlength=115)       # plaza de Champions: entre los cuatro primeros
         pts_sum += pts.sum(0)
         done += N
     dist = pos_count / n_sims
     return dict(teams=teams, pos_dist=dist, exp_pts=pts_sum / n_sims, pts_hist=pts_hist / n_sims,
+                cuts=dict(n=cut_n, safe=cut_safe, top4=cut_top4),
                 base_pts=base_pts, base_gf=base_gf, base_ga=base_ga, base_h2hp=base_h2hp, base_h2hg=base_h2hg)

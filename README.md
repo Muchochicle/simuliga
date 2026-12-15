@@ -30,9 +30,9 @@ pipeline/share.py      Imágenes y textos para redes -> site/share/ (lo llama bu
 pipeline/pages.py      Páginas estáticas por equipo -> site/equipo/ (lo llama build.py)
 pipeline/partidos.py   Páginas estáticas por partido -> site/partido/ (lo llama build.py)
 pipeline/temas.py      Páginas «¿Quién gana / va a la Champions / baja?» -> site/quien-*/ (lo llama build.py)
-pipeline/newsletter.py Correo semanal con Brevo (lo lanza el vigilante los lunes)
+pipeline/newsletter.py Correo semanal con Brevo (lo lanza el vigilante los martes)
 pipeline/ledger.py     Registro de pronósticos; --backfill reconstruye los partidos ya jugados
-pipeline/social.py     Publica una imagen o la previa del día en Telegram, Bluesky y/o X (si hay secretos)
+pipeline/social.py     Publica una imagen o un texto (la previa del día, el miércoles y el jueves) en Telegram, Bluesky y/o X (si hay secretos)
 pipeline/cronica.py    Tras cada partido, en Bluesky y X: el resultado y lo que cambia para los dos equipos
 pipeline/avisos.py     Aviso en Telegram cuando un resultado mueve mucho una probabilidad
 pipeline/vigilante.py  Hace de reloj: mira los partidos cada 3 minutos y lanza el directo cuando cambia algo
@@ -49,7 +49,7 @@ site/index.html        La web (sin dependencias)
 site/sim.js            El mismo motor en JavaScript (¿Y si…? y demo del directo)
 .github/workflows/directo.yml   La automatización
 .github/workflows/pruebas.yml   Ejecuta las pruebas cada vez que cambia el código
-.github/workflows/redes.yml     Publica en redes los lunes (cómo queda la Liga) y los viernes (la jornada)
+.github/workflows/redes.yml     Publica en redes lo que le pide el vigilante (calendario semanal más abajo)
 .github/workflows/vigilante.yml Vigilante del directo: corre ~5,5 h, se relanza solo y lanza «Simuliga en directo» cuando hace falta
 ```
 
@@ -101,7 +101,20 @@ El tono depende de cuánto cambia la cifra y desde qué nivel (con un 96 % de pl
 
 En Telegram solo se avisa, con el mismo texto, de los partidos que mueven 5 puntos o más una probabilidad (ganar la Liga, entrar en la Champions o descender).
 
-Para probar sin publicar: `python pipeline/social.py titulo --dry-run`, `python pipeline/cronica.py --dry-run` y `python pipeline/avisos.py --dry-run`.
+Calendario semanal (lo lanza el vigilante; hora UTC, en Madrid es una más en invierno):
+
+| Día | Qué sale | Dónde |
+|---|---|---|
+| Martes, 08:07 | Cómo queda la Liga (imágenes del título y del descenso) | Telegram y Bluesky |
+| Martes, 08:37 | Newsletter | Correo (Brevo) |
+| Miércoles sin partido, 10:07 | Una semana «¿Cuántos puntos hacen falta para salvarse?» y la siguiente «El equipo de la semana» (los 20, por orden alfabético) | Telegram y Bluesky |
+| Jueves sin partido, 10:07 | «El partido clave»: el que más se juega en los 5 días siguientes | Telegram y Bluesky |
+| Viernes, 09:07 | La jornada (imagen) | Telegram y Bluesky |
+| Días con partido (menos el viernes), 10:07 | «Hoy en LaLiga» | Telegram y Bluesky |
+
+Los textos de Bluesky caben en X (280 caracteres, el enlace cuenta 23) para copiarlos tal cual; Telegram lleva una versión más larga.
+
+Para probar sin publicar: `python pipeline/social.py titulo --dry-run` (o `hoy`, `puntos`, `equipo`, `clave`), `python pipeline/cronica.py --dry-run` y `python pipeline/avisos.py --dry-run`.
 
 ## Contador de visitas y newsletter (opcional)
 
@@ -110,13 +123,13 @@ Se activan solos al rellenar estas **variables** del repositorio (Settings → S
 | Nombre | Tipo | Qué es |
 |---|---|---|
 | `CF_BEACON` | variable | Código del contador de Cloudflare Web Analytics (gratis, sin cookies). Se añade a todas las páginas. |
-| `NEWSLETTER_URL` | variable | Página de alta de la newsletter (formulario de Brevo). Pone una caja «El resumen de LaLiga, cada lunes por correo» junto a la de Telegram. |
+| `NEWSLETTER_URL` | variable | Página de alta de la newsletter (formulario de Brevo). Pone una caja «El resumen de LaLiga, cada martes por correo» junto a la de Telegram. |
 | `BREVO_LIST_ID` | variable | Número de la lista de suscriptores en Brevo. |
 | `BREVO_SENDER_EMAIL` | variable | Remitente verificado en Brevo (por ejemplo `hola@simuliga.es`). |
 | `RESPONSABLE` | variable | Nombre del responsable que aparece en la página de privacidad (si no está, pone «El editor de Simuliga»). |
 | `BREVO_API_KEY` | secreto | Clave de la API de Brevo. |
 
-La newsletter (`pipeline/newsletter.py`) sale los lunes a las 08:37 UTC: cómo queda la Liga, lo que más ha cambiado en 7 días, los resultados de la semana con lo que decía el modelo y los partidos que vienen. Para verla sin enviarla: `python pipeline/newsletter.py --dry-run correo.html`.
+La newsletter (`pipeline/newsletter.py`) sale los martes a las 08:37 UTC (el lunes suele haber partido): cómo queda la Liga, lo que más ha cambiado en 7 días, los resultados de la semana con lo que decía el modelo y los partidos que vienen. Para verla sin enviarla: `python pipeline/newsletter.py --dry-run correo.html`.
 
 ## Cómo funciona el directo
 

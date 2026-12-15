@@ -16,7 +16,7 @@
 - **Difusión**: enlaces para compartir escenarios, widget incrustable, publicación automática en Telegram y Bluesky (opcional) y avisos al momento cuando un resultado mueve 5 puntos o más una probabilidad.
 - **Directo al minuto** (opcional): servicio gratuito en Cloudflare Workers ya escrito y probado (`worker/`); la web lo usa durante los partidos y, si falla, vuelve a lo de GitHub.
 - **Legal y privacidad**: página de privacidad publicada (`/privacidad/`, la genera `pages.py`); borradores de aviso legal y cookies en `docs/legal/`. La web no usa cookies; el contador de visitas (Cloudflare Web Analytics) no guarda nada en el dispositivo.
-- **Dominio propio**: simuliga.es (DonDominio), con GitHub Pages detrás. Newsletter semanal con Brevo (lunes 08:37 UTC) y remitente hola@simuliga.es.
+- **Dominio propio**: simuliga.es (DonDominio), con GitHub Pages detrás. Newsletter semanal con Brevo (martes 08:37 UTC) y remitente hola@simuliga.es.
 - **En marcha desde el 10 de diciembre**: web pública en GitHub Pages, datos de football-data.org (plan gratuito: los marcadores llegan con retraso), «Vigilante del directo» que hace de reloj, Google Search Console con el sitemap enviado, canal de Telegram @simuliga con bot que publica solo y cuenta de Bluesky @simuliga.bsky.social con la presentación fijada.
 - **Páginas para buscadores por pregunta**: «¿Quién gana la Liga?», «¿Quién va a la Champions?» y «¿Quién baja a Segunda?», con la cifra del día, la evolución y preguntas frecuentes. Las publicaciones en redes y los avisos enlazan a la página de su tema.
 
@@ -33,8 +33,9 @@ La web es el producto; las redes llevan a la gente hasta ella. Calendario semana
 
 | Día | Qué publicar | Material |
 |---|---|---|
-| Lunes | Cómo ha quedado la Liga tras la jornada y quién se ha movido más | `share/titulo.png`, `descenso.png`, resumen |
-| Miércoles | Un tema fijo: un equipo concreto, el calendario más difícil o «¿y si…?» | Página del equipo, simulador |
+| Martes | Cómo ha quedado la Liga tras la jornada y quién se ha movido más | `share/titulo.png`, `descenso.png`, resumen |
+| Miércoles | Alternos: «¿Cuántos puntos hacen falta para salvarse?» y «El equipo de la semana» (sale solo si no hay partido) | Texto automático (`social.py miercoles`) |
+| Jueves | El partido clave: el que más se juega en los próximos días (sale solo si no hay partido) | Texto automático (`social.py clave`) |
 | Viernes | La jornada como una quiniela y el partido con más en juego | `share/jornada.png` y su texto |
 | Partidos grandes | Directo: «si acaba así, el Barça se queda en el 95 %» | Captura de la jornada en directo |
 

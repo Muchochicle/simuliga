@@ -49,6 +49,17 @@ def summarize(ids, r):
     return {t: dict(title=float(d[i, 0]), top4=float(d[i, :4].sum()), releg=float(d[i, 17:].sum())) for i, t in enumerate(ids)}
 
 
+def umbrales(cuts, minimo=200):
+    """¿Cuántos puntos hacen falta? Para cada total de puntos finales con suficientes casos, en qué parte de
+    las temporadas simuladas se salva el equipo que los saca (no acaba en los tres últimos) y en cuál entra en
+    Champions (cuatro primeros). Solo la zona en la que se decide algo (entre el 1 % y el 99 %)."""
+    out = {}
+    for k in ('safe', 'top4'):
+        rows = [[p, round(float(cuts[k][p] / cuts['n'][p]), 4)] for p in range(len(cuts['n'])) if cuts['n'][p] >= minimo]
+        out['salvarse' if k == 'safe' else 'champions'] = [r for r in rows if 0.01 <= r[1] <= 0.99]
+    return out
+
+
 def run_state(hist, played, pending, as_of, n_sims, seed):
     """Ajusta el modelo con lo sabido hasta `as_of` y simula. Devuelve todo lo necesario."""
     season_start = min(m['date'] for m in played) if played else as_of
@@ -115,8 +126,8 @@ def main():
     h = hashlib.sha1(json.dumps(sorted((m['home'], m['away'], m['hg'], m['ag'], m['hxg'] is not None) for m in played)).encode()).hexdigest()[:12]
     out_path = os.path.join(SITE, 'data.json')
     prev = json.load(open(out_path)) if os.path.exists(out_path) else None
-    if not args.force and prev and prev.get('played_hash') == h:
-        print('Sin resultados nuevos; no hago nada.'); return
+    if not args.force and prev and prev.get('played_hash') == h and 'umbrales' in prev:
+        print('Sin resultados nuevos; no hago nada.'); return  # (si falta algún dato nuevo de data.json, se recalcula)
 
     hist = sources.history_xg(PAST)
     st = run_state(hist, played, pending, args.as_of, N_SIMS, 2026)
@@ -243,7 +254,7 @@ def main():
                            mu=round(model.mu, 4), home=round(model.home, 4), rho=round(model.rho, 4),
                            promoted=[tid(c) for c in getattr(model, 'promoted', [])], fit_matches=st['fit_n'],
                            xg_current=sum(1 for m in played if m.get('hxg') is not None)),
-                teams=teams, fixtures=fixtures, stakes=stk, changes=changes,
+                teams=teams, fixtures=fixtures, stakes=stk, changes=changes, umbrales=umbrales(res['cuts']),
                 played=[dict(h=a, a=b, hg=c, ag=d) for a, b, c, d in P],
                 backtest=json.load(open(bt_path)) if os.path.exists(bt_path) else None,
                 ledger=ledger.summary(rows, {t['id']: t['name'] for t in teams}),

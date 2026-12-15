@@ -168,18 +168,76 @@ def test_vigilante_publicaciones_semanales():
     import datetime as dt
     import vigilante as v
     U = dt.timezone.utc
-    assert v.due_posts(dt.datetime(2026, 12, 14, 8, 10, tzinfo=U)) == ['titulo', 'descenso']   # lunes
-    assert v.due_posts(dt.datetime(2026, 12, 14, 8, 40, tzinfo=U)) == ['titulo', 'descenso', 'newsletter']  # y la newsletter
+    assert v.due_posts(dt.datetime(2026, 12, 15, 8, 10, tzinfo=U)) == ['titulo', 'descenso']   # martes (el lunes suele haber partido)
+    assert v.due_posts(dt.datetime(2026, 12, 15, 8, 40, tzinfo=U)) == ['titulo', 'descenso', 'newsletter']  # y la newsletter
+    assert v.due_posts(dt.datetime(2026, 12, 14, 8, 40, tzinfo=U)) == []                       # el lunes ya no
+    assert v.due_posts(dt.datetime(2026, 12, 14, 10, 30, tzinfo=U), True) == ['hoy']            # lunes con partido
     assert v.due_posts(dt.datetime(2026, 12, 13, 10, 30, tzinfo=U), True) == ['hoy']            # domingo con partidos
     assert v.due_posts(dt.datetime(2026, 12, 11, 10, 30, tzinfo=U), True) == ['jornada']        # viernes: ya va la jornada
-    assert v.due_posts(dt.datetime(2026, 12, 10, 10, 30, tzinfo=U), False) == []                # jueves sin partidos
-    assert v.due_posts(dt.datetime(2026, 12, 14, 12, 0, tzinfo=U)) == []                       # lunes, ya pasado el margen
+    assert v.due_posts(dt.datetime(2026, 12, 16, 10, 30, tzinfo=U), False) == ['miercoles']     # miércoles sin partido
+    assert v.due_posts(dt.datetime(2026, 12, 16, 10, 30, tzinfo=U), True) == ['hoy']            # miércoles con partido
+    assert v.due_posts(dt.datetime(2026, 12, 10, 10, 30, tzinfo=U), False) == ['clave']         # jueves sin partido
+    assert v.due_posts(dt.datetime(2026, 12, 10, 10, 30, tzinfo=U), None) == []                 # sin saber si hay partido, nada
+    assert v.due_posts(dt.datetime(2026, 12, 10, 9, 30, tzinfo=U), False) == []                # jueves, aún no es la hora
+    assert v.due_posts(dt.datetime(2026, 12, 15, 12, 0, tzinfo=U)) == []                       # martes, ya pasado el margen
     assert v.due_posts(dt.datetime(2026, 12, 11, 9, 30, tzinfo=U)) == ['jornada']              # viernes
     assert v.due_posts(dt.datetime(2026, 12, 12, 9, 30, tzinfo=U)) == []                       # sábado
     assert v.next_post(dt.datetime(2026, 12, 10, 16, 0, tzinfo=U)) == dt.datetime(2026, 12, 11, 9, 7, tzinfo=U)
     assert v.next_post(dt.datetime(2026, 12, 11, 9, 30, tzinfo=U)) == dt.datetime(2026, 12, 11, 10, 7, tzinfo=U)
     m = [{'status': 'TIMED', 'utc': '2026-12-11T23:30:00Z'}]  # 00:30 del sábado en Madrid
     assert v.matches_today(m, dt.datetime(2026, 12, 12, 9, 0, tzinfo=U)) and not v.matches_today(m, dt.datetime(2026, 12, 11, 9, 0, tzinfo=U))
+
+
+def test_cuantos_puntos_hacen_falta():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import build
+    teams = [chr(65 + i) for i in range(8)]
+    rem = [(h, a) for h in teams for a in teams if h != a]
+    r = simulate_season(teams, [], rem, [score_matrix(1.3, 1.1, 0.0)] * len(rem), n_sims=4000, chunk=2000)
+    c = r['cuts']
+    assert c['n'].sum() == 4000 * 8 and c['safe'].sum() == 4000 * 5 and c['top4'].sum() == 4000 * 4
+    u = build.umbrales(c, minimo=50)
+    for k in ('salvarse', 'champions'):  # con más puntos, más fácil: la probabilidad no baja (salvo ruido)
+        v = [x[1] for x in u[k]]
+        assert v and all(b >= a - 0.05 for a, b in zip(v, v[1:])) and all(0.01 <= x <= 0.99 for x in v)
+
+
+def test_posts_de_miercoles_y_jueves():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import datetime as dt
+    import social
+    U = dt.timezone.utc
+    assert social.miercoles(dt.datetime(2026, 12, 16, 10, 7, tzinfo=U)) == 'puntos'
+    assert social.miercoles(dt.datetime(2026, 12, 23, 10, 7, tzinfo=U)) == 'equipo'
+    assert social.miercoles(dt.datetime(2026, 12, 30, 10, 7, tzinfo=U)) == 'puntos'
+    pos = lambda k: [0.0] * k + [0.6, 0.3, 0.1] + [0.0] * (17 - k)
+    d = {'names': {'GET': 'Getafe', 'LEV': 'Levante', 'RSO': 'Real Sociedad'}, 'n_sims': 100000,
+         'umbrales': {'salvarse': [[36, 0.38], [37, 0.56], [38, 0.72], [39, 0.84], [40, 0.93]],
+                      'champions': [[64, 0.39], [65, 0.4997], [66, 0.62], [69, 0.88], [70, 0.93]]},
+         'teams': [dict(id='RSO', pts=25, p10=46, p90=61, title=0.0, top4=0.03, releg=0.004, pos=pos(5)),
+                   dict(id='LEV', pts=13, p10=30, p90=45, title=0.0, top4=0.0, releg=0.38, pos=pos(14)),
+                   dict(id='GET', pts=13, p10=29, p90=44, title=0.0, top4=0.0, releg=0.55, pos=pos(17))],
+         'fixtures': [{'h': 'GET', 'a': 'LEV', 'utc': '2026-12-20T17:30:00Z', 'round': 17, 'p': [0.4, 0.29, 0.31]}],
+         'stakes': [{'h': 'GET', 'a': 'LEV', 'key': [
+             {'team': 'GET', 'metric': 'releg', 'v': [0.436, 0.582, 0.6672], 'swing': 0.2312},
+             {'team': 'LEV', 'metric': 'releg', 'v': [0.4709, 0.3806, 0.2554], 'swing': 0.2155}]}]}
+    url = 'https://simuliga.es/'
+    for largo, corto, enlace in (social.post_puntos(d, url=url), social.post_equipo(d, url=url, team='RSO'),
+                                 social.post_clave(d, dt.datetime(2026, 12, 17, 10, 7, tzinfo=U), url)):
+        assert social.x_len(corto) <= 280 and len(corto) <= 300 and corto.endswith(enlace) and '/partido/' not in largo + corto
+        assert 'pelea por la Champions' not in largo + corto
+    largo, corto, _ = social.post_puntos(d, url=url)
+    assert 'con 37 te salvas en el 56 %' in corto and 'con 40, los famosos 40 puntos, en el 93 %' in corto
+    assert 'con 66 puntos, en el 62 %; con 70, en el 93 %' in corto
+    assert 'Lo que les falta para llegar a 40: Levante, 27 puntos en 1 partido; Getafe, 27 en 1.' in largo
+    largo, corto, enlace = social.post_equipo(d, url=url, team='RSO')
+    assert corto.startswith('Equipo de la semana: la Real Sociedad, 1º con 25 puntos.') and enlace == url + 'equipo/real-sociedad.html'
+    assert 'el 0 %' not in corto and 'menos del 1 %' in corto
+    largo, corto, enlace = social.post_clave(d, dt.datetime(2026, 12, 17, 10, 7, tzinfo=U), url)
+    assert corto.startswith('Partido clave de la jornada 17: Getafe – Levante (domingo, 18:30). Duelo directo por la permanencia.')
+    assert 'El Getafe baja a Segunda en el 44 % de las simulaciones si gana, en el 58 % si empata y en el 67 % si pierde.' in corto
+    assert enlace == url + 'quien-baja-a-segunda/'
+    assert social.post_clave(d, dt.datetime(2026, 12, 10, 10, 7, tzinfo=U), url) is None  # aún no hay jornada a la vista
 
 
 def test_post_hoy_en_laliga():
@@ -193,8 +251,15 @@ def test_post_hoy_en_laliga():
     t = social.hoy_text(d, dt.datetime(2026, 12, 11, 9, 0, tzinfo=dt.timezone.utc), 'https://x.io/')
     assert t.startswith('Hoy en LaLiga · viernes 11 de diciembre')
     assert '21:00 Elche – Sevilla: 38 % · 26 % · 36 %' in t and 'Getafe' not in t  # hora de Madrid, solo hoy
-    assert 'el descenso del Elche. Baja en el 34 %' in t and t.endswith('https://x.io/partido/')
+    assert 'el descenso del Elche. Baja en el 34 %' in t and t.endswith('https://x.io/quien-baja-a-segunda/')
     assert social.hoy_text(d, dt.datetime(2026, 12, 12, 9, 0, tzinfo=dt.timezone.utc)) is None
+    # versión para Bluesky y X: cabe en X (enlace = 23), enlaza a la pregunta y nunca a /partido/
+    c = social.hoy_corto(d, dt.datetime(2026, 12, 11, 9, 0, tzinfo=dt.timezone.utc), 'https://simuliga.es/')
+    assert social.x_len(c) <= 280 and len(c) <= 300 and '/partido/' not in c
+    assert 'el Elche baja a Segunda en el 34 % de las simulaciones si gana' in c and c.endswith('https://simuliga.es/quien-baja-a-segunda/')
+    muchos = dict(d, fixtures=[dict(h='ELC', a='SEV', utc=f'2026-12-11T{h}:00:00Z', p=[0.38, 0.26, 0.36]) for h in range(10, 20)])
+    c = social.hoy_corto(muchos, dt.datetime(2026, 12, 11, 9, 0, tzinfo=dt.timezone.utc), 'https://simuliga.es/')
+    assert social.x_len(c) <= 280 and len(c) <= 300 and c.endswith('https://simuliga.es/quien-baja-a-segunda/')
 
 
 def test_paginas_de_preguntas(tmp_path):
