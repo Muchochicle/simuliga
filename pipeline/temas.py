@@ -278,8 +278,8 @@ def generate(data, site_dir, site_url=''):
         body = (f'<p style="color:var(--mut);margin:0">LaLiga {e(season)} · actualizado el {e(up)} · {played} partidos jugados, {left} por jugar</p>'
                 f'<h1>{e(h1)}</h1><p class="ans">{e(ans)}</p>'
                 f'<h2>Probabilidad de cada equipo</h2>{tabla}{chart}{jornada}'
-                f'<a class="cta" href="../index.html">Ver la Liga en directo y el simulador «¿Y si…?»</a>'
-                f'{faq_html}<h2>Más preguntas</h2><div class="mas">{otros}<a href="../equipo/index.html">Todos los equipos</a><a href="../partido/index.html">Pronósticos de la jornada</a></div>'
+                f'<a class="cta" href="../">Ver la Liga en directo y el simulador «¿Y si…?»</a>'
+                f'{faq_html}<h2>Más preguntas</h2><div class="mas">{otros}<a href="../equipo/">Todos los equipos</a><a href="../partido/">Pronósticos de la jornada</a></div>'
                 f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
         canon = f"{base}{cfg['dir']}/" if base else ''
         # vista previa al compartir: la imagen del tema que se genera con cada actualización

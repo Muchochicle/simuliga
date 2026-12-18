@@ -92,7 +92,7 @@ def page(title, desc, body, canonical='', image=''):
 <meta name="theme-color" content="#0A1B3D"><link rel="icon" href="{ICON}">
 <link rel="preload" href="../fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style></head><body>
-<header><div class="hw"><a class="logo" href="../index.html" aria-label="Simuliga, portada">{LOGO}<b>simuliga</b></a><nav aria-label="Secciones"><a href="../index.html#jornada">La jornada</a><a href="../partido/index.html">Pronósticos</a><a href="../equipo/index.html">Equipos</a><a href="../quien-gana-la-liga/">¿Quién gana?</a><a href="../quien-va-a-la-champions/">¿Champions?</a><a href="../quien-baja-a-segunda/">¿Quién baja?</a></nav></div></header>
+<header><div class="hw"><a class="logo" href="../" aria-label="Simuliga, portada">{LOGO}<b>simuliga</b></a><nav aria-label="Secciones"><a href="../#jornada">La jornada</a><a href="../partido/">Pronósticos</a><a href="../equipo/">Equipos</a><a href="../quien-gana-la-liga/">¿Quién gana?</a><a href="../quien-va-a-la-champions/">¿Champions?</a><a href="../quien-baja-a-segunda/">¿Quién baja?</a></nav></div></header>
 <main>{body}
 <p class="tgp"><a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a>: te escribimos cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.</p><!--newsletter-->
 <footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></footer>
@@ -131,7 +131,7 @@ def generate(data, site_dir, site_url=''):
 <h2>Sus puestos finales más probables</h2><div class="tw"><table>{dist}</table></div>
 <h2>Próximos partidos</h2>
 <div class="tw"><table><tr><th>Fecha</th><th>Rival</th><th class="n">Gana</th><th class="n">Empata</th><th class="n">Pierde</th></tr>{''.join(rows)}</table></div>
-<a class="cta" href="../index.html#equipo-{t['id'].lower()}">Ver {e(name)} en directo, con su evolución y el simulador</a>
+<a class="cta" href="../#equipo-{t['id'].lower()}">Ver {e(name)} en directo, con su evolución y el simulador</a>
 <h2>Otros equipos</h2><ul class="eq">{''.join(f'<li><a href="{slug(x["name"])}.html">{e(x["name"])}</a></li>' for x in T if x is not t)}</ul>"""
         canon = f"{site_url.rstrip('/')}/equipo/{slug(name)}.html" if site_url else ''
         # vista previa al compartir: la imagen de la pelea en la que está el equipo
@@ -144,7 +144,7 @@ def generate(data, site_dir, site_url=''):
     body = f"""<p style="color:var(--mut);margin:0">LaLiga {e(season)} · actualizado el {e(up)}</p><h1>Probabilidades de cada equipo de LaLiga</h1>
 <p>Campeón, Champions y descenso según 100.000 temporadas simuladas. Pulsa en un equipo para ver su página.</p>
 <div class="tw"><table><tr><th></th><th>Equipo</th><th class="n">Campeón</th><th class="n">Top 4</th><th class="n">Descenso</th></tr>{lst}</table></div>
-<a class="cta" href="../index.html">Ver la Liga en directo</a>"""
+<a class="cta" href="../">Ver la Liga en directo</a>"""
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(
         page('Probabilidades de LaLiga por equipo: campeón, Champions y descenso | Simuliga',
              f'Probabilidad de cada equipo de LaLiga de ser campeón, entrar en Champions o descender, según 100.000 temporadas simuladas. Actualizado el {up}.',
@@ -177,7 +177,7 @@ def privacidad(site_dir, site_url=''):
 <p>Solo con los proveedores que acabamos de nombrar, para lo que se ha dicho. Cloudflare y GitHub son empresas de EE. UU. adheridas al Marco de Privacidad de Datos UE-EE. UU. No vendemos tus datos ni los cedemos para publicidad. Si sigues a Simuliga en Telegram o Bluesky, se aplica la política de privacidad de esas redes.</p>
 <h2>Tus derechos</h2>
 <p>Puedes pedir ver, corregir o borrar tus datos, oponerte a que los usemos, limitar su uso o llevártelos, y retirar tu consentimiento cuando quieras. Escribe a {m}. Si crees que no los hemos tratado bien, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>).</p>
-<a class="cta" href="../index.html">Volver a la Liga en directo</a>"""
+<a class="cta" href="../">Volver a la Liga en directo</a>"""
     out = os.path.join(site_dir, 'privacidad'); os.makedirs(out, exist_ok=True)
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(
         page('Privacidad | Simuliga', 'Qué datos trata Simuliga: ninguno para visitar la web, sin cookies; tu correo solo si te apuntas a la newsletter.',

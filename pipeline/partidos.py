@@ -86,7 +86,7 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <h2>Cómo llegan</h2>
 <div class="tw"><table><tr><th>Equipo</th><th class="n">Puesto</th><th class="n">Puntos</th><th class="n">Últimos 5</th><th class="n">Campeón</th><th class="n">Top 4</th><th class="n">Descenso</th></tr>{side(h)}{side(a)}</table></div>
 <p style="color:var(--mut);font-size:14px">Últimos 5: V victoria, E empate, D derrota (el más reciente, a la derecha). Campeón, top 4 y descenso: probabilidades según 100.000 temporadas simuladas.</p>
-<a class="cta" href="../index.html#jornada">Seguir el partido en directo: el marcador y cómo cambia la Liga</a>"""
+<a class="cta" href="../#jornada">Seguir el partido en directo: el marcador y cómo cambia la Liga</a>"""
         open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else '', img))
         made.append(s); upcoming.append((f, s))
 
@@ -104,8 +104,8 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <h1>{e(N[h])} {hg}-{ag} {e(N[a])}: lo que decía el modelo</h1>
 <p>Este pronóstico se guardó antes del partido y no se ha tocado después. {e(verdict)}</p>
 <div class="x3">{''.join(f'<div class="{"on" if i == k else ""}"><b>{p0(r["p"][i])}</b><span>{e(lab[i])}{" · resultado" if i == k else ""}</span></div>' for i in range(3))}</div>
-<p><a href="../index.html#aciertos">Ver todos los aciertos y fallos del modelo esta temporada</a></p>
-<a class="cta" href="../index.html">Ver la Liga en directo</a>"""
+<p><a href="../#aciertos">Ver todos los aciertos y fallos del modelo esta temporada</a></p>
+<a class="cta" href="../">Ver la Liga en directo</a>"""
         open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else '', img))
         made.append(s); recent.append((r, s))
 
@@ -119,7 +119,7 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <p>Probabilidades de cada partido según nuestro modelo de goles y goles esperados (xG). Pulsa en un partido para ver los marcadores más probables y lo que se juega cada equipo.</p>
 {f'<div class="tw"><table>{head}{li_up}</table></div>' if li_up else '<p>Aún no hay horarios para la próxima jornada.</p>'}
 {f'<h2>Ya jugados: lo que decía el modelo</h2><div class="tw"><table>{head}{li_re}</table></div>' if li_re else ''}
-<a class="cta" href="../index.html">Ver la Liga en directo</a>"""
+<a class="cta" href="../">Ver la Liga en directo</a>"""
     title = f"Pronósticos de {'la jornada ' + str(jor) + ' de ' if jor else ''}LaLiga: probabilidades de cada partido | Simuliga"
     desc = f"Probabilidades de victoria, empate y derrota de cada partido de {'la jornada ' + str(jor) + ' de ' if jor else ''}LaLiga, con los marcadores más probables. Actualizado el {up}."
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base if base else '', img))

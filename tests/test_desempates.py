@@ -455,3 +455,24 @@ def test_cronica_enlaza_a_su_pregunta():
          'changes': {'before': {'RSO': dict(title=0, top4=0.01, releg=0.01), 'GET': dict(title=0, top4=0, releg=0.49)}, 'deltas': []}}
     # la imagen de /partido/ enseña pronósticos de antes del partido: se enlaza a la pregunta del protagonista
     assert cronica.enlace(d, dict(h='RSO', a='GET', hg=2, ag=0, date='2026-12-13')) == 'quien-baja-a-segunda/'
+
+
+def test_enlaces_internos_sin_index_html(tmp_path):
+    # Las páginas declaran como canónica la dirección limpia (/, /partido/, /equipo/). Si los enlaces
+    # apuntan a «index.html», Google encuentra copias y avisa de «Página alternativa con etiqueta canónica».
+    import re
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import pages, partidos, temas
+    d = json.load(open(os.path.join(ROOT, 'site', 'data.json')))
+    rows = json.load(open(os.path.join(ROOT, 'site', 'predictions.json')))
+    pages.generate(d, str(tmp_path), 'https://simuliga.es/')
+    pages.privacidad(str(tmp_path), 'https://simuliga.es/')
+    partidos.generate(d, str(tmp_path), 'https://simuliga.es/', rows)
+    temas.generate(d, str(tmp_path), 'https://simuliga.es/')
+    htmls = list(tmp_path.rglob("*.html")) + [tmp_path.__class__(ROOT) / "site" / "index.html"]
+    assert len(htmls) > 25
+    for p in htmls:
+        malos = re.findall(r'href="[^"]*index\.html[^"]*"', p.read_text(encoding='utf-8'))
+        assert not malos, (p.name, malos[:3])
+    s = (tmp_path / 'equipo' / 'getafe.html').read_text()
+    assert 'href="../"' in s and 'href="../partido/"' in s and 'href="../equipo/"' in s
