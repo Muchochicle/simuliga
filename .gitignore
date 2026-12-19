@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 .env
 .pytest_cache/
+
+# Skill Taste: se instala al empezar a trabajar en el diseño (pesa >100 MB, no se sube)
+.claude/skills/design-taste-frontend/
+# Capturas de pantalla para revisar la web
+.capturas/
