@@ -476,3 +476,29 @@ def test_enlaces_internos_sin_index_html(tmp_path):
         assert not malos, (p.name, malos[:3])
     s = (tmp_path / 'equipo' / 'getafe.html').read_text()
     assert 'href="../"' in s and 'href="../partido/"' in s and 'href="../equipo/"' in s
+
+
+def test_lo_que_se_movio_cuenta_todo_el_dia():
+    # «Lo que se movió» enseña todos los partidos del día y lo que se movió desde antes del primero,
+    # aunque cada actualización traiga solo uno (changes.deltas sigue siendo el de la última, para las crónicas)
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import build
+    ids = {v: k for k, v in build.ABBR.items()}
+    m = lambda h, a, date, hg=1, ag=0: dict(home=ids[h], away=ids[a], date=date, utc=date + 'T20:00:00Z', hg=hg, ag=ag)
+    est = lambda v: {'SEV': dict(title=0.0, top4=v, releg=0.01), 'RAC': dict(title=0.0, top4=0.01, releg=0.2)}
+    ayer = [m('BAR', 'RMA', '2026-12-18')]
+    # primera actualización del día: la referencia es el data.json anterior
+    prev = dict(played=[dict(h='BAR', a='RMA', hg=1, ag=0)], teams=[dict(id=t, **v) for t, v in est(0.05).items()])
+    d1 = build.cambios_dia(ayer + [m('SEV', 'RAC', '2026-12-19', 4, 0)], est(0.07), prev)
+    assert d1['fecha'] == '2026-12-19' and d1['n0'] == 1 and [r['h'] for r in d1['results']] == ['SEV']
+    assert d1['deltas'][0] == dict(team='SEV', metric='top4', before=0.05, after=0.07, d=0.02)
+    # segunda actualización del mismo día: guarda la referencia de antes del primer partido y suma los dos
+    prev2 = dict(played=[{}, {}], teams=[], changes=dict(dia=d1))
+    d2 = build.cambios_dia(ayer + [m('SEV', 'RAC', '2026-12-19'), m('VCF', 'ESP', '2026-12-19')], est(0.09), prev2)
+    assert [r['h'] for r in d2['results']] == ['SEV', 'VCF'] and d2['deltas'][0]['before'] == 0.05 and d2['deltas'][0]['d'] == 0.04
+    # sin referencia guardada (primera vez con este cambio): el punto de la evolución con los partidos de antes
+    evo = [dict(date='2026-12-18', played=1, **{k: {t: v[k] for t, v in est(0.06).items()} for k in build.METRICS})]
+    d3 = build.cambios_dia(ayer + [m('SEV', 'RAC', '2026-12-19'), m('VCF', 'ESP', '2026-12-19')], est(0.09), dict(played=[{}, {}], evolution=evo))
+    assert d3['deltas'][0]['before'] == 0.06 and len(d3['results']) == 2
+    # sin ninguna referencia: None (la web enseña lo de la última actualización, como antes)
+    assert build.cambios_dia(ayer + [m('SEV', 'RAC', '2026-12-19')], est(0.09), dict(played=[{}, {}, {}])) is None
