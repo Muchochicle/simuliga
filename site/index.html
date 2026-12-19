@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brand nav{display:flex;flex-wrap:wrap;gap:4px 20px}
 .brand nav a{color:var(--bmut);text-decoration:none;font-weight:600;font-size:15px;padding:10px 0}
 .brand nav a:hover{color:var(--bink)}
-@media(max-width:700px){.brand nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;gap:4px 18px}.brand nav a{flex:none}}
+@media(max-width:700px){.brand nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;gap:4px 18px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}.brand nav a{flex:none}.brand nav::after{content:"";flex:none;width:30px}}
 .livebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:1px solid #ffffff2e;border-radius:10px;padding:10px 14px;margin-bottom:22px}
 .livebar p{margin:0;flex:1 1 22em}
 .livebar small{display:block;color:var(--bmut)}
@@ -72,6 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top h1{font-size:clamp(28px,4.2vw,44px);max-width:28ch}
 .top .tg{margin-top:4px}
 .meta{color:var(--bmut);margin:10px 0 22px}
+.kick{margin:0 0 10px;color:var(--brand);font-weight:700;font-size:16px;line-height:1.4;max-width:40ch}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px 28px;margin-bottom:18px;max-width:760px}
 .figs div{border-top:4px solid var(--c);padding-top:8px}
 .figs span{display:block;color:var(--bmut);font-weight:600}
@@ -81,9 +82,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #evo text{font:14px Inter,sans-serif;fill:var(--bmut)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--bmut);font-size:14px;margin-top:8px}
 .leg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-.tg{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:10px 16px;border:1px solid color-mix(in oklab,var(--bink) 35%,transparent);border-radius:999px;color:var(--bink);text-decoration:none;font-weight:600;font-size:15px}
-.tg:hover,.tg:focus-visible{background:color-mix(in oklab,var(--bink) 10%,transparent)}
-.tg small{font-weight:400;color:var(--bmut);font-size:14px}
+.tg{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:12px 20px;min-height:48px;border:0;border-radius:999px;background:var(--brand);color:var(--band);text-decoration:none;font-weight:700;font-size:16px}
+.tg:hover,.tg:focus-visible{background:#FFE071}
+.top .tg:focus-visible{outline-color:var(--bink)}
+.tg svg{flex:none}
+.tg small{font-weight:500;color:color-mix(in oklab,var(--band) 75%,transparent);font-size:14px}
 @media(max-width:600px){.tg small{display:none}}
 .tgl{margin-top:14px;font-size:15px;color:var(--mut)}
 .tgl a{color:var(--ink);font-weight:600}
@@ -94,6 +97,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <nav aria-label="Secciones"><a href="#jornada">La jornada</a><a href="quien-gana-la-liga/">¿Quién gana?</a><a href="quien-va-a-la-champions/">¿Champions?</a><a href="quien-baja-a-segunda/">¿Quién baja?</a><a href="#equipo">Tu equipo</a><a href="#ysi">Juega tú</a><a href="#aciertos">¿Acierta?</a></nav>
   </div>
   <div class="livebar" id="livebar" aria-live="polite"><p id="livetxt">Cargando el estado de la jornada…</p><button type="button" id="demo">Ver demo del directo</button></div>
+  <p class="kick">El simulador de LaLiga: las opciones de tu equipo, recalculadas tras cada partido</p>
   <h1 id="h1">El Barça gana la Liga en 92 de cada 100 temporadas simuladas</h1>
   <p class="meta" id="meta">LaLiga 2026-27 · 100.000 simulaciones del resto de la temporada</p>
   <a class="tg" href="https://t.me/simuliga" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21.5 3.5 2.8 10.7c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.7 3.5c.7.5 1.7.1 1.9-.7l3.2-15.3c.2-1-.8-1.8-1.7-1.4zM9.6 14.3l-.5 3.6-1.3-4.2 9.9-6.4-8.1 7z" fill="currentColor"/></svg>Avisos al momento en Telegram <small>cuando un gol cambia las probabilidades</small></a>
@@ -220,7 +224,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 </section>
 
 <style>
-#tabla table{border-collapse:collapse;width:100%;min-width:1010px}
+#tabla table{border-collapse:separate;border-spacing:0;width:100%;min-width:1010px}
+.sxw{position:relative}
+.sxw::after{content:"";position:absolute;top:0;right:0;bottom:0;width:40px;pointer-events:none;background:linear-gradient(to right,transparent,color-mix(in oklab,var(--ink) 16%,transparent));border-radius:0 6px 6px 0;opacity:0;transition:opacity .2s}
+.sxw.more::after{opacity:1}
+#tabla .tmc{position:sticky;left:0;z-index:1;background:var(--card)}
+#tabla .moved .tmc{box-shadow:8px 0 8px -8px color-mix(in oklab,var(--ink) 45%,transparent)}
+.swipe{margin:0 0 6px;text-align:right;font-size:14px;font-weight:600;color:var(--mut)}
 #tabla th{font-size:14px;color:var(--mut);font-weight:600;text-align:right;padding:8px;border-bottom:2px solid var(--ink);white-space:nowrap;vertical-align:bottom}
 #tabla th.l,#tabla td.l{text-align:left}
 #tabla td{padding:7px 8px;border-bottom:1px solid var(--rule)}
@@ -240,7 +250,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="wrap">
   <h2>Cómo acaba la Liga</h2>
   <p class="lede">Clasificación actual y cómo acaba la temporada en las simulaciones. La franja azul muestra en qué puesto termina cada equipo: cuanto más oscura la casilla, más veces acaba ahí.</p>
-  <div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Equipo</th><th>PJ</th><th>Pts</th><th>Campeón</th><th>Top 4</th><th>Descenso</th><th>Puntos finales</th><th>Ataque</th><th>Defensa</th><th class="l">Puesto final, del 1.º al 20.º</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p class="swipe" id="swipe" hidden>Desliza la tabla para ver todas las columnas →</p>
+  <div class="sxw" id="sxw"><div class="scroll" id="sx"><table><thead><tr><th class="l">#</th><th class="l tmc">Equipo</th><th>PJ</th><th>Pts</th><th>Campeón</th><th>Top 4</th><th>Descenso</th><th>Puntos finales</th><th>Ataque</th><th>Defensa</th><th class="l">Puesto final, del 1.º al 20.º</th></tr></thead><tbody id="tb"></tbody></table></div></div>
   <div class="key"><span>Ataque y defensa: goles que el modelo espera que marque y reciba por partido ante un rival medio</span><span>Puntos finales: media y rango del 80 % de las simulaciones</span><span>Línea verde: zona de Champions · línea naranja: descenso</span></div>
 </div>
 </section>
@@ -351,7 +362,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h3 style="font-size:22px;margin:24px 0 8px">Resumen para newsletter</h3>
   <div id="res-txt"></div><button type="button" id="copyres">Copiar resumen</button></div>
   <h3 style="font-size:22px;margin:28px 0 6px">Para tu web</h3>
-  <p class="dl" style="margin:0 0 12px">Medios, podcasts y peñas pueden incrustar una tarjeta que se actualiza sola con cada resultado.</p>
+  <p class="dl" style="margin:0 0 12px">Medios, podcasts y peñas pueden incrustar una tarjeta que se actualiza sola con cada resultado. ¿Quieres citar los datos, una tarjeta distinta o hablar con nosotros? Escribe a <a href="mailto:hola@simuliga.es">hola@simuliga.es</a>.</p>
   <div class="wg"><div><label for="wsel" class="dl">Tarjeta</label><br><select id="wsel"></select>
     <textarea id="wcode" readonly rows="4" aria-label="Código para incrustar"></textarea><button type="button" id="wcopy">Copiar código</button></div>
     <iframe id="wprev" title="Vista previa de la tarjeta" src="widget.html" height="300" loading="lazy"></iframe></div>
@@ -380,7 +391,23 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
   </div>
 </div>
 </section>
-<footer class="band plain"><div class="wrap"><nav class="fnav"><a href="quien-gana-la-liga/">¿Quién gana la Liga?</a> · <a href="quien-va-a-la-champions/">¿Quién va a la Champions?</a> · <a href="quien-baja-a-segunda/">¿Quién baja a Segunda?</a> · <a href="partido/">Pronósticos de cada partido</a> · <a href="equipo/">Probabilidades por equipo</a> · <a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a> · <a href="privacidad/">Privacidad</a></nav>Simuliga. Las probabilidades son estimaciones de un modelo estadístico, no recomendaciones de apuesta. <span id="src"></span><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></div></footer>
+<style>
+#sigue>.wrap{background:var(--band);color:var(--bink)}
+#sigue .lede{color:var(--bmut);margin-bottom:18px}
+.cta2{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.cta2 .tg{margin-top:0}
+.cta2 .also{color:var(--bmut);font-size:15px}.cta2 .also a{color:var(--bink);font-weight:600}
+#sigue .nlbox{background:color-mix(in oklab,var(--bink) 8%,transparent)!important;color:var(--bmut);margin-top:20px!important}#sigue .nlbox a{color:var(--bink)}
+.who{margin:0 0 8px;color:var(--ink)}
+</style>
+<section class="band" id="sigue">
+<div class="wrap">
+  <h2>Sigue cómo se mueve la Liga</h2>
+  <p class="lede">Cada resultado cambia las cifras. En Telegram te avisamos cuando un partido mueve de verdad la lucha por el título, la Champions o el descenso.</p>
+  <div class="cta2"><a class="tg" href="https://t.me/simuliga" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21.5 3.5 2.8 10.7c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.7 3.5c.7.5 1.7.1 1.9-.7l3.2-15.3c.2-1-.8-1.8-1.7-1.4zM9.6 14.3l-.5 3.6-1.3-4.2 9.9-6.4-8.1 7z" fill="currentColor"/></svg>Recibe los avisos de cada jornada en Telegram</a><span class="also">También en <a href="https://bsky.app/profile/simuliga.bsky.social" rel="noopener">Bluesky</a> y <a href="https://x.com/simuliga_es" rel="noopener">X</a></span></div><!--newsletter-->
+</div>
+</section>
+<footer class="band plain"><div class="wrap"><p class="who">Simuliga es un proyecto independiente de Jordi Casals («Muchochicle»). Para prensa, colaboraciones o cualquier duda: <a href="mailto:hola@simuliga.es">hola@simuliga.es</a></p><nav class="fnav"><a href="quien-gana-la-liga/">¿Quién gana la Liga?</a> · <a href="quien-va-a-la-champions/">¿Quién va a la Champions?</a> · <a href="quien-baja-a-segunda/">¿Quién baja a Segunda?</a> · <a href="partido/">Pronósticos de cada partido</a> · <a href="equipo/">Probabilidades por equipo</a> · <a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a> · <a href="privacidad/">Privacidad</a> · <a href="mailto:hola@simuliga.es">Contacto</a></nav>Simuliga. Las probabilidades son estimaciones de un modelo estadístico, no recomendaciones de apuesta. <span id="src"></span><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></div></footer>
 <div id="toast" role="status"><button type="button" id="tclose" aria-label="Cerrar">×</button><div id="tbody"></div></div>
 
 <script src="sim.js"></script>
@@ -642,7 +669,7 @@ function cambios() {
 function table() {
   $('#tb').innerHTML = D.teams.map((t, i) => {
     const cells = t.pos.map((p, k) => `<i style="--p:${Math.round(Math.sqrt(p) * 100)}%" data-t="${esc(t.name)}" data-k="${k + 1}" data-p="${p}"></i>`).join('');
-    return `<tr class="${i === 3 ? 'z4' : i === 16 ? 'z17' : ''}"><td class="l num">${i + 1}</td><td class="l tm"><a href="#equipo-${esc(t.id.toLowerCase())}" style="color:inherit">${esc(t.name)}</a></td><td class="num">${t.pj}</td><td class="num strong">${t.pts}</td>
+    return `<tr class="${i === 3 ? 'z4' : i === 16 ? 'z17' : ''}"><td class="l num">${i + 1}</td><td class="l tm tmc"><a href="#equipo-${esc(t.id.toLowerCase())}" style="color:inherit">${esc(t.name)}</a></td><td class="num">${t.pj}</td><td class="num strong">${t.pts}</td>
       <td class="num ${t.title > .5 ? 'strong' : ''}">${pct(t.title)}</td><td class="num ${t.top4 > .5 ? 'strong' : ''}">${pct(t.top4)}</td><td class="num ${t.releg > .5 ? 'strong' : ''}">${pct(t.releg)}</td>
       <td class="num">${nf1.format(t.xpts)} <span class="rng">(${t.p10}–${t.p90})</span></td>
       <td class="num">${t.xgf != null ? nf2.format(t.xgf) : ''}</td><td class="num">${t.xga != null ? nf2.format(t.xga) : ''}</td>
@@ -652,6 +679,12 @@ function table() {
 $('#tb').addEventListener('mousemove', ev => { const c = ev.target.closest('.hs i'); if (!c) return hideTip();
   showTip(`${esc(c.dataset.t)} acaba <b>${c.dataset.k}.º</b> en el ${pct(+c.dataset.p)} de las simulaciones`, ev.clientX, ev.clientY); });
 $('#tb').addEventListener('mouseleave', hideTip);
+/* en el móvil la tabla se desliza: aviso, sombra a la derecha mientras quedan columnas y equipo fijo a la izquierda */
+{ const w = $('#sxw'), s = $('#sx'), hint = $('#swipe');
+  const edge = () => { const over = s.scrollWidth > s.clientWidth + 4;
+    w.classList.toggle('more', over && s.scrollLeft + s.clientWidth < s.scrollWidth - 4);
+    s.classList.toggle('moved', s.scrollLeft > 4); hint.hidden = !over; };
+  s.addEventListener('scroll', edge, {passive: true}); new ResizeObserver(edge).observe(s); }
 
 /* ---------- tu equipo ---------- */
 let teamId = null;

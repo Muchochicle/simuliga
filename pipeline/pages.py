@@ -30,7 +30,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 footer{color:var(--mut);font-size:14px;border-top:1px solid var(--rule);margin-top:40px;padding-top:12px}
 ul.eq{columns:2;padding-left:18px}
 .tw{overflow-x:auto}.bw{width:55%}
-@media(max-width:700px){header nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none}header nav a{flex:none}}
+@media(max-width:700px){header nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}header nav a{flex:none}header nav::after{content:"";flex:none;width:30px}}
 @media(max-width:520px){body{font-size:16px}main{margin:10px 8px 24px;border-radius:16px}td,th{padding:5px 4px}ul.eq{columns:1}}"""
 
 LOGO = ('<svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="15" width="6" height="10" rx="1.5" fill="#FFD23F"/>'
@@ -95,7 +95,7 @@ def page(title, desc, body, canonical='', image=''):
 <header><div class="hw"><a class="logo" href="../" aria-label="Simuliga, portada">{LOGO}<b>simuliga</b></a><nav aria-label="Secciones"><a href="../#jornada">La jornada</a><a href="../partido/">Pronósticos</a><a href="../equipo/">Equipos</a><a href="../quien-gana-la-liga/">¿Quién gana?</a><a href="../quien-va-a-la-champions/">¿Champions?</a><a href="../quien-baja-a-segunda/">¿Quién baja?</a></nav></div></header>
 <main>{body}
 <p class="tgp"><a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a>: te escribimos cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.</p><!--newsletter-->
-<footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></footer>
+<footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a> · Contacto: <a href="mailto:hola@simuliga.es">hola@simuliga.es</a><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></footer>
 </main></body></html>
 """
 
