@@ -8,7 +8,8 @@
   "2026-12-14:ESP-RCC",
   "2026-12-19:SEV-RAC",
   "2026-12-19:VCF-ESP",
-  "2026-12-19:OSA-VIL"
+  "2026-12-19:OSA-VIL",
+  "2026-12-19:BAR-RSO"
  ],
  "publicados": [
   {
@@ -42,6 +43,10 @@
   {
    "partido": "2026-12-19:OSA-VIL",
    "texto": "El Villarreal asalta el campo del Osasuna (1-3) y se acerca a los puestos de Champions: se clasifica en el 32 % de las temporadas simuladas (antes del partido, en el 25 %). El Osasuna apenas lo nota: su riesgo de descenso pasa del 8 % al 11 %."
+  },
+  {
+   "partido": "2026-12-19:BAR-RSO",
+   "texto": "El Barça golea a la Real Sociedad (3-0), un resultado que apenas mueve sus opciones."
   }
  ]
 }
