@@ -1,7 +1,7 @@
 # Simuliga: instrucciones para Claude
 
 Simuliga es una web estática en español con las probabilidades de LaLiga (título, Champions, descenso),
-recalculadas tras cada partido. Se publica en https://muchochicle.github.io/simuliga/ desde `site/`.
+recalculadas tras cada partido. Se publica en https://simuliga.es (GitHub Pages) desde `site/`.
 El README explica el modelo y la automatización; aquí va lo necesario para trabajar en el diseño.
 
 ## Antes de tocar nada

@@ -13,7 +13,7 @@ CSS = """@font-face{font-family:Archivo;font-weight:100 900;font-display:swap;sr
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(../fonts/Inter.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#F4F6FA,#08122B);--card:light-dark(#fff,#0F1C3F);--ink:light-dark(#0A1B3D,#E8EDF7);--mut:light-dark(#4A5A7A,#A7B3CC);--rule:light-dark(#E3E8F2,#22305A);--soft:light-dark(#EEF2F8,#17244A);--heat:light-dark(#257de0,#338ced);--band:#0A1B3D;--acc:light-dark(#1F4FBF,#8FB0FF);--mt:light-dark(#257de0,#338ced);--m4:light-dark(#00b894,#00a888);--mr:light-dark(#f47230,#e76624)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
-a{color:var(--acc)}header{background:var(--band);color:#fff;padding:14px max(4vw,12px) 16px}
+a{color:var(--acc);text-decoration-thickness:from-font;text-underline-offset:.2em}::selection{background:#FFD23F;color:#0A1B3D}header{background:var(--band);color:#fff;padding:14px max(4vw,12px) 16px}
 .hw{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px}
 .logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff}.logo b{font:900 24px Archivo,Inter,sans-serif;letter-spacing:-.03em}
 header nav{display:flex;flex-wrap:wrap;gap:2px 18px}header nav a{color:#B9C4DD;text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}header nav a:hover{color:#fff}
