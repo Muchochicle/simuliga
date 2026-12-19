@@ -122,29 +122,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 </section>
 
 <style>
-.qn{display:grid;grid-template-columns:minmax(9.5em,auto) minmax(13em,1fr) repeat(3,minmax(4.6em,6.5em)) minmax(5.5em,auto);border-top:2px solid var(--ink)}
-.qn>div{padding:9px 8px;display:flex;align-items:center}
-.qn .m0{border-top:1px solid var(--rule)}
-.qh{font-size:14px;color:var(--mut);font-weight:600}
-.r{justify-content:flex-end}
-.when{color:var(--mut);font-size:14px;white-space:nowrap}
+/* La jornada: una tarjeta por partido; en el ordenador, varias por fila */
 .st{font-size:14px;font-weight:600;white-space:nowrap}
 .st.live{color:var(--live)}
-.mt{font-weight:600}
-.pc{position:relative;justify-content:flex-end;font-variant-numeric:tabular-nums}
-.pc::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:calc(var(--p) * .92);background:color-mix(in oklab,var(--heat) 22%,transparent);border-radius:3px}
-.pc span{position:relative}
-.pc.max span{font-weight:600;color:var(--acc)}
 .sc{font:800 20px Archivo,sans-serif;font-variant-numeric:tabular-nums}
-.sk{font-size:14px;color:var(--mut);padding-block:2px!important}
-.skv{justify-content:flex-end;font-variant-numeric:tabular-nums}
-.skv.on{color:var(--ink);font-weight:600;background:color-mix(in oklab,var(--acc) 12%,transparent);border-radius:4px}
 .legend2{color:var(--mut);font-size:14px;margin-top:12px}
-.qn .sc6{grid-column:2/-1}
-.qn .lv{color:var(--live);font-weight:600}
-/* en el móvil, una tarjeta por partido (#qm) en lugar de la tabla (#qn) */
-.qm{display:none}
-.mc{background:var(--soft);border-radius:14px;padding:14px;margin-top:12px}
+.qm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.mc{background:var(--soft);border-radius:14px;padding:14px}
 .mch{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
 .mch .sc{color:var(--ink)}
 .mct{font:700 19px/1.25 Archivo,Inter,sans-serif;letter-spacing:-.01em;margin:4px 0 10px}
@@ -161,14 +145,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .msr .lab{grid-column:1/-1;font-size:14px;font-weight:600}
 .msr span:not(.lab){text-align:center;font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px;border-radius:6px}
 .msr span.on{color:var(--ink);font-weight:700;background:color-mix(in oklab,var(--acc) 12%,transparent)}
-@media(max-width:700px){.qn{display:none}.qm{display:block}}
-@media(max-width:700px){.qn{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(4.5em,auto)}.qn .when,.qn .mt,.qn .qh.w,.qn .qh.m,.qn .sk.l{grid-column:1/-1}.qn .when{padding-bottom:0}.qn .mt{padding-block:0}.qn .qh.w,.qn .qh.m,.qn .sk.e{display:none}.qn .sk.l{padding-bottom:0!important}}
 </style>
 <section class="band" id="jornada">
 <div class="wrap">
   <h2 id="qt">La jornada</h2>
   <p class="lede">Quién gana cada partido y lo que se juega: cómo cambia la Liga según el resultado. Al acabar cada partido volvemos a simular la temporada.</p>
-  <div class="qn" id="qn"></div><div class="qm" id="qm"></div>
+  <div class="qm" id="qm"></div>
   <p class="legend2" id="qnote"></p>
   <p class="tgl">¿No vas a estar mirando la web durante el partido? <a href="https://t.me/simuliga" rel="noopener">Únete al canal de Telegram</a> y te avisamos cuando un resultado cambie de verdad la lucha por el título, la Champions o el descenso.</p><!--newsletter-->
 </div>
@@ -576,30 +558,7 @@ function jornada() {
   const next = D.fixtures.filter(f => f.when), N = D.names;
   if (next.length && next[0].round) $('#qt').textContent = `La jornada ${next[0].round}`;
   const stk = {}; (D.stakes || []).forEach(s => stk[s.h + '-' + s.a] = s);
-  let h = '<div class="qh w">Fecha</div><div class="qh m">Partido</div><div class="qh r">1</div><div class="qh r">X</div><div class="qh r">2</div><div class="qh r">Marcador</div>';
-  next.forEach(f => {
-    const st = mstate(f), k = outIdx(st.sc), mx = f.p.indexOf(Math.max(...f.p));
-    const lab = st.s === 'live' ? `<span class="st live"><span class="dot"></span>${st.est ? 'En juego' : st.ht ? 'Descanso' : 'En juego' + (st.min ? ' · ' + st.min + '′' : '')}</span>`
-      : st.s === 'ft' ? `<span class="st"><span class="spin" aria-hidden="true"></span>${st.est ? 'Terminado' : 'Final'} · recalculando</span>` : st.s === 'off' ? '<span class="st">Aplazado</span>' : esc(f.when);
-    const score = st.sc ? `<span class="sc">${st.sc[0]}-${st.sc[1]}</span>` : `<span class="dl" title="Marcador más probable si se cumple el favorito">${esc(f.likely)}</span>`;
-    h += `<div class="when m0">${lab}</div><div class="mt m0">${esc(N[f.h])} – ${esc(N[f.a])}</div>` +
-      f.p.map((p, i) => `<div class="pc m0 ${i === mx ? 'max' : ''}" style="--p:${(100 * p).toFixed(1)}%"><span>${nf0.format(100 * p)} %</span></div>`).join('') +
-      `<div class="r m0">${score}</div>`;
-    const s = stk[f.h + '-' + f.a], kf = D.fixtures.indexOf(f), LS = liveState();
-    if (LS && LS.mp[kf]) {
-      h += `<div class="sk e"></div><div class="sk l lv">Ahora, con el ${st.sc[0]}-${st.sc[1]} y lo que queda</div>` + LS.mp[kf].map((v, i) => `<div class="sk skv lv ${i === LS.mp[kf].indexOf(Math.max(...LS.mp[kf])) ? 'on' : ''}">${pct0(v)}</div>`).join('') + '<div class="sk e"></div>';
-      if (s && s.key.length) h += `<div class="sk e"></div><div class="sk l sc6 lv">Si sigue así: ${s.key.slice(0, 2).map(l => `${esc(nm(l.team))} ${MET[l.metric]} ${pct(LS.adj[l.team][l.metric])} (antes ${pct(tv(l.team, l.metric))})`).join(' · ')}</div>`;
-    }
-    const M = LigaSim.scoreMatrix(f.lam, f.nu, D.model.rho), cells = [];
-    for (let i = 0; i < M.length; i++) cells.push([M[i], Math.floor(i / 11), i % 11]);
-    cells.sort((x, y) => y[0] - x[0]);
-    h += `<div class="sk e"></div><div class="sk l sc6">Goles esperados ${nf1.format(f.lam)} – ${nf1.format(f.nu)} · marcadores más probables: ${cells.slice(0, 4).map(c => c[1] + '-' + c[2] + ' ' + nf0.format(100 * c[0]) + ' %').join(', ')}</div>`;
-    (s ? s.key.slice(0, 2) : []).forEach(l => {
-      h += `<div class="sk e"></div><div class="sk l">${esc(nm(l.team))} ${MET[l.metric]}</div>` + l.v.map((v, i) => `<div class="sk skv ${i === k ? 'on' : ''}">${pct0(v)}</div>`).join('') + `<div class="sk e"></div>`;
-    });
-  });
-  $('#qn').innerHTML = h;
-  /* móvil: una tarjeta por partido con los tres resultados en grande y debajo lo que se juega */
+  /* una tarjeta por partido con los tres resultados en grande y debajo lo que se juega con cada uno */
   $('#qm').innerHTML = next.map(f => {
     const st = mstate(f), k = outIdx(st.sc), mx = f.p.indexOf(Math.max(...f.p)), kf = D.fixtures.indexOf(f), LS = liveState(), s = stk[f.h + '-' + f.a];
     const lab = st.s === 'live' ? `<span class="st live"><span class="dot"></span>${st.est ? 'En juego' : st.ht ? 'Descanso' : 'En juego' + (st.min ? ' · ' + st.min + '′' : '')}</span>`
@@ -618,8 +577,8 @@ function jornada() {
     return c + '</div>';
   }).join('');
   const ap = D.fixtures.filter(f => f.status === 'aplazado');
-  $('#qnote').textContent = 'Las líneas de debajo de cada partido dicen cómo queda cada equipo si gana el local (1), si empatan (X) o si gana el visitante (2). Durante el partido se resalta el escenario del marcador actual.' +
-    (ap.length ? ` Pendiente de nueva fecha: ${ap.map(f => N[f.h] + ' – ' + N[f.a]).join(', ')}.` : '');
+  $('#qnote').textContent = ap.length ? `Pendiente de nueva fecha: ${ap.map(f => N[f.h] + ' – ' + N[f.a]).join(', ')}.` : '';
+  $('#qnote').hidden = !ap.length;
 }
 
 /* ---------- barra de directo ---------- */
