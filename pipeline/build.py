@@ -67,6 +67,36 @@ def keep_known_results(played, pending, prev_played, now_utc, hours=3):
     return played + keep, rest, keep
 
 
+def cambios_dia(played, now, prev, top=10):
+    """«Lo que se movió» de la web: todos los partidos del último día con resultados y cuánto se han movido las
+    cifras desde antes del primero de ellos, no solo con la última actualización (eso sigue en `changes.deltas`,
+    que usan cronica.py y avisos.py para contar cada partido). Referencia: el estado con los partidos de los días
+    anteriores, que se busca en este orden: la guardada en el data.json anterior para ese mismo día, el propio
+    data.json anterior (primera actualización del día) o el punto de la evolución con esos partidos.
+    Sin ninguna, devuelve None y la web enseña los cambios de la última actualización, como antes."""
+    if not played:
+        return None
+    day = max(m['date'] for m in played)
+    n0 = sum(m['date'] < day for m in played)
+    prev = prev or {}
+    old = (prev.get('changes') or {}).get('dia') or {}
+    if old.get('fecha') == day and old.get('n0') == n0 and old.get('base'):
+        base = old['base']
+    elif prev.get('teams') and len(prev.get('played') or []) == n0:
+        base = {t['id']: {m: t[m] for m in METRICS} for t in prev['teams']}
+    else:
+        e = next((e for e in reversed(prev.get('evolution') or []) if e.get('played') == n0 and all(m in e for m in METRICS)), None)
+        if e is None:
+            return None
+        base = {t: {m: e[m][t] for m in METRICS} for t in e['title'] if all(t in e[m] for m in METRICS)}
+    deltas = [dict(team=t, metric=m, before=round(base[t][m], 4), after=round(now[t][m], 4), d=round(now[t][m] - base[t][m], 4))
+              for t in now if t in base for m in METRICS if abs(now[t][m] - base[t][m]) >= 0.005]
+    deltas.sort(key=lambda x: -abs(x['d']))
+    hoy = sorted((m for m in played if m['date'] == day), key=lambda m: (m.get('utc') or '', m['date']))
+    return dict(fecha=day, n0=n0, results=[dict(h=tid(m['home']), a=tid(m['away']), hg=m['hg'], ag=m['ag'], date=m['date']) for m in hoy],
+                deltas=deltas[:top], base={t: {m: round(v[m], 4) for m in METRICS} for t, v in base.items()})
+
+
 def umbrales(cuts, minimo=200):
     """¿Cuántos puntos hacen falta? Para cada total de puntos finales con suficientes casos, en qué parte de
     las temporadas simuladas se salva el equipo que los saca (no acaba en los tres últimos) y en cuál entra en
@@ -224,6 +254,13 @@ def main():
         for d in changes.get('deltas', []):
             if d['team'] in now:
                 d['after'] = round(now[d['team']][d['metric']], 4); d['d'] = round(d['after'] - d['before'], 4)
+    if changes is not None and not args.changes_since:
+        # en la web, todo el día: los partidos ya jugados de ese día y lo que se ha movido con todos ellos
+        dia = cambios_dia(played, now, prev)
+        if dia:
+            changes['dia'] = dia
+        else:
+            changes.pop('dia', None)
 
     # --- evolución: un punto por actualización (o recalculada semana a semana)
     evo_path = os.path.join(SITE, 'evolution.json')

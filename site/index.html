@@ -161,7 +161,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px 40px;align-items:start}
-.res{display:flex;flex-wrap:wrap;gap:8px}
+.res{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .res span{background:var(--soft);border-radius:6px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mv{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) auto;gap:4px 14px;align-items:center}
 .mvr{display:contents}
@@ -666,11 +666,16 @@ $('#tclose').onclick = () => $('#toast').style.display = 'none';
 function cambios() {
   const C = D.changes;
   if (!C) { $('#cambios').hidden = true; return; } $('#cambios').hidden = false;
-  $('#ct').textContent = C.demo ? 'Lo que se movió con el partido de la demo' : `Lo que se movió desde el ${fdate(C.since)}`;
-  $('#cl').textContent = `${C.results.length} resultado${C.results.length === 1 ? '' : 's'} nuevo${C.results.length === 1 ? '' : 's'}. Estos son los movimientos más grandes en las probabilidades de título, top 4 y descenso.`;
-  $('#res').innerHTML = C.results.map(m => `<span>${esc(D.names[m.h])} ${m.hg}-${m.ag} ${esc(D.names[m.a])}</span>`).join('');
+  // todo el día (C.dia): los partidos ya jugados ese día y lo que se ha movido con todos ellos
+  const W = (!C.demo && C.dia) || C, n = W.results.length;
+  $('#ct').textContent = C.demo ? 'Lo que se movió con el partido de la demo' : C.dia ? `Lo que se movió el ${fdate(C.dia.fecha)}` : `Lo que se movió desde el ${fdate(C.since)}`;
+  $('#cl').textContent = C.dia && !C.demo
+    ? (n === 1 ? 'El partido del día y lo que más movió en las probabilidades de título, top 4 y descenso.'
+      : `Los ${n} partidos del día y lo que más movieron entre todos en las probabilidades de título, top 4 y descenso.`)
+    : `${n} resultado${n === 1 ? '' : 's'} nuevo${n === 1 ? '' : 's'}. Estos son los movimientos más grandes en las probabilidades de título, top 4 y descenso.`;
+  $('#res').innerHTML = W.results.map(m => `<span>${esc(D.names[m.h])} ${m.hg}-${m.ag} ${esc(D.names[m.a])}</span>`).join('');
   const TAG = {title: ['Campeón', 'var(--mt)'], top4: ['Top 4', 'var(--m4)'], releg: ['Descenso', 'var(--mr)']};
-  $('#mv').innerHTML = C.deltas.filter(x => Math.abs(x.d) >= 0.005).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8)
+  $('#mv').innerHTML = W.deltas.filter(x => Math.abs(x.d) >= 0.005).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8)
     .map(x => `<div class="mvr"><span class="tm">${esc(nm(x.team))}</span><span class="ft"><i class="mtag" style="--c:${TAG[x.metric][1]}">${TAG[x.metric][0]}</i>${pct(x.before)} → ${pct(x.after)}</span><span class="d">${pp(x.d)}</span></div>`).join('');
 }
 
