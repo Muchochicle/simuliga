@@ -142,13 +142,33 @@ button{font:inherit;color:inherit;cursor:pointer}
 .legend2{color:var(--mut);font-size:14px;margin-top:12px}
 .qn .sc6{grid-column:2/-1}
 .qn .lv{color:var(--live);font-weight:600}
+/* en el móvil, una tarjeta por partido (#qm) en lugar de la tabla (#qn) */
+.qm{display:none}
+.mc{background:var(--soft);border-radius:14px;padding:14px;margin-top:12px}
+.mch{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.mch .sc{color:var(--ink)}
+.mct{font:700 19px/1.25 Archivo,Inter,sans-serif;letter-spacing:-.01em;margin:4px 0 10px}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.m3 .o{background:var(--card);border-radius:10px;padding:8px 4px;text-align:center;border:2px solid transparent}
+.m3 .o span{display:block;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m3 .o b{font:800 22px/1.15 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.m3 .o.max{border-color:var(--heat)}.m3 .o.max b{color:var(--acc)}
+.mlv{margin-top:10px;font-size:14px;color:var(--live);font-weight:600}
+.mlv .m3{margin-top:4px}.mlv .m3 span{text-align:center;font-variant-numeric:tabular-nums}.mlv .m3 .on{text-decoration:underline;text-underline-offset:3px}
+.mst{margin-top:12px;border-top:1px solid var(--rule);padding-top:8px}
+.mst>p{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--mut)}
+.msr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px;padding:5px 0}
+.msr .lab{grid-column:1/-1;font-size:14px;font-weight:600}
+.msr span:not(.lab){text-align:center;font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px;border-radius:6px}
+.msr span.on{color:var(--ink);font-weight:700;background:color-mix(in oklab,var(--acc) 12%,transparent)}
+@media(max-width:700px){.qn{display:none}.qm{display:block}}
 @media(max-width:700px){.qn{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(4.5em,auto)}.qn .when,.qn .mt,.qn .qh.w,.qn .qh.m,.qn .sk.l{grid-column:1/-1}.qn .when{padding-bottom:0}.qn .mt{padding-block:0}.qn .qh.w,.qn .qh.m,.qn .sk.e{display:none}.qn .sk.l{padding-bottom:0!important}}
 </style>
 <section class="band" id="jornada">
 <div class="wrap">
   <h2 id="qt">La jornada</h2>
-  <p class="lede">Probabilidad de 1, X y 2 antes de cada partido y, debajo, lo que está en juego: cómo quedaría la Liga con cada resultado. Durante el partido se resalta el escenario del marcador actual; al terminar, la web vuelve a simular la temporada, algo que puede tardar unos minutos.</p>
-  <div class="qn" id="qn"></div>
+  <p class="lede">Quién gana cada partido y lo que se juega: cómo cambia la Liga según el resultado. Al acabar cada partido volvemos a simular la temporada.</p>
+  <div class="qn" id="qn"></div><div class="qm" id="qm"></div>
   <p class="legend2" id="qnote"></p>
   <p class="tgl">¿No vas a estar mirando la web durante el partido? <a href="https://t.me/simuliga" rel="noopener">Únete al canal de Telegram</a> y te avisamos cuando un resultado cambie de verdad la lucha por el título, la Champions o el descenso.</p><!--newsletter-->
 </div>
@@ -159,8 +179,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .res{display:flex;flex-wrap:wrap;gap:8px}
 .res span{background:var(--soft);border-radius:6px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mv{display:grid;grid-template-columns:minmax(7em,auto) minmax(0,1fr) auto;gap:4px 14px;align-items:center}
-.mv .d{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.mv .ft{color:var(--mut);font-variant-numeric:tabular-nums}
+.mvr{display:contents}
+.mv .d{font:800 18px Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.mv .ft{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mtag{display:inline-block;font-style:normal;font-size:13px;font-weight:600;color:var(--ink);padding:1px 8px;border-radius:999px;background:color-mix(in oklab,var(--c) 20%,transparent);margin-right:8px}
+@media(max-width:760px){.mv{display:block}.mvr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tm d" "ft ft";gap:0 10px;padding:8px 0;border-bottom:1px solid var(--rule)}.mvr:last-child{border-bottom:0}.mvr .tm{grid-area:tm}.mvr .d{grid-area:d}.mvr .ft{grid-area:ft;font-size:15px}}
 @media(max-width:760px){.ch{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="cambios">
@@ -576,6 +599,24 @@ function jornada() {
     });
   });
   $('#qn').innerHTML = h;
+  /* móvil: una tarjeta por partido con los tres resultados en grande y debajo lo que se juega */
+  $('#qm').innerHTML = next.map(f => {
+    const st = mstate(f), k = outIdx(st.sc), mx = f.p.indexOf(Math.max(...f.p)), kf = D.fixtures.indexOf(f), LS = liveState(), s = stk[f.h + '-' + f.a];
+    const lab = st.s === 'live' ? `<span class="st live"><span class="dot"></span>${st.est ? 'En juego' : st.ht ? 'Descanso' : 'En juego' + (st.min ? ' · ' + st.min + '′' : '')}</span>`
+      : st.s === 'ft' ? `<span class="st"><span class="spin" aria-hidden="true"></span>${st.est ? 'Terminado' : 'Final'} · recalculando</span>` : st.s === 'off' ? '<span class="st">Aplazado</span>' : esc(f.when);
+    const score = st.sc ? `<span class="sc">${st.sc[0]}-${st.sc[1]}</span>` : `<span>Marcador probable ${esc(f.likely)}</span>`;
+    const tn = id => id === 'RSO' ? 'R. Sociedad' : nm(id), names = [tn(f.h), 'Empate', tn(f.a)];
+    let c = `<div class="mc"><div class="mch">${lab}${score}</div><h3 class="mct">${esc(N[f.h])} – ${esc(N[f.a])}</h3>`
+      + `<div class="m3">${f.p.map((p, i) => `<div class="o ${i === mx ? 'max' : ''}"><span>${esc(names[i])}</span><b>${nf0.format(100 * p)} %</b></div>`).join('')}</div>`;
+    if (LS && LS.mp[kf]) {
+      const lm = LS.mp[kf].indexOf(Math.max(...LS.mp[kf]));
+      c += `<div class="mlv">Ahora, con el ${st.sc[0]}-${st.sc[1]} y lo que queda<div class="m3">${LS.mp[kf].map((v, i) => `<span class="${i === lm ? 'on' : ''}">${pct0(v)}</span>`).join('')}</div>`
+        + (s && s.key.length ? `<div style="margin-top:6px;font-weight:400">Si sigue así: ${s.key.slice(0, 2).map(l => `${esc(nm(l.team))} ${MET[l.metric]} ${pct(LS.adj[l.team][l.metric])} (antes ${pct(tv(l.team, l.metric))})`).join(' · ')}</div>` : '') + '</div>';
+    }
+    const ks = s ? s.key.slice(0, 2) : [];
+    if (ks.length) c += `<div class="mst"><p>Lo que se juega con cada resultado</p>${ks.map(l => `<div class="msr"><span class="lab">${esc(nm(l.team))} ${MET[l.metric]}</span>${l.v.map((v, i) => `<span class="${i === k ? 'on' : ''}">${pct0(v)}</span>`).join('')}</div>`).join('')}</div>`;
+    return c + '</div>';
+  }).join('');
   const ap = D.fixtures.filter(f => f.status === 'aplazado');
   $('#qnote').textContent = 'Las líneas de debajo de cada partido dicen cómo queda cada equipo si gana el local (1), si empatan (X) o si gana el visitante (2). Durante el partido se resalta el escenario del marcador actual.' +
     (ap.length ? ` Pendiente de nueva fecha: ${ap.map(f => N[f.h] + ' – ' + N[f.a]).join(', ')}.` : '');
@@ -659,7 +700,9 @@ function cambios() {
   $('#ct').textContent = C.demo ? 'Lo que se movió con el partido de la demo' : `Lo que se movió desde el ${fdate(C.since)}`;
   $('#cl').textContent = `${C.results.length} resultado${C.results.length === 1 ? '' : 's'} nuevo${C.results.length === 1 ? '' : 's'}. Estos son los movimientos más grandes en las probabilidades de título, top 4 y descenso.`;
   $('#res').innerHTML = C.results.map(m => `<span>${esc(D.names[m.h])} ${m.hg}-${m.ag} ${esc(D.names[m.a])}</span>`).join('');
-  $('#mv').innerHTML = C.deltas.slice(0, 8).map(x => `<span class="tm">${esc(nm(x.team))}</span><span class="ft">${MET[x.metric]}: ${pct(x.before)} → ${pct(x.after)}</span><span class="d">${pp(x.d)}</span>`).join('');
+  const TAG = {title: ['Campeón', 'var(--mt)'], top4: ['Top 4', 'var(--m4)'], releg: ['Descenso', 'var(--mr)']};
+  $('#mv').innerHTML = C.deltas.filter(x => Math.abs(x.d) >= 0.005).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 8)
+    .map(x => `<div class="mvr"><span class="tm">${esc(nm(x.team))}</span><span class="ft"><i class="mtag" style="--c:${TAG[x.metric][1]}">${TAG[x.metric][0]}</i>${pct(x.before)} → ${pct(x.after)}</span><span class="d">${pp(x.d)}</span></div>`).join('');
 }
 
 /* ---------- tabla ---------- */
