@@ -1,13 +1,13 @@
 """SEO: escribe robots.txt y sitemap.xml y pone direcciones absolutas en la vista previa (og:image/og:url).
 Uso: SITE_URL=https://tu-dominio.es/ python pipeline/seo.py   (en GitHub Actions se rellena solo)"""
-import datetime as dt, os, re, sys
+import datetime as dt, hashlib, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = os.path.join(ROOT, 'site')
+SITE = os.environ.get('SITE_DIR') or os.path.join(ROOT, 'site')  # SITE_DIR: solo para las pruebas
 url = (os.environ.get('SITE_URL') or '').strip()
 if not url:
     sys.exit('Sin SITE_URL: no cambio nada.')
 url = url.rstrip('/') + '/'
-today = dt.date.today().isoformat()
+now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
 open(os.path.join(SITE, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {url}sitemap.xml\n')
 eq = os.path.join(SITE, 'equipo')
 extra = []
@@ -18,11 +18,7 @@ for d in ('partido', 'equipo'):  # páginas estáticas de partidos y equipos
 for d in ('quien-gana-la-liga', 'quien-va-a-la-champions', 'quien-baja-a-segunda', 'privacidad'):  # páginas de preguntas
     if os.path.exists(os.path.join(SITE, d, 'index.html')):
         extra.append(f'{d}/')
-open(os.path.join(SITE, 'sitemap.xml'), 'w').write(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    f'  <url><loc>{url}</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq></url>\n'
-    + ''.join(f'  <url><loc>{url}{u}</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>\n' for u in extra)
-    + '</urlset>\n')
+
 p = os.path.join(SITE, 'index.html'); s = open(p, encoding='utf-8').read()
 s = re.sub(r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="{url}share/titulo.png">', s)
 s = re.sub(r'\n?<meta property="og:url" content="[^"]*">', '', s)
@@ -55,6 +51,38 @@ for root, _, files in os.walk(SITE):
             h = h.replace('<!--newsletter-->', '<!--newsletter-->' + BOX)
         if h != h0:
             open(fp, 'w', encoding='utf-8').write(h); n += 1
+
+
+def huella(*rutas):
+    """Huella del contenido de una página, sin el contador ni la caja de la newsletter (los pone este mismo script)."""
+    h = hashlib.sha256()
+    for r in rutas:
+        t = open(r, encoding='utf-8').read() if os.path.exists(r) else ''
+        t = re.sub(r'<!--visitas--><script[^>]*></script>', '', t)
+        t = re.sub(r'<!--newsletter--><p class="nlbox".*?</p>', '<!--newsletter-->', t, flags=re.S)
+        h.update(t.encode('utf-8'))
+    return h.hexdigest()[:16]
+
+
+# <lastmod> de verdad: la fecha solo cambia cuando cambia la página (huella guardada en lastmod.json, que se sube
+# con los datos). Antes todas decían «hoy» en cada ejecución y Google deja de fiarse de un sitemap así.
+# La portada se dibuja con data.json, así que su huella incluye los datos.
+paginas = {'': huella(os.path.join(SITE, 'index.html'), os.path.join(SITE, 'data.json'))}
+paginas.update({u: huella(os.path.join(SITE, u, 'index.html') if u.endswith('/') else os.path.join(SITE, u)) for u in extra})
+fp = os.path.join(SITE, 'lastmod.json')
+try:
+    prev = json.load(open(fp, encoding='utf-8'))
+except (OSError, ValueError):
+    prev = {}
+lastmod = {u: prev[u] if isinstance(prev.get(u), dict) and prev[u].get('h') == h else {'h': h, 't': now} for u, h in paginas.items()}
+if lastmod != prev:
+    with open(fp, 'w', encoding='utf-8') as f:
+        json.dump(lastmod, f, ensure_ascii=False, indent=0, sort_keys=True)
+        f.write('\n')
+open(os.path.join(SITE, 'sitemap.xml'), 'w').write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + ''.join(f'  <url><loc>{url}{u}</loc><lastmod>{lastmod[u]["t"]}</lastmod></url>\n' for u in paginas)
+    + '</urlset>\n')
 if TAG or BOX:
     print(f'Contador de visitas: {"sí" if TAG else "no"} · newsletter: {"sí" if BOX else "no"} · {n} páginas')
 print('SEO listo para', url)

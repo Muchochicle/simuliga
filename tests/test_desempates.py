@@ -502,3 +502,31 @@ def test_lo_que_se_movio_cuenta_todo_el_dia():
     assert d3['deltas'][0]['before'] == 0.06 and len(d3['results']) == 2
     # sin ninguna referencia: None (la web enseña lo de la última actualización, como antes)
     assert build.cambios_dia(ayer + [m('SEV', 'RAC', '2026-12-19')], est(0.09), dict(played=[{}, {}, {}])) is None
+
+
+def test_sitemap_con_fechas_reales(tmp_path):
+    # <lastmod> solo cambia cuando cambia la página. Si todas dicen «ahora» en cada ejecución (cada 5 minutos),
+    # Google deja de fiarse del sitemap y tarda más en rastrear las páginas nuevas.
+    import re, shutil, time
+    site = tmp_path / 'site'
+    for d in ('equipo', 'partido'):
+        (site / d).mkdir(parents=True)
+        (site / d / 'index.html').write_text(f'<html><body>{d}<!--newsletter--></body></html>', encoding='utf-8')
+    (site / 'equipo' / 'getafe.html').write_text('<html><body>Getafe<!--newsletter--></body></html>', encoding='utf-8')
+    (site / 'partido' / 'getafe-levante.html').write_text('<html><body>Getafe-Levante</body></html>', encoding='utf-8')
+    shutil.copy(os.path.join(ROOT, 'site', 'index.html'), site / 'index.html')
+    (site / 'data.json').write_text('{"updated": "2026-12-20"}', encoding='utf-8')
+    env = dict(os.environ, SITE_DIR=str(site), SITE_URL='https://simuliga.es/', CF_BEACON='0123456789abcdef0123456789abcdef',
+               NEWSLETTER_URL='https://ejemplo.es/alta')
+    run = lambda: subprocess.run([sys.executable, os.path.join(ROOT, 'pipeline', 'seo.py')], env=env, check=True, capture_output=True)
+    fechas = lambda: dict(re.findall(r'<loc>https://simuliga\.es/([^<]*)</loc><lastmod>([^<]+)</lastmod>', (site / 'sitemap.xml').read_text()))
+    run(); f1 = fechas()
+    assert set(f1) == {'', 'equipo/', 'equipo/getafe.html', 'partido/', 'partido/getafe-levante.html'}
+    assert all(re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00', v) for v in f1.values())
+    assert 'nlbox' in (site / 'equipo' / 'getafe.html').read_text()  # el contador y la newsletter no cuentan como cambio
+    time.sleep(1.1); run()
+    assert fechas() == f1
+    (site / 'equipo' / 'getafe.html').write_text('<html><body>Getafe, con datos nuevos<!--newsletter--></body></html>', encoding='utf-8')
+    (site / 'data.json').write_text('{"updated": "2026-12-21"}', encoding='utf-8')
+    time.sleep(1.1); run(); f2 = fechas()
+    assert {u for u in f1 if f1[u] != f2[u]} == {'', 'equipo/getafe.html'}  # la portada cambia con los datos
