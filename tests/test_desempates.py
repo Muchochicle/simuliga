@@ -552,3 +552,33 @@ def test_portada_enlaza_a_cada_equipo(tmp_path):
     assert len(enlaces) == len(set(enlaces)) == 20
     assert all((site / e).exists() for e in enlaces)
     assert 'Real&nbsp;Madrid</a>' in s
+
+
+def test_compartir_en_x(tmp_path):
+    # Cada página de equipo, de pregunta y de partido lleva «Compartir en X» con el post ya escrito, el enlace
+    # a esa página y «vía @simuliga_es» (así cada post compartido trae visitas a la cuenta), y cabe en un post.
+    import re, urllib.parse
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import pages, temas, cronica
+    d = json.load(open(os.path.join(ROOT, 'site', 'data.json')))
+    pages.generate(d, str(tmp_path), 'https://simuliga.es/')
+    temas.generate(d, str(tmp_path), 'https://simuliga.es/')
+
+    def intent(path):
+        s = (tmp_path / path).read_text(encoding='utf-8')
+        assert s.count('class="xb"') == 1 and '<!--compartir-->' not in s and 'href="https://x.com/simuliga_es"' in s
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(re.search(r'href="(https://x\.com/intent/tweet\?[^"]+)"', s).group(1).replace('&amp;', '&')).query)
+        assert q['via'] == ['simuliga_es'] and len(q['text'][0]) <= 200  # + enlace (23) + «via @simuliga_es» < 280
+        return q
+    lider = d['teams'][0]
+    q = intent(f"equipo/{pages.slug(lider['name'])}.html")
+    assert q['url'] == [f"https://simuliga.es/equipo/{pages.slug(lider['name'])}.html"] and q['text'][0].startswith(lider['name'] + ':')
+    q = intent('quien-gana-la-liga/index.html')
+    assert q['url'] == ['https://simuliga.es/quien-gana-la-liga/'] and lider['name'] in q['text'][0]
+    assert 'class="xb"' not in (tmp_path / 'equipo' / 'index.html').read_text(encoding='utf-8')  # el listado no lo lleva
+    assert pages.recorta('a' * 300).endswith('…') and len(pages.recorta('a' * 300)) == 200
+    assert pages.recorta('Uno dos. ' * 30) == ('Uno dos. ' * 22).strip()  # corta por la última frase entera
+    # la crónica de X lleva la imagen de la pregunta que protagoniza el partido (en X no va el enlace)
+    (tmp_path / 'share').mkdir()
+    assert cronica.IMAGEN == {'quien-gana-la-liga/': 'titulo.png', 'quien-va-a-la-champions/': 'champions.png',
+                              'quien-baja-a-segunda/': 'descenso.png'}

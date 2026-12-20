@@ -288,6 +288,17 @@ def enlace(data, r, vals=None):
     return TEMA[f[0]] if f else ''
 
 
+IMAGEN = {'quien-gana-la-liga/': 'titulo.png', 'quien-va-a-la-champions/': 'champions.png', 'quien-baja-a-segunda/': 'descenso.png'}
+
+
+def imagen_x(data, r, vals=None):
+    """Imagen que acompaña la crónica en X: la de la pregunta que protagoniza el partido, ya con las cifras
+    de después del partido (build.py la acaba de generar). En X no va el enlace, así que la imagen hace de vista previa."""
+    f = IMAGEN.get(enlace(data, r, vals))
+    path = os.path.join(SITE, 'share', f) if f else ''
+    return open(path, 'rb').read() if path and os.path.exists(path) else None
+
+
 def key(r):
     return f"{r['date']}:{r['h']}-{r['a']}"
 
@@ -331,7 +342,7 @@ def main():
             if red('bluesky'):
                 bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], bsky, url=url if url in bsky else ''); print('  Bluesky: publicado')
             if red('x'):
-                x_post(txt); print('  X: publicado')  # sin enlace: en X un post con enlace cuesta mucho más
+                x_post(txt, imagen_x(data, r, vals)); print('  X: publicado')  # sin enlace (X le quita alcance y cuesta más), con imagen
         except Exception as e:  # una red caída no debe parar la web
             print(f'  Error al publicar: {e}')
         log['publicados'] = (log['publicados'] + [{'partido': key(r), 'texto': txt}])[-100:]

@@ -80,6 +80,7 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <h1>{e(N[h])} – {e(N[a])}: pronóstico y probabilidades</h1>
 <p>Según nuestro modelo de goles y goles esperados (xG), {('el favorito' + (', por poco,' if sorted(f['p'])[2] - sorted(f['p'])[1] < 0.05 else '') + ' es ' + e(art(h if fav == 0 else a, N[h if fav == 0 else a]))) if fav != 1 else 'el resultado más probable es el empate'}. Esperamos {f"{f['lam']:.1f}".replace('.', ',')} goles {e('de la ' if h in FEM else 'del ')}{e(N[h])} y {f"{f['nu']:.1f}".replace('.', ',')} {e('de la ' if a in FEM else 'del ')}{e(N[a])}.</p>
 <div class="x3"><div class="{'on' if fav == 0 else ''}"><b>{p0(f['p'][0])}</b><span>Gana {e(N[h])}</span></div><div class="{'on' if fav == 1 else ''}"><b>{p0(f['p'][1])}</b><span>Empate</span></div><div class="{'on' if fav == 2 else ''}"><b>{p0(f['p'][2])}</b><span>Gana {e(N[a])}</span></div></div>
+<!--compartir-->
 <h2>Marcadores más probables</h2>
 <div class="tw"><table>{''.join(f'<tr><td>{i}-{j}</td><td class="bw"><span class="bar" style="width:{max(2, round(100 * v / top[0][0]))}%"></span></td><td class="n">{pct(v)}</td></tr>' for v, i, j in top)}</table></div>
 {st_html}
@@ -87,7 +88,9 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <div class="tw"><table><tr><th>Equipo</th><th class="n">Puesto</th><th class="n">Puntos</th><th class="n">Últimos 5</th><th class="n">Campeón</th><th class="n">Top 4</th><th class="n">Descenso</th></tr>{side(h)}{side(a)}</table></div>
 <p style="color:var(--mut);font-size:14px">Últimos 5: V victoria, E empate, D derrota (el más reciente, a la derecha). Campeón, top 4 y descenso: probabilidades según 100.000 temporadas simuladas.</p>
 <a class="cta" href="../#jornada">Seguir el partido en directo: el marcador y cómo cambia la Liga</a>"""
-        open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else '', img))
+        share = (f"{N[h]} – {N[a]} ({cuando(f['utc'])}): gana {art(h, N[h])} {p0(f['p'][0])}, empate {p0(f['p'][1])}, "
+                 f"gana {art(a, N[a])} {p0(f['p'][2])}, según el modelo de Simuliga.")
+        open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else '', img, share))
         made.append(s); upcoming.append((f, s))
 
     for r in [r for r in done if r.get('src') == 'previa']:  # partidos jugados con pronóstico guardado antes de empezar
@@ -104,9 +107,11 @@ def generate(data, site_dir, site_url='', ledger_rows=None):
 <h1>{e(N[h])} {hg}-{ag} {e(N[a])}: lo que decía el modelo</h1>
 <p>Este pronóstico se guardó antes del partido y no se ha tocado después. {e(verdict)}</p>
 <div class="x3">{''.join(f'<div class="{"on" if i == k else ""}"><b>{p0(r["p"][i])}</b><span>{e(lab[i])}{" · resultado" if i == k else ""}</span></div>' for i in range(3))}</div>
+<!--compartir-->
 <p><a href="../#aciertos">Ver todos los aciertos y fallos del modelo esta temporada</a></p>
 <a class="cta" href="../">Ver la Liga en directo</a>"""
-        open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else '', img))
+        share = f"{N[h]} {hg}-{ag} {N[a]}. Antes del partido, el modelo daba: {low[0]} {p0(r['p'][0])}, empate {p0(r['p'][1])}, {low[2]} {p0(r['p'][2])}. {verdict}"
+        open(os.path.join(out, s + '.html'), 'w', encoding='utf-8').write(page(title, desc, style + body, base + s + '.html' if base else '', img, share))
         made.append(s); recent.append((r, s))
 
     up = fecha(data['updated'])
