@@ -9,7 +9,8 @@
   "2026-12-19:SEV-RAC",
   "2026-12-19:VCF-ESP",
   "2026-12-19:OSA-VIL",
-  "2026-12-19:BAR-RSO"
+  "2026-12-19:BAR-RSO",
+  "2026-12-20:RVC-MCF"
  ],
  "publicados": [
   {
@@ -47,6 +48,10 @@
   {
    "partido": "2026-12-19:BAR-RSO",
    "texto": "El Barça golea a la Real Sociedad (3-0), un resultado que apenas mueve sus opciones."
+  },
+  {
+   "partido": "2026-12-20:RVC-MCF",
+   "texto": "El Rayo gana al Málaga (3-2) y sigue lejos del descenso: baja en el 3 % de las temporadas simuladas (antes del partido, en el 4 %). Para el Málaga es casi una condena: baja en prácticamente todas las temporadas simuladas."
   }
  ]
 }
