@@ -1,6 +1,6 @@
 """SEO: escribe robots.txt y sitemap.xml y pone direcciones absolutas en la vista previa (og:image/og:url).
 Uso: SITE_URL=https://tu-dominio.es/ python pipeline/seo.py   (en GitHub Actions se rellena solo)"""
-import datetime as dt, hashlib, json, os, re, sys
+import datetime as dt, hashlib, html, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.environ.get('SITE_DIR') or os.path.join(ROOT, 'site')  # SITE_DIR: solo para las pruebas
 url = (os.environ.get('SITE_URL') or '').strip()
@@ -25,6 +25,18 @@ s = re.sub(r'\n?<meta property="og:url" content="[^"]*">', '', s)
 s = s.replace('<meta property="og:type" content="website">', f'<meta property="og:type" content="website">\n<meta property="og:url" content="{url}">')
 s = re.sub(r'\n?<link rel="canonical" href="[^"]*">', '', s)
 s = s.replace('<meta name="theme-color"', f'<link rel="canonical" href="{url}">\n<meta name="theme-color"', 1)
+# Enlaces a la página de cada equipo en el pie de la portada, que es la página que más visita Google. Sin ellos,
+# las de equipo solo se encontraban desde /equipo/ y se quedaban en «Descubierta: actualmente sin indexar».
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from pages import slug
+    N = json.load(open(os.path.join(SITE, 'data.json'), encoding='utf-8'))['names']
+    eqs = sorted((slug(n), n) for n in N.values())
+except (OSError, ValueError, KeyError, AttributeError):
+    eqs = []
+eqs = '&nbsp;· '.join(f'<a href="equipo/{sl}.html">{html.escape(n).replace(" ", "&nbsp;")}</a>'  # sin partir «Real Madrid» ni empezar línea con «·»
+                      for sl, n in eqs if os.path.exists(os.path.join(SITE, 'equipo', sl + '.html')))
+s = re.sub(r'<!--equipos-->.*?<!--/equipos-->', lambda m: '<!--equipos-->' + (f'<nav class="fnav" aria-label="Equipos">Equipos: {eqs}</nav>' if eqs else '') + '<!--/equipos-->', s, flags=re.S)
 open(p, 'w', encoding='utf-8').write(s)
 # Contador de visitas (Cloudflare Web Analytics: sin cookies) y caja de la newsletter, en todas las páginas.
 # Se activan con las variables del repositorio CF_BEACON (el código público del contador) y NEWSLETTER_URL
