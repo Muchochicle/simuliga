@@ -530,3 +530,25 @@ def test_sitemap_con_fechas_reales(tmp_path):
     (site / 'data.json').write_text('{"updated": "2026-12-21"}', encoding='utf-8')
     time.sleep(1.1); run(); f2 = fechas()
     assert {u for u in f1 if f1[u] != f2[u]} == {'', 'equipo/getafe.html'}  # la portada cambia con los datos
+
+
+def test_portada_enlaza_a_cada_equipo(tmp_path):
+    # La portada es la página que más visita Google: su pie enlaza a las 20 páginas de equipo para que no se
+    # queden en «Descubierta: actualmente sin indexar». Lo pone seo.py al publicar.
+    import re, shutil
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import pages
+    d = json.load(open(os.path.join(ROOT, 'site', 'data.json')))
+    site = tmp_path / 'site'; site.mkdir()
+    pages.generate(d, str(site), 'https://simuliga.es/')
+    for f in ('index.html', 'data.json'):
+        shutil.copy(os.path.join(ROOT, 'site', f), site / f)
+    env = dict(os.environ, SITE_DIR=str(site), SITE_URL='https://simuliga.es/')
+    for _ in range(2):  # dos veces: no se duplica
+        subprocess.run([sys.executable, os.path.join(ROOT, 'pipeline', 'seo.py')], env=env, check=True, capture_output=True)
+    s = (site / 'index.html').read_text(encoding='utf-8')
+    assert s.count('aria-label="Equipos"') == 1
+    enlaces = re.findall(r'href="(equipo/[a-z-]+\.html)"', s)
+    assert len(enlaces) == len(set(enlaces)) == 20
+    assert all((site / e).exists() for e in enlaces)
+    assert 'Real&nbsp;Madrid</a>' in s
