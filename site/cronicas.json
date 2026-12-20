@@ -10,7 +10,8 @@
   "2026-12-19:VCF-ESP",
   "2026-12-19:OSA-VIL",
   "2026-12-19:BAR-RSO",
-  "2026-12-20:RVC-MCF"
+  "2026-12-20:RVC-MCF",
+  "2026-12-20:RCC-ATM"
  ],
  "publicados": [
   {
@@ -52,6 +53,10 @@
   {
    "partido": "2026-12-20:RVC-MCF",
    "texto": "El Rayo gana al Málaga (3-2) y sigue lejos del descenso: baja en el 3 % de las temporadas simuladas (antes del partido, en el 4 %). Para el Málaga es casi una condena: baja en prácticamente todas las temporadas simuladas."
+  },
+  {
+   "partido": "2026-12-20:RCC-ATM",
+   "texto": "El Celta cae ante el Atlético (0-2) y se le complica la permanencia: baja en el 15 % de las temporadas simuladas (antes del partido, en el 12 %). El Atlético sigue con la plaza de Champions muy bien encarrilada: del 95 % al 97 %."
   }
  ]
 }
