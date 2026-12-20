@@ -13,7 +13,8 @@
   "2026-12-20:RVC-MCF",
   "2026-12-20:RCC-ATM",
   "2026-12-20:GET-LEV",
-  "2026-12-20:ALA-ELC"
+  "2026-12-20:ALA-ELC",
+  "2026-12-20:DEP-RMA"
  ],
  "publicados": [
   {
@@ -67,6 +68,10 @@
   {
    "partido": "2026-12-20:ALA-ELC",
    "texto": "El Elche cae ante el Alavés (2-0) y se le complica la permanencia: ahora baja en el 42 % de las temporadas simuladas, cuando antes del partido bajaba en el 37 %."
+  },
+  {
+   "partido": "2026-12-20:DEP-RMA",
+   "texto": "El Deportivo cae ante el Madrid (0-3), aunque sigue lejos del descenso: baja en el 12 % de las temporadas simuladas (antes del partido, en el 10 %). El Madrid gana terreno en la pelea por el título: del 6 % al 8 %."
   }
  ]
 }
