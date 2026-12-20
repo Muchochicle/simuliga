@@ -276,7 +276,7 @@ def generate(data, site_dir, site_url=''):
 
         otros = ''.join(f'<a href="../{TEMAS[m]["dir"]}/">{e(TEMAS[m]["menu"])}</a>' for m in TEMAS if m != metric)
         body = (f'<p style="color:var(--mut);margin:0">LaLiga {e(season)} · actualizado el {e(up)} · {played} partidos jugados, {left} por jugar</p>'
-                f'<h1>{e(h1)}</h1><p class="ans">{e(ans)}</p><!--compartir-->'
+                f'<h1>{e(h1)}</h1><p class="ans">{e(ans)}</p>'
                 f'<h2>Probabilidad de cada equipo</h2>{tabla}{chart}{jornada}'
                 f'<a class="cta" href="../">Ver la Liga en directo y el simulador «¿Y si…?»</a>'
                 f'{faq_html}<h2>Más preguntas</h2><div class="mas">{otros}<a href="../equipo/">Todos los equipos</a><a href="../partido/">Pronósticos de la jornada</a></div>'
@@ -285,7 +285,7 @@ def generate(data, site_dir, site_url=''):
         # vista previa al compartir: la imagen del tema que se genera con cada actualización
         img = f"{base}share/{cfg['share']}.png" if base and os.path.exists(os.path.join(site_dir, 'share', f"{cfg['share']}.png")) else ''
         color = {'title': 'var(--mt)', 'top4': 'var(--m4)', 'releg': 'var(--mr)'}.get(metric, 'var(--heat)')
-        doc = page(title, desc, f'<style>{EXTRA_CSS}\n.bar{{background:{color}}}</style>' + body, canon, img, ans)
+        doc = page(title, desc, f'<style>{EXTRA_CSS}\n.bar{{background:{color}}}</style>' + body, canon, img)
         out = os.path.join(site_dir, cfg['dir']); os.makedirs(out, exist_ok=True)
         open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(doc)
         hechos.append(cfg['dir'])

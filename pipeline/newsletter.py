@@ -137,9 +137,7 @@ def build(data, rows, base, now=None):
     boton = (f'<a href="{base}" style="display:inline-block;background:{BRAND};color:{BAND};text-decoration:none;font-weight:700;'
              f'padding:11px 18px;border-radius:999px;margin:6px 8px 0 0">Ver la Liga en directo</a>'
              f'<a href="https://t.me/simuliga" style="display:inline-block;border:1px solid {RULE};color:{INK};text-decoration:none;'
-             f'font-weight:600;padding:10px 16px;border-radius:999px;margin:6px 8px 0 0">Avisos en Telegram</a>'
-             f'<a href="https://x.com/simuliga_es" style="display:inline-block;border:1px solid {RULE};color:{INK};text-decoration:none;'
-             f'font-weight:600;padding:10px 16px;border-radius:999px;margin:6px 0 0">Síguenos en X</a>')
+             f'font-weight:600;padding:10px 16px;border-radius:999px;margin:6px 0 0">Avisos en Telegram</a>')
     body = (
         f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
         f'<title>{e(subject)}</title></head><body style="margin:0;background:#F4F6FA;font-family:Inter,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:{INK}">'

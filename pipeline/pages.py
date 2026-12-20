@@ -8,7 +8,7 @@ import html, json, os, unicodedata, urllib.parse
 
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 FEM = {'RSO'}
-X_USER = 'simuliga_es'  # cuenta de X: «vía @simuliga_es» al compartir y enlace para seguirla
+X_USER = 'simuliga_es'  # cuenta de X: «vía @simuliga_es» al compartir
 
 CSS = """@font-face{font-family:Archivo;font-weight:100 900;font-display:swap;src:url(../fonts/Archivo.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(../fonts/Inter.woff2) format("woff2")}
@@ -28,7 +28,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 .bar{display:inline-block;height:8px;background:var(--heat);border-radius:4px;vertical-align:middle}
 .shx{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:4px 0 8px}
 .xb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:999px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
-.xb:hover{background:var(--soft)}.xb svg{flex:none}.xf{font-size:15px;font-weight:600}
+.xb:hover{background:var(--soft)}.xb svg{flex:none}
 .tgp{margin-top:22px;padding:12px 14px;background:var(--soft);border-radius:12px;font-size:15px}.tgp a{font-weight:600}
 .cta{display:inline-block;margin-top:18px;padding:12px 18px;background:var(--band);color:#fff;border-radius:10px;text-decoration:none;font-weight:700}
 footer{color:var(--mut);font-size:14px;border-top:1px solid var(--rule);margin-top:40px;padding-top:12px}
@@ -97,10 +97,10 @@ def recorta(text, limit=200):
 
 
 def compartir_x(text, url):
-    """Botón «Compartir en X» (post ya escrito, con el enlace y «vía @simuliga_es») y enlace para seguir la cuenta."""
+    """Botón «Compartir en X»: post ya escrito, con el enlace y «vía @simuliga_es». Solo en las páginas de equipo
+    (decisión del 20/12: no en todas partes, para no cargar la web)."""
     q = urllib.parse.urlencode({'text': recorta(text), 'url': url, 'via': X_USER}, quote_via=urllib.parse.quote)
-    return (f'<p class="shx"><a class="xb" href="https://x.com/intent/tweet?{html.escape(q)}" target="_blank" rel="noopener">{XLOGO}Compartir en X</a>'
-            f'<a class="xf" href="https://x.com/{X_USER}" rel="noopener">Seguir a @{X_USER}</a></p>')
+    return f'<p class="shx"><a class="xb" href="https://x.com/intent/tweet?{html.escape(q)}" target="_blank" rel="noopener">{XLOGO}Compartir en X</a></p>'
 
 
 def page(title, desc, body, canonical='', image='', share=''):
@@ -121,7 +121,7 @@ def page(title, desc, body, canonical='', image='', share=''):
 <style>{CSS}</style></head><body>
 <header><div class="hw"><a class="logo" href="../" aria-label="Simuliga, portada">{LOGO}<b>simuliga</b></a><nav aria-label="Secciones"><a href="../#jornada">La jornada</a><a href="../partido/">Pronósticos</a><a href="../equipo/">Equipos</a><a href="../quien-gana-la-liga/">¿Quién gana?</a><a href="../quien-va-a-la-champions/">¿Champions?</a><a href="../quien-baja-a-segunda/">¿Quién baja?</a></nav></div></header>
 <main>{body}
-<p class="tgp"><a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a>: te escribimos cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso. Y en X: <a href="https://x.com/{X_USER}" rel="noopener">@{X_USER}</a>.</p><!--newsletter-->
+<p class="tgp"><a href="https://t.me/simuliga" rel="noopener">Avisos en Telegram</a>: te escribimos cuando un resultado cambia de verdad la lucha por el título, la Champions o el descenso.</p><!--newsletter-->
 <footer>Simuliga: 100.000 temporadas simuladas con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a> · Contacto: <a href="mailto:hola@simuliga.es">hola@simuliga.es</a><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></footer>
 </main></body></html>
 """
