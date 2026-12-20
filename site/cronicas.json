@@ -11,7 +11,9 @@
   "2026-12-19:OSA-VIL",
   "2026-12-19:BAR-RSO",
   "2026-12-20:RVC-MCF",
-  "2026-12-20:RCC-ATM"
+  "2026-12-20:RCC-ATM",
+  "2026-12-20:GET-LEV",
+  "2026-12-20:ALA-ELC"
  ],
  "publicados": [
   {
@@ -57,6 +59,14 @@
   {
    "partido": "2026-12-20:RCC-ATM",
    "texto": "El Celta cae ante el Atlético (0-2) y se le complica la permanencia: baja en el 15 % de las temporadas simuladas (antes del partido, en el 12 %). El Atlético sigue con la plaza de Champions muy bien encarrilada: del 95 % al 97 %."
+  },
+  {
+   "partido": "2026-12-20:GET-LEV",
+   "texto": "El Getafe vence al Levante (1-0) y toma aire en la pelea por no bajar: baja en el 40 % de las temporadas simuladas (antes del partido, en el 52 %). Malas noticias para el Levante: su riesgo de descenso sube del 35 % al 43 %."
+  },
+  {
+   "partido": "2026-12-20:ALA-ELC",
+   "texto": "El Elche cae ante el Alavés (2-0) y se le complica la permanencia: ahora baja en el 42 % de las temporadas simuladas, cuando antes del partido bajaba en el 37 %."
   }
  ]
 }

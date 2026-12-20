@@ -16,7 +16,9 @@
   "2026-12-19:OSA-VIL",
   "2026-12-19:BAR-RSO",
   "2026-12-20:RVC-MCF",
-  "2026-12-20:RCC-ATM"
+  "2026-12-20:RCC-ATM",
+  "2026-12-20:GET-LEV",
+  "2026-12-20:ALA-ELC"
  ],
  "publicados": [
   {
@@ -34,6 +36,10 @@
   {
    "when": "2026-12-20T15:04:01+00:00",
    "text": "El Rayo gana al Málaga (3-2) y sigue lejos del descenso: baja en el 3 % de las temporadas simuladas (antes del partido, en el 4 %). Para el Málaga es casi una condena: baja en prácticamente todas las temporadas simuladas.\n\nhttps://simuliga.es/quien-baja-a-segunda/"
+  },
+  {
+   "when": "2026-12-20T19:36:37+00:00",
+   "text": "El Getafe vence al Levante (1-0) y toma aire en la pelea por no bajar: baja en el 40 % de las temporadas simuladas (antes del partido, en el 52 %). Malas noticias para el Levante: su riesgo de descenso sube del 35 % al 43 %.\n\nEl Elche cae ante el Alavés (2-0) y se le complica la permanencia: ahora baja en el 42 % de las temporadas simuladas, cuando antes del partido bajaba en el 37 %.\n\nhttps://simuliga.es/quien-baja-a-segunda/"
   }
  ]
 }
