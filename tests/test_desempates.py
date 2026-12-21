@@ -569,11 +569,13 @@ def test_compartir_en_x(tmp_path):
     assert s.count('class="xb"') == 1 and '<!--compartir-->' not in s
     q = urllib.parse.parse_qs(urllib.parse.urlparse(re.search(r'href="(https://x\.com/intent/tweet\?[^"]+)"', s).group(1).replace('&amp;', '&')).query)
     assert q['via'] == ['simuliga_es'] and len(q['text'][0]) <= 200  # + enlace (23) + «via @simuliga_es» < 280
+    assert q['related'] == ['simuliga_es']  # tras publicar, X propone seguir a la cuenta
     assert q['url'] == [f"https://simuliga.es/equipo/{pages.slug(lider['name'])}.html"] and q['text'][0].startswith(lider['name'] + ':')
     for f in ('equipo/index.html', 'quien-gana-la-liga/index.html'):  # ni el listado ni las preguntas
         assert 'class="xb"' not in (tmp_path / f).read_text(encoding='utf-8')
     portada = open(os.path.join(ROOT, 'site', 'index.html'), encoding='utf-8').read()
     assert portada.count('class="xb"') == 2  # «Tu equipo» y «Juega tú»
+    assert 'x.com/intent/follow?screen_name=simuliga_es' in portada  # el botón de X sigue a la cuenta con un clic
     assert pages.recorta('a' * 300).endswith('…') and len(pages.recorta('a' * 300)) == 200
     assert pages.recorta('Uno dos. ' * 30) == ('Uno dos. ' * 22).strip()  # corta por la última frase entera
     # la crónica de X lleva la imagen de la pregunta que protagoniza el partido (en X no va el enlace)

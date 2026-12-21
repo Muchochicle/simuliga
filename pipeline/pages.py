@@ -99,7 +99,9 @@ def recorta(text, limit=200):
 def compartir_x(text, url):
     """Botón «Compartir en X»: post ya escrito, con el enlace y «vía @simuliga_es». Solo en las páginas de equipo
     (decisión del 20/12: no en todas partes, para no cargar la web)."""
-    q = urllib.parse.urlencode({'text': recorta(text), 'url': url, 'via': X_USER}, quote_via=urllib.parse.quote)
+    # related: tras publicar, X propone seguir a @simuliga_es.
+    q = urllib.parse.urlencode({'text': recorta(text), 'url': url, 'via': X_USER, 'related': X_USER},
+                               quote_via=urllib.parse.quote)
     return f'<p class="shx"><a class="xb" href="https://x.com/intent/tweet?{html.escape(q)}" target="_blank" rel="noopener">{XLOGO}Compartir en X</a></p>'
 
 
