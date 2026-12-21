@@ -14,7 +14,8 @@
   "2026-12-20:RCC-ATM",
   "2026-12-20:GET-LEV",
   "2026-12-20:ALA-ELC",
-  "2026-12-20:DEP-RMA"
+  "2026-12-20:DEP-RMA",
+  "2026-12-21:ATH-BET"
  ],
  "publicados": [
   {
@@ -72,6 +73,10 @@
   {
    "partido": "2026-12-20:DEP-RMA",
    "texto": "El Deportivo cae ante el Madrid (0-3), aunque sigue lejos del descenso: baja en el 12 % de las temporadas simuladas (antes del partido, en el 10 %). El Madrid gana terreno en la pelea por el título: del 6 % al 8 %."
+  },
+  {
+   "partido": "2026-12-21:ATH-BET",
+   "texto": "El Betis cae ante el Athletic (2-1) y se le complica entrar en la Champions: se clasifica en el 38 % de las temporadas simuladas (antes del partido, en el 46 %). El Athletic gana terreno en la pelea por entrar en la Champions: del 14 % al 20 %."
   }
  ]
 }

@@ -19,7 +19,8 @@
   "2026-12-20:RCC-ATM",
   "2026-12-20:GET-LEV",
   "2026-12-20:ALA-ELC",
-  "2026-12-20:DEP-RMA"
+  "2026-12-20:DEP-RMA",
+  "2026-12-21:ATH-BET"
  ],
  "publicados": [
   {
@@ -41,6 +42,10 @@
   {
    "when": "2026-12-20T19:36:37+00:00",
    "text": "El Getafe vence al Levante (1-0) y toma aire en la pelea por no bajar: baja en el 40 % de las temporadas simuladas (antes del partido, en el 52 %). Malas noticias para el Levante: su riesgo de descenso sube del 35 % al 43 %.\n\nEl Elche cae ante el Alavés (2-0) y se le complica la permanencia: ahora baja en el 42 % de las temporadas simuladas, cuando antes del partido bajaba en el 37 %.\n\nhttps://simuliga.es/quien-baja-a-segunda/"
+  },
+  {
+   "when": "2026-12-21T22:12:04+00:00",
+   "text": "El Betis cae ante el Athletic (2-1) y se le complica entrar en la Champions: se clasifica en el 38 % de las temporadas simuladas (antes del partido, en el 46 %). El Athletic gana terreno en la pelea por entrar en la Champions: del 14 % al 20 %.\n\nhttps://simuliga.es/quien-va-a-la-champions/"
   }
  ]
 }
