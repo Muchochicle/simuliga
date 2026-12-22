@@ -595,6 +595,7 @@ def test_titulo_de_la_portada_para_google(tmp_path):
     s = (site / 'index.html').read_text(encoding='utf-8')
     titulo = re.search(r'<title>([^<]*)</title>', s).group(1)
     assert titulo == 'Simulador de LaLiga 2031-32 y probabilidades | Simuliga' and len(titulo) <= 60
+    assert re.findall(r'<h1[^>]*>([^<]*)</h1>', s) == ['Simulador de LaLiga 2031-32']  # el titular dice lo mismo
     assert 110 <= len(re.search(r'<meta name="description" content="([^"]*)"', s).group(1)) <= 160
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S).group(1))
     assert ld['@type'] == 'WebSite' and ld['name'] == 'Simuliga' and ld['url'] == 'https://simuliga.es/'

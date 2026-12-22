@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{padding-block:clamp(14px,2vw,22px) clamp(22px,3vw,34px)}
 .top h1{font-size:clamp(28px,4.2vw,44px);max-width:28ch}
 .meta{color:var(--bmut);margin:10px 0 22px}
-.kick{margin:0 0 10px;color:var(--brand);font-weight:700;font-size:16px;line-height:1.4;max-width:40ch}
+.lead{margin:10px 0 0;color:var(--brand);font-weight:700;font-size:clamp(18px,1.8vw,22px);line-height:1.35;text-wrap:balance}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px 28px;margin-bottom:18px;max-width:760px}
 .figs div{border-top:4px solid var(--c);padding-top:8px}
 .figs span{display:block;color:var(--bmut);font-weight:600}
@@ -96,8 +96,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <nav aria-label="Secciones"><a href="#jornada">La jornada</a><a href="quien-gana-la-liga/">¿Quién gana?</a><a href="quien-va-a-la-champions/">¿Champions?</a><a href="quien-baja-a-segunda/">¿Quién baja?</a><a href="#equipo">Tu equipo</a><a href="#ysi">Juega tú</a><a href="#aciertos">¿Acierta?</a></nav>
   </div>
   <div class="livebar" id="livebar" aria-live="polite"><p id="livetxt">Cargando el estado de la jornada…</p><button type="button" id="demo">Ver demo del directo</button></div>
-  <p class="kick">El simulador de LaLiga: las opciones de tu equipo, recalculadas tras cada partido</p>
-  <h1 id="h1">El Barça gana la Liga en 92 de cada 100 temporadas simuladas</h1>
+  <h1 id="h1">Simulador de LaLiga 2026-27</h1>
+  <p class="lead" id="lead">El Barça gana la Liga en 92 de cada 100 temporadas simuladas</p>
   <p class="meta" id="meta">LaLiga 2026-27 · 100.000 simulaciones del resto de la temporada</p>
 </div>
 </header>
@@ -460,9 +460,10 @@ function renderAll() {
   const byId = {}; D.teams.forEach(t => byId[t.id] = t);
   const evo = D.evolution, prev = evo[evo.length - 2];
   const lead = [...D.teams].sort((a, b) => b.title - a.title), L = lead[0];
-  $('#h1').textContent = `${art(L.id)} gana la Liga en ${nf0.format(100 * L.title)} de cada 100 temporadas simuladas`;
+  $('#h1').textContent = `Simulador de LaLiga ${D.season || '2026-27'}`;
+  $('#lead').textContent = `${art(L.id)} gana la Liga en ${nf0.format(100 * L.title)} de cada 100 temporadas simuladas`;
   const gen = D.generated ? new Date(D.generated) : null, hm = gen && !D.demo ? `, ${gen.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid'})}` : '';
-  $('#meta').textContent = `LaLiga ${esc(D.season || '2026-27')} · ${D.demo ? 'DEMO · ' : ''}datos oficiales del ${fdate(D.updated)}${hm} · ${D.matches_played} partidos jugados, ${D.matches_left} por jugar · ${nf0.format(D.n_sims)} simulaciones`;
+  $('#meta').textContent = `${D.demo ? 'DEMO · ' : ''}Datos oficiales del ${fdate(D.updated)}${hm} · ${D.matches_played} partidos jugados, ${D.matches_left} por jugar · ${nf0.format(D.n_sims)} simulaciones`;
   const top3 = lead.slice(0, 3).map(t => t.id);
   $('#figs').innerHTML = top3.map(id => { const d = prev ? byId[id].title - prev.title[id] : 0;
     return `<div style="--c:${TEAMCOL[id] || 'var(--bmut)'}"><span>${esc(D.names[id])}</span><strong>${pct(byId[id].title)}</strong><em>${prev ? pp(d) + ' puntos desde el ' + fdate(prev.date) : ''}</em></div>`; }).join('');
