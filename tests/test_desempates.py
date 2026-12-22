@@ -581,3 +581,20 @@ def test_compartir_en_x(tmp_path):
     # la crónica de X lleva la imagen de la pregunta que protagoniza el partido (en X no va el enlace)
     assert cronica.IMAGEN == {'quien-gana-la-liga/': 'titulo.png', 'quien-va-a-la-champions/': 'champions.png',
                               'quien-baja-a-segunda/': 'descenso.png'}
+
+
+def test_titulo_de_la_portada_para_google(tmp_path):
+    # Google enseña la portada para «simulador de laliga» muy abajo porque el título no lo decía (Search Console, 22/12).
+    # El título lleva la temporada de data.json, título y descripción no se cortan, y hay datos estructurados válidos.
+    import re, shutil
+    site = tmp_path / 'site'; site.mkdir()
+    shutil.copy(os.path.join(ROOT, 'site', 'index.html'), site / 'index.html')
+    (site / 'data.json').write_text(json.dumps({'season': '2031-32', 'names': {}}), encoding='utf-8')
+    env = dict(os.environ, SITE_DIR=str(site), SITE_URL='https://simuliga.es/')
+    subprocess.run([sys.executable, os.path.join(ROOT, 'pipeline', 'seo.py')], env=env, check=True, capture_output=True)
+    s = (site / 'index.html').read_text(encoding='utf-8')
+    titulo = re.search(r'<title>([^<]*)</title>', s).group(1)
+    assert titulo == 'Simulador de LaLiga 2031-32 y probabilidades | Simuliga' and len(titulo) <= 60
+    assert 110 <= len(re.search(r'<meta name="description" content="([^"]*)"', s).group(1)) <= 160
+    ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S).group(1))
+    assert ld['@type'] == 'WebSite' and ld['name'] == 'Simuliga' and ld['url'] == 'https://simuliga.es/'

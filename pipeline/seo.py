@@ -25,6 +25,12 @@ s = re.sub(r'\n?<meta property="og:url" content="[^"]*">', '', s)
 s = s.replace('<meta property="og:type" content="website">', f'<meta property="og:type" content="website">\n<meta property="og:url" content="{url}">')
 s = re.sub(r'\n?<link rel="canonical" href="[^"]*">', '', s)
 s = s.replace('<meta name="theme-color"', f'<link rel="canonical" href="{url}">\n<meta name="theme-color"', 1)
+# La temporada del título de la portada («Simulador de LaLiga 2026-27…») sale de data.json, para que no se quede vieja.
+try:
+    temp = json.load(open(os.path.join(SITE, 'data.json'), encoding='utf-8'))['season']
+    s = re.sub(r'(<title>[^<]*?LaLiga )\d{4}-\d{2}', lambda m: m.group(1) + temp, s, count=1)
+except (OSError, ValueError, KeyError, TypeError):
+    pass
 # Enlaces a la página de cada equipo en el pie de la portada, que es la página que más visita Google. Sin ellos,
 # las de equipo solo se encontraban desde /equipo/ y se quedaban en «Descubierta: actualmente sin indexar».
 try:
