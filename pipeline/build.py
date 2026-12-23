@@ -332,6 +332,13 @@ def main():
         share.generate(data, SITE)
     except Exception as e:
         print('Aviso: no se generaron las imágenes para redes:', e)
+    try:  # «Tu temporada» (LaLiga desde cero): solo se vuelve a escribir si cambia de temporada o de calendario
+        import temporada
+        cal = [(m.get('matchday'), m['home'], m['away']) for m in played + pending]
+        temporada.generate(cal, hist, SEASON, min(m['date'] for m in played + pending if m.get('date')), SITE,
+                           half_life=HALF_LIFE, ridge=RIDGE, xg_weight=XG_WEIGHT)
+    except Exception as e:
+        print('Aviso: no se generaron los datos de «Tu temporada»:', e)
     try:  # páginas estáticas por partido para buscadores (pronóstico antes; resultado y pronóstico después)
         import partidos
         partidos.generate(data, SITE, os.environ.get('SITE_URL', ''), rows)

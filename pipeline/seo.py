@@ -18,6 +18,8 @@ for d in ('partido', 'equipo'):  # páginas estáticas de partidos y equipos
 for d in ('quien-gana-la-liga', 'quien-va-a-la-champions', 'quien-baja-a-segunda', 'privacidad'):  # páginas de preguntas
     if os.path.exists(os.path.join(SITE, d, 'index.html')):
         extra.append(f'{d}/')
+fijas = {'tu-temporada/': ('index.html', 'calculo.js')}  # páginas hechas a mano: su temporada también sale de data.json
+fijas = {d: f for d, f in fijas.items() if os.path.exists(os.path.join(SITE, d, 'index.html'))}
 
 p = os.path.join(SITE, 'index.html'); s = open(p, encoding='utf-8').read()
 s = re.sub(r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="{url}share/titulo.png">', s)
@@ -29,6 +31,11 @@ s = s.replace('<meta name="theme-color"', f'<link rel="canonical" href="{url}">\
 try:
     temp = json.load(open(os.path.join(SITE, 'data.json'), encoding='utf-8'))['season']
     s = re.sub(r'(<(?:title|h1 id="h1")>[^<]*?LaLiga )\d{4}-\d{2}', lambda m: m.group(1) + temp, s)
+    for d in fijas:
+        f = os.path.join(SITE, d, 'index.html'); h0 = open(f, encoding='utf-8').read()
+        h = re.sub(r'(<title>[^<]*?LaLiga )\d{4}-\d{2}', lambda m: m.group(1) + temp, h0)
+        if h != h0:
+            open(f, 'w', encoding='utf-8').write(h)
 except (OSError, ValueError, KeyError, TypeError):
     pass
 # Cifras del día en el propio HTML de la portada. La página las dibuja con JavaScript al abrirse, pero ChatGPT y otras IA
@@ -119,6 +126,7 @@ def huella(*rutas):
 # con los datos). Antes todas decían «hoy» en cada ejecución y Google deja de fiarse de un sitemap así.
 # La portada se dibuja con data.json, así que su huella incluye los datos.
 paginas = {'': huella(os.path.join(SITE, 'index.html'), os.path.join(SITE, 'data.json'))}
+paginas.update({d: huella(*(os.path.join(SITE, d, x) for x in f), os.path.join(SITE, 'temporada.json')) for d, f in fijas.items()})
 paginas.update({u: huella(os.path.join(SITE, u, 'index.html') if u.endswith('/') else os.path.join(SITE, u)) for u in extra})
 fp = os.path.join(SITE, 'lastmod.json')
 try:

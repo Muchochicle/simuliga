@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juega LaLiga 2026-27 desde cero con tu equipo | Simuliga</title>
+<meta name="description" content="Elige equipo, pon los resultados desde la jornada 1 y mira cómo cambian sus opciones de ganar la Liga, entrar en Champions o bajar a Segunda.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Simuliga">
+<meta property="og:title" content="Juega LaLiga desde cero con tu equipo">
+<meta property="og:description" content="Pon tú los resultados desde la jornada 1 y mira cómo cambian las opciones de tu equipo.">
+<meta property="og:url" content="https://simuliga.es/tu-temporada/">
+<meta property="og:image" content="https://simuliga.es/tu-temporada/compartir.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://simuliga.es/tu-temporada/">
+<meta name="theme-color" content="#0A1B3D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1B3D'/%3E%3Crect x='12' y='36' width='10' height='16' rx='2' fill='%23FFD23F'/%3E%3Crect x='27' y='24' width='10' height='28' rx='2' fill='%23FFD23F'/%3E%3Crect x='42' y='12' width='10' height='40' rx='2' fill='%23FFD23F'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-display:swap;src:url(../fonts/Archivo.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(../fonts/Inter.woff2) format("woff2")}
+/* mismos colores que la portada (diseño D) */
+:root{color-scheme:light dark;--bg:light-dark(#F4F6FA,#08122B);--card:light-dark(#FFFFFF,#0F1C3F);--ink:light-dark(#0A1B3D,#E8EDF7);--mut:light-dark(#4A5A7A,#A7B3CC);--rule:light-dark(#E3E8F2,#22305A);--field:light-dark(#8592AC,#6E7FA8);--soft:light-dark(#EEF2F8,#17244A);--acc:light-dark(#1F4FBF,#8FB0FF);--band:#0A1B3D;--bink:#FFFFFF;--bmut:#B9C4DD;--brand:#FFD23F;--mt:light-dark(#257de0,#338ced);--m4:light-dark(#00b894,#00a888);--mr:light-dark(#f47230,#e76624)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:22px}
+a{color:var(--acc);text-decoration-thickness:from-font;text-underline-offset:.2em}
+::selection{background:#FFD23F;color:#0A1B3D}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}.sm{font-size:14px}p{margin:0}
+.wrap{max-width:1100px;margin-inline:auto}
+
+.band{background:var(--band);color:var(--bink);padding:14px 16px 24px}
+.hw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px}
+.logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff}.logo b{font:900 24px Archivo,Inter,sans-serif;letter-spacing:-.03em}
+.hw nav{display:flex;flex-wrap:wrap;gap:2px 18px}.hw nav a{color:var(--bmut);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}.hw nav a:hover{color:#fff}
+@media(max-width:700px){.hw nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}.hw nav a{flex:none}.hw nav::after{content:"";flex:none;width:30px}}
+.band :focus-visible{outline-color:var(--brand)}
+h1{font-size:clamp(28px,4.4vw,40px);margin-top:18px}
+.sub{color:var(--bmut);margin-top:8px;max-width:64ch}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px clamp(12px,3vw,28px);margin-top:18px;max-width:720px;transition:opacity .15s}
+.figs div{border-top:4px solid var(--c);padding-top:8px}
+.figs span{display:block;color:var(--bmut);font-weight:600;font-size:15px}
+.figs strong{display:block;font:800 clamp(26px,5vw,44px)/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs em{display:block;font-style:normal;color:var(--bmut);font-size:14px;min-height:1.55em}
+.wait{opacity:.55}
+
+main{max-width:1132px;margin:0 auto;padding:14px 16px 32px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:18px;padding:clamp(16px,2.6vw,28px)}
+.two{display:grid;gap:14px;align-items:start}
+.two>div{display:grid;gap:14px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+
+/* empezar */
+.setup{display:grid;gap:28px}
+.setup fieldset{border:0;margin:0;padding:0}
+.setup legend{font:800 22px/1.1 Archivo,Inter,sans-serif;letter-spacing:-.02em;padding:0;margin-bottom:12px}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.pick{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:4px 6px;border:1.5px solid var(--rule);border-radius:12px;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer}
+.pick input,.mode input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick:hover,.mode:hover{border-color:var(--ink)}
+.pick:has(:checked){background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pick:has(:focus-visible),.mode:has(:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.mode{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 12px;align-items:start;padding:14px 16px;border:1.5px solid var(--rule);border-radius:14px;cursor:pointer}
+.mode i{width:20px;height:20px;border:2px solid var(--field);border-radius:50%;margin-top:2px}
+.mode:has(:checked){border-color:var(--ink)}.mode:has(:checked) i{border:6px solid var(--ink)}
+.mode b{display:block}.mode span span{color:var(--mut);font-size:15px}
+
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 22px;border:0;border-radius:999px;background:var(--brand);color:var(--band);font-weight:700;font-size:17px;text-decoration:none;transition:transform .12s}
+.go:hover{background:#FFE071}.go:active{transform:scale(.985)}
+.lk{min-height:44px;padding:0 6px;border:0;background:none;color:var(--acc);font-weight:600;font-size:15px;text-decoration:underline;text-decoration-thickness:from-font;text-underline-offset:.2em}
+.bt{min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:10px;background:var(--card);font-weight:600;font-size:15px}
+.bt:hover{border-color:var(--ink)}
+.xb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1.5px solid var(--ink);border-radius:999px;color:var(--ink);font-weight:700;text-decoration:none}
+.xb:hover{background:var(--soft)}
+
+/* la jornada que toca */
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-bottom:12px}
+.big{display:grid;gap:8px}
+.side{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.side b{font:700 20px/1.2 Archivo,Inter,sans-serif;letter-spacing:-.01em}
+.side.me b{font-weight:900}
+.stp{display:grid;grid-template-columns:48px 56px 48px;gap:6px}
+.stp button{min-height:48px;border:1px solid var(--rule);border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.stp button:hover{border-color:var(--ink)}
+.stp input,.mini input{width:100%;text-align:center;border:1.5px solid var(--field);border-radius:12px;background:var(--card);font:800 24px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;padding:0}
+.stp input{height:48px}
+.stp input:focus,.mini input:focus{outline:3px solid var(--acc);outline-offset:0;border-color:transparent}
+.odds{margin-top:12px;font-size:15px;color:var(--mut)}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px minmax(0,1fr);gap:6px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--rule)}
+.mini input{height:44px;font-size:20px;border-radius:10px}
+.mini span:first-child{text-align:right}
+.mini span{font-weight:600;font-size:15px;line-height:1.2}
+.oth{margin-top:16px}.oth h3{font-size:17px;margin-bottom:6px}
+.act{margin-top:16px;display:grid;gap:4px;justify-items:center}
+.act p{text-align:center}
+.all .act{position:sticky;bottom:0;background:var(--card);padding:10px 0 6px;margin-bottom:-6px}
+.sw{margin-top:10px;padding-top:12px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+.sw .lk{padding:0}
+
+/* final */
+.fin{display:grid;gap:14px}
+.fin h2{font-size:clamp(26px,4vw,32px)}
+.fin .btns{display:grid;gap:10px}
+@media(min-width:520px){.fin .btns{display:flex;flex-wrap:wrap}.fin .go{width:auto}}
+
+/* resultados */
+.rh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pn{display:flex;gap:6px}
+.pn button{width:44px;height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--card);display:grid;place-items:center}
+.pn button:hover:enabled{border-color:var(--ink)}.pn button:disabled{opacity:.35;cursor:default}
+.rs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 12px;align-items:center;padding:7px 0;border-top:1px solid var(--rule);font-size:15px}
+.rs span:first-child{text-align:right}
+.rs b{font:800 17px/1.3 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rs.me{background:var(--soft);border-radius:10px;border-top-color:transparent;font-weight:700}
+.rs.me+.rs{border-top-color:transparent}
+.edb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* gráfica y tabla */
+#evo{position:relative;height:220px;margin-top:10px}#evo svg{position:absolute;inset:0;width:100%;height:100%}
+#evo text{font:14px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums;transition:opacity .15s}
+th{font-size:13px;color:var(--mut);font-weight:600;text-align:right;padding:6px 5px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:6px 5px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-size:15px}
+th.l,td.l{text-align:left}td.l{font-weight:600}td:first-child,th:first-child{text-align:left;color:var(--mut);padding-left:6px}
+td.s{font-weight:700}
+tr.z4 td{border-bottom:2px solid var(--m4)}tr.z17 td{border-bottom:2px solid var(--mr)}
+tr.me td{background:var(--soft)}tr.me td.l{font-weight:800}
+.key{margin-top:10px}
+@media(max-width:480px){.dg{display:none}}
+.how{display:grid;gap:10px 32px}.how p{color:var(--mut);max-width:70ch}@media(min-width:900px){.how{grid-template-columns:repeat(3,minmax(0,1fr))}.how h2{grid-column:1/-1}}
+#re{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+footer{color:var(--mut);font-size:14px;max-width:1132px;margin:0 auto;padding:0 16px 32px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="hw"><a class="logo" href="../" aria-label="Simuliga, portada"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="15" width="6" height="10" rx="1.5" fill="#FFD23F"/><rect x="10" y="8" width="6" height="17" rx="1.5" fill="#FFD23F"/><rect x="19" y="1" width="6" height="24" rx="1.5" fill="#FFD23F"/></svg><b>simuliga</b></a><nav aria-label="Secciones"><a href="../#jornada">La jornada</a><a href="../partido/">Pronósticos</a><a href="../equipo/">Equipos</a><a href="../quien-gana-la-liga/">¿Quién gana?</a><a href="../quien-va-a-la-champions/">¿Champions?</a><a href="../quien-baja-a-segunda/">¿Quién baja?</a><a href="../#ysi">Juega tú</a></nav></div>
+  <h1 id="h1">Juega LaLiga desde cero</h1>
+  <p class="sub" id="sub">Elige equipo, pon tú los resultados desde la jornada 1 y mira cómo cambian sus opciones de ganar la Liga, entrar en Champions o bajar a Segunda.</p>
+  <div class="figs" id="figs" hidden></div>
+</div></header>
+
+<main>
+  <p class="card" id="err" hidden></p>
+
+  <form class="card setup" id="setup" hidden>
+    <fieldset><legend>Elige tu equipo</legend><div class="teams" id="teams"></div></fieldset>
+    <fieldset><legend>¿Qué resultados pones tú?</legend><div class="modes">
+      <label class="mode"><input type="radio" name="mode" value="mio" checked><i aria-hidden="true"></i><span><b>Solo los de mi equipo</b><span>Un partido por jornada. Los demás los juega la simulación.</span></span></label>
+      <label class="mode"><input type="radio" name="mode" value="todos"><i aria-hidden="true"></i><span><b>Los de todos los equipos</b><span>Diez por jornada. Los que dejes en blanco los juega la simulación.</span></span></label>
+    </div></fieldset>
+    <div><button class="go" id="start">Empezar la temporada</button><p class="sm" id="need" role="alert" style="text-align:center;margin-top:8px;font-weight:600"></p></div>
+  </form>
+
+  <div class="two" id="game" hidden>
+    <div>
+      <section class="card" id="playc" aria-label="Jornada"></section>
+      <section class="card" id="resc" hidden><div class="rh"><h2 id="rt"></h2><div class="pn"><button type="button" id="rprev" aria-label="Jornada anterior"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="rnext" aria-label="Jornada siguiente"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="rl"></div></section>
+    </div>
+    <div>
+      <section class="card" id="evoc" hidden><h2>Cómo han cambiado sus opciones</h2><div id="evo" role="img" aria-label="Probabilidades del equipo tras cada jornada"><svg></svg></div></section>
+      <section class="card"><h2 id="tt">Clasificación</h2><table><thead><tr><th>#</th><th class="l">Equipo</th><th>Pts</th><th class="dg">Dif.</th><th>Campeón</th><th>Top 4</th><th>Baja</th></tr></thead><tbody id="tb"></tbody></table><p class="sm mut key">Línea verde: plazas de Champions. Línea naranja: descenso.</p></section>
+      <section class="card" id="re"></section>
+    </div>
+  </div>
+
+  <section class="card how">
+    <h2>Cómo se calcula</h2>
+    <p>Todos empiezan con cero puntos y con el nivel que les daba el modelo antes de la jornada 1, sacado de las temporadas anteriores. A los recién ascendidos se les supone el nivel de los equipos más flojos.</p>
+    <p>Tras cada jornada, tu navegador juega 10.000 veces los partidos que faltan y cuenta en cuántas tu equipo gana la Liga, entra en Champions o baja. Tus resultados cambian los puntos y la clasificación, pero no el nivel de los equipos.</p>
+    <p>La temporada se guarda en este dispositivo: puedes cerrar la página y seguir otro día.</p>
+  </section>
+</main>
+<p class="vh" id="say" aria-live="polite"></p>
+<footer>Simuliga: LaLiga simulada con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a> · Contacto: <a href="mailto:hola@simuliga.es">hola@simuliga.es</a><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></footer>
+
+<script src="../sim.js"></script>
+<script src="calculo.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf1 = new Intl.NumberFormat('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}), nf0 = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0});
+const N = 10000, KEY = 'simuliga-temporada', MAXG = 9;
+const store = {get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } },
+  set(v) { try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento: se juega igual, pero no se guarda */ } }};
+/* T: temporada.json · G: la temporada de quien juega {season, sig, team, all, seed, res, hist}
+   res[j][k] = [goles local, goles visitante] · hist[j] = [campeón, top 4, descenso, puntos, puesto más probable] tras j jornadas */
+let T = null, G = null, NAME = {}, full = null, view = 0, edit = false, asking = false;
+
+/* ---------- textos ---------- */
+const FEM = {RSO: 1}, SHORT = {RSO: 'R. Sociedad'};
+const nm = id => NAME[id], sn = id => SHORT[id] || NAME[id];
+const el = id => (FEM[id] ? 'la ' : 'el ') + nm(id), del = id => (FEM[id] ? 'de la ' : 'del ') + nm(id), cap = s => s[0].toUpperCase() + s.slice(1);
+const over = () => G && G.res.length === 38;
+const pct = p => { if (over()) return p > .5 ? '100 %' : '0 %'; return p < .001 ? '<0,1 %' : p > .999 ? '>99,9 %' : nf1.format(100 * p) + ' %'; };
+const pct0 = p => { if (over()) return p > .5 ? '100 %' : '–'; return p <= 0 ? '–' : p < .005 ? '<1 %' : p > .995 ? '>99 %' : nf0.format(100 * p) + ' %'; };
+const pts = n => n + (n === 1 ? ' punto' : ' puntos');
+
+/* ---------- cálculo en segundo plano ---------- */
+let W = null, busy = null, ver = 0;
+function worker() {
+  try { W = new Worker('calculo.js'); W.postMessage({datos: T}); W.onmessage = ev => done(ev.data.id, ev.data.out); W.onerror = () => { W = null; const b = busy; busy = null; if (b) next(); }; }
+  catch (e) { W = null; }
+}
+function next() { // primero la jornada actual, luego la anterior (para «antes…») y después lo que falte de la gráfica
+  if (busy || !G) return;
+  const n = G.res.length; let r = -1;
+  if (!full || full.v !== ver) r = n; else if (n && !G.hist[n - 1]) r = n - 1; else for (let i = 0; i < n; i++) if (!G.hist[i]) { r = i; break; }
+  if (r < 0) return;
+  busy = {r, v: ver}; const res = G.res.slice(0, r);
+  if (W) W.postMessage({id: busy, res, n: N, seed: G.seed}); else setTimeout(() => done(busy, calculaTemporada(T, res, N, G.seed)), 20);
+}
+function done(id, out) {
+  busy = null;
+  if (!G || id.v !== ver) return next(); // ha cambiado algo mientras calculaba
+  const x = out[G.team]; G.hist[id.r] = [x.title, x.top4, x.releg, x.xpts, x.pos.indexOf(Math.max(...x.pos)) + 1].map(v => +v.toFixed(4));
+  if (id.r === G.res.length) { full = {v: ver, out}; say(); }
+  store.set(G); head(); table(); chart(); next();
+}
+const changed = from => { ver++; G.hist.length = Math.min(G.hist.length, from); store.set(G); render(); next(); };
+
+/* ---------- partidos ---------- */
+function draw(m) { // un marcador al azar con las probabilidades del modelo
+  const M = LigaSim.scoreMatrix(m[2], m[3], T.rho); let u = Math.random(), i = 0;
+  for (; i < M.length - 1; i++) { u -= M[i]; if (u < 0) break; }
+  return [Math.min(MAXG, Math.floor(i / 11)), Math.min(MAXG, i % 11)];
+}
+const odds = m => { const M = LigaSim.scoreMatrix(m[2], m[3], T.rho), p = [0, 0, 0]; for (let i = 0; i < M.length; i++) { const a = Math.floor(i / 11), b = i % 11; p[a > b ? 0 : a === b ? 1 : 2] += M[i]; } return p; };
+const mine = r => T.rounds[r].findIndex(m => m[0] === G.team || m[1] === G.team);
+function standings() {
+  const t = {}; T.teams.forEach(x => t[x.id] = {id: x.id, p: 0, f: 0, c: 0});
+  const played = [];
+  G.res.forEach((j, r) => j.forEach(([a, b], k) => { const [h, v] = T.rounds[r][k], H = t[h], V = t[v]; played.push({h, a: v, hg: a, ag: b});
+    H.f += a; H.c += b; V.f += b; V.c += a; if (a > b) H.p += 3; else if (a < b) V.p += 3; else { H.p++; V.p++; } }));
+  const L = Object.values(t).sort((x, y) => y.p - x.p || (y.f - y.c) - (x.f - x.c) || y.f - x.f || nm(x.id).localeCompare(nm(y.id), 'es'));
+  if (!over()) return L;
+  // al acabar, los desempates del reglamento, igual que en la simulación
+  const P = LigaSim.prepare({teams: T.teams, played, fixtures: [], model: {rho: T.rho}});
+  if (full && full.v === ver) return L.sort((x, y) => full.out[x.id].pos.indexOf(1) - full.out[y.id].pos.indexOf(1));
+  return LigaSim.rankTable(P.T, P.pts, P.gf, P.ga, P.hp, P.hg, P.teams.map((_, i) => -i)).map(i => t[P.teams[i]]);
+}
+
+/* ---------- casillas de goles ---------- */
+const PM = {m: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  p: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+const box = (k, s, id, v) => `<input inputmode="numeric" autocomplete="off" maxlength="1" data-k="${k}" data-s="${s}" value="${v == null ? '' : v}" aria-label="Goles ${esc(del(id))}">`;
+const bigMatch = (m, k, v) => `<div class="big">${[0, 1].map(s => `<div class="side ${m[s] === G.team ? 'me' : ''}"><b>${esc(nm(m[s]))}</b><div class="stp"><button type="button" data-d="-1" aria-label="Un gol menos ${esc(del(m[s]))}">${PM.m}</button>${box(k, s, m[s], v && v[s])}<button type="button" data-d="1" aria-label="Un gol más ${esc(del(m[s]))}">${PM.p}</button></div></div>`).join('')}</div>`;
+const miniMatch = (m, k, v) => `<div class="mini"><span>${esc(sn(m[0]))}</span>${box(k, 0, m[0], v && v[0])}${box(k, 1, m[1], v && v[1])}<span>${esc(sn(m[1]))}</span></div>`;
+function read(root, r) { // lo escrito en las casillas; null = en blanco
+  const out = T.rounds[r].map(() => null);
+  root.querySelectorAll('input[data-k]').forEach(i => { if (i.value !== '') { const k = +i.dataset.k; (out[k] = out[k] || [0, 0])[+i.dataset.s] = +i.value; } });
+  return out;
+}
+/* al poner los goles de uno, el otro pasa de vacío a 0; al escribir una cifra se salta a la casilla siguiente */
+const pair = i => i.closest('section').querySelector(`input[data-k="${i.dataset.k}"][data-s="${1 - i.dataset.s}"]`);
+document.addEventListener('focusin', ev => { if (ev.target.matches('input[data-k]')) ev.target.select(); });
+document.addEventListener('input', ev => {
+  const i = ev.target; if (!i.matches('input[data-k]')) return;
+  i.value = i.value.replace(/\D/g, '').slice(-1); if (i.value === '') return;
+  const o = pair(i); if (o.value === '') o.value = '0';
+  const all = [...i.closest('section').querySelectorAll('input[data-k]')], n = all[all.indexOf(i) + 1];
+  if (n) n.focus(); else i.blur();
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input[data-k]')) { const b = ev.target.closest('section').querySelector('[data-enter]'); if (b) { ev.preventDefault(); b.click(); } } });
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.stp button'); if (!b) return;
+  const i = b.parentElement.querySelector('input'), o = pair(i);
+  i.value = i.value === '' ? (b.dataset.d > 0 ? 1 : 0) : Math.max(0, Math.min(MAXG, +i.value + +b.dataset.d));
+  if (o.value === '') o.value = '0';
+});
+
+/* ---------- jugar ---------- */
+function play(toEnd) {
+  const r0 = G.res.length; G.back = toEnd && r0 < 37 ? r0 : null; let typed = read($('#playc'), r0);
+  do { const r = G.res.length; G.res.push(T.rounds[r].map((m, k) => typed[k] || draw(m))); typed = []; } while (toEnd && !over());
+  view = G.res.length - 1; edit = false; changed(r0 + 1);
+  const f = $('#figs').getBoundingClientRect(); // si las cifras han quedado fuera de la pantalla, se vuelve a ellas
+  if (f.top < 0) scrollTo({top: scrollY + f.top - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+function say() {
+  const r = G.res.length; if (!r) return;
+  const k = mine(r - 1), m = T.rounds[r - 1][k], s = G.res[r - 1][k], h = G.hist[r];
+  $('#say').textContent = `Jornada ${r}: ${nm(m[0])} ${s[0]}, ${nm(m[1])} ${s[1]}. Campeón, ${pct(h[0])}. Champions, ${pct(h[1])}. Descenso, ${pct(h[2])}.`;
+}
+
+/* ---------- pintar ---------- */
+function head() {
+  $('#figs').hidden = !G;
+  if (!G) { $('#h1').textContent = 'Juega LaLiga desde cero'; $('#sub').textContent = 'Elige equipo, pon tú los resultados desde la jornada 1 y mira cómo cambian sus opciones de ganar la Liga, entrar en Champions o bajar a Segunda.'; return; }
+  const n = G.res.length, L = standings(), pos = L.findIndex(x => x.id === G.team) + 1, me = L[pos - 1];
+  let j = n; while (j > 0 && !G.hist[j]) j--; // mientras se calcula, las últimas cifras que haya
+  const h = G.hist[j], b = j === n && n ? G.hist[n - 1] : null, ok = !!G.hist[n];
+  $('#h1').textContent = `Tu temporada con ${el(G.team)}`;
+  $('#sub').textContent = over() ? 'Temporada terminada.'
+    : (n ? `${pos}.º con ${pts(me.p)} tras ${n === 1 ? 'la primera jornada' : n + ' jornadas'}.` : 'Todos a cero. Así están sus opciones antes de la jornada 1.')
+      + (ok ? ` Acaba con ${nf0.format(h[3])} puntos de media y su puesto más probable es el ${h[4]}.º.` : ' Calculando…');
+  $('#figs').classList.toggle('wait', !ok);
+  if (over()) { $('#figs').innerHTML = [['Puesto', pos + '.º'], ['Puntos', me.p], ['Goles', `${me.f}-${me.c}`]].map(([l, v]) => `<div style="--c:var(--brand)"><span>${l}</span><strong>${v}</strong></div>`).join(''); return; }
+  $('#figs').innerHTML = [['Campeón', '--mt'], ['Champions', '--m4'], ['Descenso', '--mr']].map(([lab, c], i) =>
+    `<div style="--c:var(${c})"><span>${lab}</span><strong>${h ? pct(h[i]) : '…'}</strong><em>${b ? 'antes ' + pct(b[i]) : ''}</em></div>`).join('');
+}
+function playCard() {
+  const c = $('#playc'), r = G.res.length; c.classList.toggle('all', G.all && !over());
+  if (over()) return finalCard(c);
+  const k = mine(r), m = T.rounds[r][k], home = m[0] === G.team, p = odds(m), q = home ? p : [p[2], p[1], p[0]], riv = home ? m[1] : m[0];
+  c.innerHTML = `<div class="ph"><h2>Jornada ${r + 1} de 38</h2><span class="mut">${home ? 'En casa' : 'Fuera'}</span></div>${bigMatch(m, k)}`
+    + `<p class="odds">Según el modelo, ${el(G.team)} gana en el ${nf0.format(100 * q[0])} % de los casos, empata en el ${nf0.format(100 * q[1])} % y pierde en el ${nf0.format(100 * q[2])} %.</p>`
+    + (G.all ? `<div class="oth"><h3>Los otros nueve partidos</h3>${T.rounds[r].map((x, i) => i === k ? '' : miniMatch(x, i)).join('')}</div>` : '')
+    + `<div class="act"><button type="button" class="go" id="go" data-enter>Jugar la jornada ${r + 1}</button><p class="sm mut">${G.all ? 'Los que dejes en blanco los juega la simulación.' : 'Si lo dejas en blanco, lo juega la simulación.'}</p></div>`
+    + `<div class="sw"><button type="button" class="lk" id="swm">${G.all ? `Poner solo los ${esc(del(G.team))}` : 'Poner también los demás partidos'}</button><button type="button" class="lk" id="rest">Simular lo que queda</button></div>`;
+  $('#go').onclick = () => play(false); $('#rest').onclick = () => play(true);
+  $('#swm').onclick = () => { const keep = read(c, r); G.all = !G.all; store.set(G); playCard(); c.querySelectorAll('input[data-k]').forEach(i => { const v = keep[+i.dataset.k]; if (v) i.value = v[+i.dataset.s]; }); };
+}
+const xIntent = text => 'https://x.com/intent/tweet?' + new URLSearchParams({text, url: 'https://simuliga.es/tu-temporada/', via: 'simuliga_es', related: 'simuliga_es'}).toString().replace(/\+/g, '%20');
+function finalCard(c) {
+  const L = standings(), pos = L.findIndex(x => x.id === G.team) + 1, me = L[pos - 1], id = G.team, h0 = G.hist[0];
+  const what = pos === 1 ? 'gana la Liga' : pos <= 4 ? 'se clasifica para la Champions' : pos >= 18 ? 'baja a Segunda' : pos >= 12 ? 'se salva' : '';
+  let t = pos === 1 ? `${cap(el(L[1].id))} es segundo, con ${pts(L[1].p)}.` : `El campeón es ${el(L[0].id)}, con ${pts(L[0].p)}.`;
+  if (pos > 4 && pos < 12) t += L[3].p > me.p ? ` La plaza de Champions se ha quedado a ${pts(L[3].p - me.p)}.` : ' Empata a puntos con el cuarto, pero pierde en el desempate.';
+  if (pos >= 12 && pos < 18) t += me.p > L[17].p ? ` ${cap(el(id))} saca ${pts(me.p - L[17].p)} al primero de los que bajan.` : ` ${cap(el(id))} se salva en el desempate.`;
+  if (pos >= 18) t += L[16].p > me.p ? ` La salvación se ha quedado a ${pts(L[16].p - me.p)}.` : ' Empata a puntos con el que se salva, pero pierde en el desempate.';
+  const hz = pos === 1 ? [0, 'ganaba la Liga'] : pos <= 4 ? [1, 'acababa entre los cuatro primeros'] : pos >= 18 ? [2, 'bajaba'] : null;
+  if (h0 && hz) { const v = h0[hz[0]];
+    t += ` Antes de la jornada 1, ${el(id)} ${hz[1]} en ${v < .001 ? 'menos del 0,1 %' : v > .999 ? 'más del 99,9 %' : `el ${nf1.format(100 * v)} %`} de las simulaciones.`; }
+  const share = `He jugado LaLiga ${T.season} desde cero con ${el(id)}: acaba ${pos}.º con ${pts(me.p)}${what ? ' y ' + what : ''}. ¿Y tu equipo?`;
+  c.innerHTML = `<div class="fin"><h2>${esc(cap(el(id)))} ${what ? `${what}: ${pos}.º` : `acaba ${pos}.º`} con ${pts(me.p)}</h2><p>${esc(t)}</p><div class="btns"><button type="button" class="go" id="again">Empezar otra temporada</button><a class="xb" href="${esc(xIntent(share))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg>Compartir en X</a></div>${G.back != null ? `<div><button type="button" class="lk" id="back" style="padding:0">Volver a la jornada ${G.back + 1} y seguir a mano</button></div>` : ''}</div>`;
+  $('#again').onclick = reset;
+  if (G.back != null) $('#back').onclick = () => { const r = G.back; G.res.length = r; G.back = null; view = Math.max(0, r - 1); edit = false; changed(r + 1); };
+}
+function results() {
+  const n = G.res.length; $('#resc').hidden = !n; if (!n) return;
+  const J = T.rounds[view], R = G.res[view], k = mine(view), order = [k, ...J.map((_, i) => i).filter(i => i !== k)];
+  $('#rt').textContent = `Resultados de la jornada ${view + 1}`; $('#rprev').disabled = !view; $('#rnext').disabled = view === n - 1;
+  if (edit) {
+    $('#rl').innerHTML = (G.all ? order : [k]).map(i => miniMatch(J[i], i, R[i])).join('') + '<div class="edb"><button type="button" class="bt" id="save" data-enter>Guardar los cambios</button><button type="button" class="lk" id="cancel">Cancelar</button></div>';
+    $('#save').onclick = () => { read($('#resc'), view).forEach((v, i) => { if (v) R[i] = v; }); edit = false; changed(view + 1); $('#edit').focus(); };
+    $('#cancel').onclick = () => { edit = false; results(); $('#edit').focus(); };
+  } else {
+    $('#rl').innerHTML = order.map(i => `<div class="rs ${i === k ? 'me' : ''}"><span>${esc(sn(J[i][0]))}</span><b>${R[i][0]}-${R[i][1]}</b><span>${esc(sn(J[i][1]))}</span></div>`).join('')
+      + `<div class="edb"><button type="button" class="bt" id="edit">${G.all ? 'Corregir estos resultados' : `Corregir el partido ${esc(del(G.team))}`}</button></div>`;
+    $('#edit').onclick = () => { edit = true; results(); $('#rl input').focus(); };
+  }
+}
+$('#rprev').onclick = () => { view--; edit = false; results(); };
+$('#rnext').onclick = () => { view++; edit = false; results(); };
+function table() {
+  const n = G.res.length, F = full && full.out, L = n ? standings() : T.teams.map(t => ({id: t.id, p: 0, f: 0, c: 0})).sort((a, b) => F ? F[b.id].xpts - F[a.id].xpts : nm(a.id).localeCompare(nm(b.id), 'es'));
+  $('#tt').textContent = !n ? 'Todos los equipos, antes de empezar' : over() ? 'Clasificación final' : `Clasificación tras la jornada ${n}`;
+  $('#tb').parentElement.classList.toggle('wait', !full || full.v !== ver);
+  $('#tb').innerHTML = L.map((t, i) => { const x = F && F[t.id], g = t.f - t.c;
+    return `<tr class="${n && i === 3 ? 'z4' : n && i === 16 ? 'z17' : ''} ${t.id === G.team ? 'me' : ''}"><td>${n ? i + 1 : ''}</td><td class="l">${esc(sn(t.id))}</td><td class="s">${t.p}</td><td class="dg">${g > 0 ? '+' : g < 0 ? '−' : ''}${Math.abs(g)}</td>${['title', 'top4', 'releg'].map(m => `<td>${x ? pct0(x[m]) : ''}</td>`).join('')}</tr>`; }).join('');
+  $('.key').hidden = !n;
+}
+function chart() {
+  const n = G.res.length, E = []; for (let i = 0; i <= n; i++) if (G.hist[i]) E.push([i, G.hist[i]]);
+  $('#evoc').hidden = !n; if (!n) return;
+  const bx = $('#evo'), w = bx.clientWidth, H = bx.clientHeight, m = {l: 44, r: 116, t: 10, b: 26}, x = i => m.l + i / 38 * (w - m.l - m.r), top1 = [.25, .5, 1].find(v => v >= 1.05 * Math.max(0, ...E.flatMap(e => e[1].slice(0, 3)))) || 1, y = p => m.t + (1 - p / top1) * (H - m.t - m.b);
+  let g = ''; [0, top1 / 2, top1].forEach(v => { g += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${y(v) + 5}" text-anchor="end">${nf0.format(v * 100)}%</text>`; });
+  g += `<text x="${m.l}" y="${H - 4}">Inicio</text><text x="${x(19)}" y="${H - 4}" text-anchor="middle">J19</text><text x="${x(38)}" y="${H - 4}" text-anchor="end">J38</text>`;
+  if (E.length) {
+    const ends = [['Campeón', 'var(--mt)'], ['Champions', 'var(--m4)'], ['Baja', 'var(--mr)']].map(([lab, col], i) => ({lab, col, i})).filter(s => E.some(e => e[1][s.i] >= .02)).map(s => {
+      const q = E.map(e => [x(e[0]), y(e[1][s.i])]), l = q[q.length - 1];
+      g += `<polyline fill="none" stroke="${s.col}" stroke-width="2.5" stroke-linejoin="round" points="${q.map(a => a.map(v => v.toFixed(1)).join(',')).join(' ')}"/><circle cx="${l[0]}" cy="${l[1]}" r="4" fill="${s.col}" stroke="var(--card)" stroke-width="2"/>`;
+      return {x: l[0], y: l[1], t: `${s.lab} ${over() ? pct(E[E.length - 1][1][s.i]) : pct0(E[E.length - 1][1][s.i])}`, c: s.col}; }).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 18);
+    const top = Math.max(0, (ends.length ? ends[ends.length - 1].y : 0) - (H - m.b)); ends.forEach(e => { g += `<text x="${e.x + 9}" y="${e.y - top + 5}" style="fill:var(--ink)">${esc(e.t)}</text>`; });
+  }
+  bx.querySelector('svg').innerHTML = g;
+}
+new ResizeObserver(() => { if (G && G.res.length) chart(); }).observe($('#evo'));
+function again() {
+  $('#re').hidden = over();
+  $('#re').innerHTML = asking ? '<p><b>Se borrará esta temporada.</b> ¿Seguro?</p><button type="button" class="bt" id="yes">Sí, empezar de nuevo</button><button type="button" class="lk" id="no">No, seguir</button>' : '<button type="button" class="bt" id="ask">Empezar de nuevo o cambiar de equipo</button>';
+  if (asking) { $('#yes').onclick = reset; $('#no').onclick = () => { asking = false; again(); $('#ask').focus(); }; }
+  else $('#ask').onclick = () => { if (!G.res.length) return reset(); asking = true; again(); $('#no').focus(); };
+}
+function reset() { G = null; full = null; ver++; edit = asking = false; store.set(null); render(); scrollTo(0, 0); }
+function render() {
+  $('#setup').hidden = !!G; $('#game').hidden = !G; head();
+  if (G) { playCard(); results(); chart(); table(); again(); }
+}
+
+/* ---------- empezar ---------- */
+const chosen = () => (document.querySelector('input[name=team]:checked') || {}).value;
+const label = () => { const t = chosen(); $('#start').textContent = t ? `Empezar con ${el(t)}` : 'Empezar la temporada'; if (t) $('#need').textContent = ''; };
+$('#teams').onchange = label;
+$('#setup').onsubmit = ev => {
+  ev.preventDefault(); const t = chosen();
+  if (!t) { $('#need').textContent = 'Elige primero un equipo.'; $('#teams input').focus(); return; }
+  G = {season: T.season, sig: sig(), team: t, all: document.querySelector('input[name=mode]:checked').value === 'todos', seed: 1 + Math.floor(Math.random() * 1e6), res: [], hist: []};
+  view = 0; ver++; store.set(G); render(); next(); scrollTo(0, 0);
+};
+const sig = () => { let h = 7; T.rounds.forEach(j => j.forEach(m => { for (const c of m[0] + m[1]) h = (h * 31 + c.charCodeAt(0)) | 0; })); return h; };
+const valid = g => g && g.season === T.season && g.sig === sig() && NAME[g.team] && Array.isArray(g.hist) && Array.isArray(g.res) && g.res.length <= 38 && g.res.every(j => Array.isArray(j) && j.length === 10 && j.every(s => Array.isArray(s) && s.length === 2 && s.every(v => Number.isInteger(v) && v >= 0 && v <= MAXG)));
+
+fetch('../temporada.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  T = d; T.teams.forEach(t => NAME[t.id] = t.name); worker();
+  let fav = null; try { fav = localStorage.getItem('simuliga-equipo'); } catch (e) { /* sin almacenamiento */ }
+  $('#teams').innerHTML = [...T.teams].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(t => `<label class="pick"><input type="radio" name="team" value="${esc(t.id)}" ${t.id === fav ? 'checked' : ''}>${esc(sn(t.id))}</label>`).join('');
+  label();
+  const g = store.get(); if (valid(g)) { G = g; view = Math.max(0, G.res.length - 1); }
+  render(); next();
+}).catch(() => { $('#err').hidden = false; $('#err').textContent = 'No se ha podido cargar el calendario. Comprueba la conexión y vuelve a abrir la página.'; });
+}
+</script>
+</body>
+</html>

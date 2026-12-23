@@ -623,3 +623,53 @@ def test_portada_lleva_las_cifras_en_el_html(tmp_path):
     lider = max(d['teams'], key=lambda t: t['title'])
     assert f'gana la Liga en {int(100 * lider["title"] + .5)} de cada 100' in re.search(r'id="lead">([^<]*)', s).group(1)
     assert f'{d["matches_played"]} partidos jugados, {d["matches_left"]} por jugar · 100.000 simulaciones' in re.search(r'id="meta">([^<]*)', s).group(1)
+
+
+def test_temporada_desde_cero(tmp_path):
+    # «Tu temporada»: calendario completo, ascendidos con el nivel de los más flojos y el navegador da lo mismo que Python.
+    import temporada, sources
+    path = os.path.join(ROOT, 'site', 'temporada.json')
+    T = json.load(open(path, encoding='utf-8'))
+    ms = [m for j in T['rounds'] for m in j]
+    ids = [t['id'] for t in T['teams']]
+    assert len(T['rounds']) == 38 and all(len(j) == 10 and len({t for m in j for t in m[:2]}) == 20 for j in T['rounds'])
+    assert len({(m[0], m[1]) for m in ms}) == 380 and all(sum(m[0] == t for m in ms) == 19 for t in ids)
+    code = f"""
+globalThis.self = globalThis; self.LigaSim = require({json.dumps(os.path.join(ROOT, 'site', 'sim.js'))}); require({json.dumps(os.path.join(ROOT, 'site', 'tu-temporada', 'calculo.js'))});
+const T = require({json.dumps(path)}), h = T.rounds.map(j => j.map(() => [1, 0]));
+const cero = self.calculaTemporada(T, [], 10000, 3), fin = self.calculaTemporada(T, h, 10000, 3);
+console.log(JSON.stringify([cero, fin]));
+"""
+    cero, fin = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+    r = simulate_season(ids, [], [(m[0], m[1]) for m in ms], [score_matrix(m[2], m[3], T['rho']) for m in ms], n_sims=10000, seed=5)
+    for i, t in enumerate(ids):
+        d = r['pos_dist'][i]
+        for k, v in (('title', d[0]), ('top4', d[:4].sum()), ('releg', d[17:].sum())):
+            assert abs(cero[t][k] - v) < 0.03, (t, k, cero[t][k], v)
+        assert abs(cero[t]['xpts'] - r['exp_pts'][i]) < 0.6
+        assert abs(fin[t]['xpts'] - 57) < 1e-9 and max(fin[t]['pos']) == 1  # sin partidos por jugar, el puesto es fijo
+    peores = sorted(ids, key=lambda t: cero[t]['xpts'])[:3]
+    assert sorted(peores) == T['promoted']  # sin datos suyos en Primera, parten como los más flojos
+
+    # solo se vuelve a escribir si cambia la temporada o el calendario, y nunca con un calendario a medias
+    cal = [(int(x['round'].split()[-1]), sources.canon(x['team1']), sources.canon(x['team2']))
+           for x in json.load(open(os.path.join(ROOT, 'data', 'es1_2026-27.json')))['matches']]
+    (tmp_path / 'temporada.json').write_text(json.dumps(T))
+    assert temporada.generate(cal, [], '2026-27', '2026-08-15', str(tmp_path)) is False
+    assert temporada.generate(cal[:-1], [], '2027-28', '2027-08-15', str(tmp_path)) is False
+    assert temporada.generate([(None, h, a) for _, h, a in cal], [], '2027-28', '2027-08-15', str(tmp_path)) is False
+    assert json.loads((tmp_path / 'temporada.json').read_text()) == T
+
+
+def test_temporada_desde_cero_en_el_sitemap(tmp_path):
+    import shutil
+    site = tmp_path / 'site'; (site / 'tu-temporada').mkdir(parents=True)
+    for f in ('index.html', 'temporada.json', 'tu-temporada/index.html', 'tu-temporada/calculo.js'):
+        shutil.copy(os.path.join(ROOT, 'site', *f.split('/')), site / f)
+    (site / 'data.json').write_text('{"season": "2027-28"}', encoding='utf-8')
+    subprocess.run([sys.executable, os.path.join(ROOT, 'pipeline', 'seo.py')], check=True, capture_output=True,
+                   env=dict(os.environ, SITE_DIR=str(site), SITE_URL='https://simuliga.es/'))
+    assert '<loc>https://simuliga.es/tu-temporada/</loc>' in (site / 'sitemap.xml').read_text()
+    assert '<title>Juega LaLiga 2027-28 desde cero' in (site / 'tu-temporada' / 'index.html').read_text(encoding='utf-8')
+    portada = (site / 'index.html').read_text(encoding='utf-8')
+    assert 'href="tu-temporada/"' in portada and 'id="ysel"' in portada

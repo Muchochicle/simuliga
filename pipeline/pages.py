@@ -191,13 +191,13 @@ def privacidad(site_dir, site_url=''):
     mail = (os.environ.get('CONTACTO') or 'hola@simuliga.es').strip()
     m = f'<a href="mailto:{e(mail)}">{e(mail)}</a>'
     body = f"""<h1>Privacidad</h1>
-<p style="color:var(--mut)">Última actualización: 10 de diciembre de 2026</p>
+<p style="color:var(--mut)">Última actualización: 23 de diciembre de 2026</p>
 <p>En resumen: para usar Simuliga no tienes que darnos ningún dato y la web no usa cookies. Solo guardamos tu correo si te apuntas a la newsletter, y lo borras cuando quieras.</p>
 <h2>Quién se ocupa de tus datos</h2>
 <p>{e(quien)}, responsable de simuliga.es. Para cualquier cosa sobre tus datos, escribe a {m}.</p>
 <h2>Cuando visitas la web</h2>
 <ul>
-<li><b>Sin cookies.</b> Si eliges «Tu equipo», el navegador lo recuerda en tu propio dispositivo (almacenamiento local) para enseñártelo la próxima vez. Ese dato no nos llega; puedes borrarlo desde los ajustes del navegador.</li>
+<li><b>Sin cookies.</b> Si eliges «Tu equipo», el navegador lo recuerda en tu propio dispositivo (almacenamiento local) para enseñártelo la próxima vez. Si juegas una temporada desde cero, tus resultados se guardan igual, en tu dispositivo. Nada de eso nos llega; puedes borrarlo desde los ajustes del navegador.</li>
 <li><b>Contador de visitas.</b> Usamos Cloudflare Web Analytics para saber cuántas personas leen cada página, desde qué país y de qué web vienen. No guarda nada en tu dispositivo y Cloudflare dice no usarlo para identificar ni seguir a nadie de una web a otra.</li>
 <li><b>Alojamiento.</b> La web está en GitHub Pages, que puede registrar la dirección IP de las visitas por seguridad.</li>
 </ul>

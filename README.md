@@ -9,7 +9,8 @@ Web en directo que juega el resto de LaLiga 100.000 veces con un modelo de goles
 - **En directo**: estado y marcador de cada partido. Mientras se juega, las cifras oficiales quedan congeladas, pero la web calcula con el marcador y el minuto quién gana el partido y cómo quedaría la Liga si sigue así. Al acabar, se recalcula todo.
 - **Lo que está en juego**: antes de cada partido se calcula cómo quedaría la Liga si gana el local, si hay empate o si gana el visitante. Durante el partido se resalta el escenario del marcador actual.
 - **Lo que cambió**: tras cada resultado, la web enseña qué probabilidades se han movido más.
-- **¿Y si…?**: cualquiera puede fijar resultados y volver a jugar la Liga en su navegador.
+- **¿Y si…?**: cualquiera puede fijar resultados y volver a jugar la Liga en su navegador. Con el desplegable se elige un equipo y salen todos los partidos que le quedan.
+- **Desde cero** (`site/tu-temporada/`): se elige equipo y se juega la temporada desde la jornada 1, poniendo solo los resultados de ese equipo o los de todos (lo que se deja en blanco lo juega la simulación). Tras cada jornada el navegador simula 10.000 veces lo que falta. El nivel de los equipos es el que daba el modelo antes de la jornada 1 y no cambia con los resultados que se ponen. La partida se guarda en el dispositivo.
 - **Tu equipo**: cada club tiene su vista (`#equipo-bet`, `#equipo-rma`…) con su distribución de puestos, su evolución, el calendario que le queda y su dificultad.
 - **Para compartir**: con cada actualización se generan cuatro imágenes verticales para redes, un texto para cada una y un resumen para la newsletter (`site/share/`).
 - **Transparencia**: la web publica su fiabilidad frente a las casas de apuestas, incluidos sus fallos, y un registro de cómo va acertando esta temporada (`site/predictions.json`): cada pronóstico se guarda antes del partido.
@@ -30,6 +31,7 @@ pipeline/share.py      Imágenes y textos para redes -> site/share/ (lo llama bu
 pipeline/pages.py      Páginas estáticas por equipo -> site/equipo/ (lo llama build.py)
 pipeline/partidos.py   Páginas estáticas por partido -> site/partido/ (lo llama build.py)
 pipeline/temas.py      Páginas «¿Quién gana / va a la Champions / baja?» -> site/quien-*/ (lo llama build.py)
+pipeline/temporada.py  Calendario completo y nivel de cada equipo antes de la jornada 1 -> site/temporada.json (lo llama build.py)
 pipeline/newsletter.py Correo semanal con Brevo (lo lanza el vigilante los martes)
 pipeline/ledger.py     Registro de pronósticos; --backfill reconstruye los partidos ya jugados
 pipeline/social.py     Publica una imagen o un texto (la previa del día, el miércoles y el jueves) en Telegram, Bluesky y/o X (si hay secretos)
@@ -46,6 +48,7 @@ docs/PLAN.md           Plan de lanzamiento, contenidos, costes, ingresos y lista
 docs/LANZAMIENTO.md    Textos listos para las redes, respuestas a críticas, guion de vídeo y primera newsletter
 scripts/poner-en-marcha.sh  Sube el proyecto a GitHub y activa la web de una vez
 site/index.html        La web (sin dependencias)
+site/tu-temporada/     LaLiga desde cero: la página y su cálculo en segundo plano
 site/sim.js            El mismo motor en JavaScript (¿Y si…? y demo del directo)
 .github/workflows/directo.yml   La automatización
 .github/workflows/pruebas.yml   Ejecuta las pruebas cada vez que cambia el código

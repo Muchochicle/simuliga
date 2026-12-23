@@ -88,9 +88,10 @@ class DixonColes:
         self.xg_weight = xg_weight  # peso del xG frente a los goles (0 = solo goles)
         self.sharpen = sharpen  # >1 amplía las diferencias de fuerza (corrige la contracción por ridge/decay)
 
-    def fit(self, matches: list[dict], as_of: str, season_start: str | None = None):
+    def fit(self, matches: list[dict], as_of: str, season_start: str | None = None, season_teams=None):
         """Ajusta con partidos anteriores a `as_of`. `season_start` sirve para
-        detectar recién ascendidos (sin partidos de Primera en la temporada previa)."""
+        detectar recién ascendidos (sin partidos de Primera en la temporada previa).
+        `season_teams`: los equipos de la temporada, para reconocer a los ascendidos aunque aún no hayan jugado."""
         t_now = days(as_of)
         ms = [m for m in matches if days(m["date"]) < t_now]
         teams = sorted({m["home"] for m in ms} | {m["away"] for m in ms})
@@ -121,7 +122,7 @@ class DixonColes:
             prev = {m["home"] for m in matches if ss - 400 < days(m["date"]) < ss} | \
                    {m["away"] for m in matches if ss - 400 < days(m["date"]) < ss}
             cur = {m["home"] for m in ms if days(m["date"]) >= ss} | {m["away"] for m in ms if days(m["date"]) >= ss}
-            promoted = [t for t in cur if t not in prev]
+            promoted = [t for t in (season_teams or cur) if t not in prev]
             if promoted and prev:
                 a = res.x[3:3 + n]; d = res.x[3 + n:]
                 estab = [idx[t] for t in prev if t in idx]
@@ -129,13 +130,17 @@ class DixonColes:
                 bottom = np.array(estab)[np.argsort(strength)[:3]]
                 pa, pd = a[bottom].mean(), d[bottom].mean()
                 for t in promoted:
-                    self.prior_a[idx[t]] = pa; self.prior_d[idx[t]] = pd
+                    if t in idx:
+                        self.prior_a[idx[t]] = pa; self.prior_d[idx[t]] = pd
                 res = minimize(self._nll, res.x, jac=True, method="L-BFGS-B",
                                bounds=[(None, None), (None, None), (-0.3, 0.3)] + [(None, None)] * (2 * n))
             self.promoted = promoted
         p = res.x
         self.mu, self.home, self.rho = p[0], p[1], p[2]
         self.att = dict(zip(teams, p[3:3 + n])); self.dfn = dict(zip(teams, p[3 + n:]))
+        if season_teams and getattr(self, 'promoted', None) and prev:  # ascendidos sin un solo partido en los datos
+            for t in self.promoted:
+                self.att.setdefault(t, pa); self.dfn.setdefault(t, pd)
         self.success = res.success
         return self
 
