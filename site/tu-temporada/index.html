@@ -253,20 +253,22 @@ function standings() {
 /* ---------- casillas de goles ---------- */
 const PM = {m: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
   p: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M7 2v10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'};
-const box = (k, s, id, v) => `<input inputmode="numeric" autocomplete="off" maxlength="1" data-k="${k}" data-s="${s}" value="${v == null ? '' : v}" aria-label="Goles ${esc(del(id))}">`;
+const box = (k, s, id, v) => `<input inputmode="numeric" autocomplete="off" data-k="${k}" data-s="${s}" value="${v == null ? '' : v}" aria-label="Goles ${esc(del(id))}">`;
 const bigMatch = (m, k, v) => `<div class="big">${[0, 1].map(s => `<div class="side ${m[s] === G.team ? 'me' : ''}"><b>${esc(nm(m[s]))}</b><div class="stp"><button type="button" data-d="-1" aria-label="Un gol menos ${esc(del(m[s]))}">${PM.m}</button>${box(k, s, m[s], v && v[s])}<button type="button" data-d="1" aria-label="Un gol más ${esc(del(m[s]))}">${PM.p}</button></div></div>`).join('')}</div>`;
 const miniMatch = (m, k, v) => `<div class="mini"><span>${esc(sn(m[0]))}</span>${box(k, 0, m[0], v && v[0])}${box(k, 1, m[1], v && v[1])}<span>${esc(sn(m[1]))}</span></div>`;
 function read(root, r) { // lo escrito en las casillas; null = en blanco
   const out = T.rounds[r].map(() => null);
-  root.querySelectorAll('input[data-k]').forEach(i => { if (i.value !== '') { const k = +i.dataset.k; (out[k] = out[k] || [0, 0])[+i.dataset.s] = +i.value; } });
-  return out;
+  root.querySelectorAll('input[data-k]').forEach(i => { if (i.value !== '') { const k = +i.dataset.k; (out[k] = out[k] || [null, null])[+i.dataset.s] = +i.value; } });
+  return out.map(v => v && v[0] != null && v[1] != null ? v : null); // si se borra una de las dos casillas, cuenta como en blanco
 }
 /* al poner los goles de uno, el otro pasa de vacío a 0; al escribir una cifra se salta a la casilla siguiente */
 const pair = i => i.closest('section').querySelector(`input[data-k="${i.dataset.k}"][data-s="${1 - i.dataset.s}"]`);
 document.addEventListener('focusin', ev => { if (ev.target.matches('input[data-k]')) ev.target.select(); });
 document.addEventListener('input', ev => {
   const i = ev.target; if (!i.matches('input[data-k]')) return;
-  i.value = i.value.replace(/\D/g, '').slice(-1); if (i.value === '') return;
+  // manda la cifra recién escrita, esté donde esté el cursor: al pulsar en una casilla con un 0 el texto deja de estar seleccionado
+  const d = (ev.data || '').replace(/\D/g, '').slice(-1); i.value = d || i.value.replace(/\D/g, '').slice(-1);
+  if (i.value === '' || (ev.data && !d)) return;
   const o = pair(i); if (o.value === '') o.value = '0';
   const all = [...i.closest('section').querySelectorAll('input[data-k]')], n = all[all.indexOf(i) + 1];
   if (n) n.focus(); else i.blur();

@@ -717,3 +717,5 @@ def test_temporada_desde_cero_en_el_sitemap(tmp_path):
     assert '<title>Juega LaLiga 2027-28 desde cero' in (site / 'tu-temporada' / 'index.html').read_text(encoding='utf-8')
     portada = (site / 'index.html').read_text(encoding='utf-8')
     assert 'href="tu-temporada/"' in portada and 'id="ysel"' in portada
+    # con un tope de un carácter no se podía cambiar el 0 que se pone solo al visitante (23/12/2026)
+    assert 'maxlength' not in (site / 'tu-temporada' / 'index.html').read_text(encoding='utf-8')
