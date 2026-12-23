@@ -154,8 +154,8 @@ footer{color:var(--mut);font-size:14px;max-width:1132px;margin:0 auto;padding:0 
   <form class="card setup" id="setup" hidden>
     <fieldset><legend>Elige tu equipo</legend><div class="teams" id="teams"></div></fieldset>
     <fieldset><legend>¿Qué resultados pones tú?</legend><div class="modes">
-      <label class="mode"><input type="radio" name="mode" value="mio" checked><i aria-hidden="true"></i><span><b>Solo los de mi equipo</b><span>Un partido por jornada. Los demás los juega la simulación.</span></span></label>
-      <label class="mode"><input type="radio" name="mode" value="todos"><i aria-hidden="true"></i><span><b>Los de todos los equipos</b><span>Diez por jornada. Los que dejes en blanco los juega la simulación.</span></span></label>
+      <label class="mode"><input type="radio" name="mode" value="mio" checked><i aria-hidden="true"></i><span><b>Solo los de mi equipo</b><span>Un partido por jornada. Los demás los pone la simulación.</span></span></label>
+      <label class="mode"><input type="radio" name="mode" value="todos"><i aria-hidden="true"></i><span><b>Los de todos los equipos</b><span>Diez por jornada. Los que dejes en blanco los pone la simulación.</span></span></label>
     </div></fieldset>
     <div><button class="go" id="start">Empezar la temporada</button><p class="sm" id="need" role="alert" style="text-align:center;margin-top:8px;font-weight:600"></p></div>
   </form>
@@ -175,6 +175,7 @@ footer{color:var(--mut);font-size:14px;max-width:1132px;margin:0 auto;padding:0 
   <section class="card how">
     <h2>Cómo se calcula</h2>
     <p>Todos empiezan con cero puntos y con el nivel que les daba el modelo antes de la jornada 1, sacado de las temporadas anteriores. A los recién ascendidos se les supone el nivel de los equipos más flojos.</p>
+    <p>Los partidos que no pones tú salen de una temporada normal: tu navegador juega 1.000 temporadas enteras y se queda con la que más se acerca a lo que el modelo espera de cada equipo. Puede haber sorpresas en un partido suelto, pero la clasificación tiene sentido. Si empiezas otra temporada, los resultados cambian.</p>
     <p>Tras cada jornada, tu navegador juega 10.000 veces los partidos que faltan y cuenta en cuántas tu equipo gana la Liga, entra en Champions o baja. Tus resultados cambian los puntos y la clasificación, pero no el nivel de los equipos.</p>
     <p>La temporada se guarda en este dispositivo: puedes cerrar la página y seguir otro día.</p>
   </section>
@@ -183,7 +184,7 @@ footer{color:var(--mut);font-size:14px;max-width:1132px;margin:0 auto;padding:0 
 <footer>Simuliga: LaLiga simulada con un modelo de goles y goles esperados (xG). Probabilidades informativas, no recomendaciones de apuesta. <a href="../privacidad/">Privacidad</a> · Contacto: <a href="mailto:hola@simuliga.es">hola@simuliga.es</a><br><small>Football data provided by the <a href="https://www.football-data.org" rel="noopener">Football-Data.org</a> API · xG: Understat</small></footer>
 
 <script src="../sim.js"></script>
-<script src="calculo.js"></script>
+<script src="calculo.js?2"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -208,7 +209,7 @@ const pts = n => n + (n === 1 ? ' punto' : ' puntos');
 /* ---------- cálculo en segundo plano ---------- */
 let W = null, busy = null, ver = 0;
 function worker() {
-  try { W = new Worker('calculo.js'); W.postMessage({datos: T}); W.onmessage = ev => done(ev.data.id, ev.data.out); W.onerror = () => { W = null; const b = busy; busy = null; if (b) next(); }; }
+  try { W = new Worker('calculo.js?2'); W.postMessage({datos: T}); W.onmessage = ev => done(ev.data.id, ev.data.out); W.onerror = () => { W = null; const b = busy; busy = null; if (b) next(); }; }
   catch (e) { W = null; }
 }
 function next() { // primero la jornada actual, luego la anterior (para «antes…») y después lo que falte de la gráfica
@@ -229,11 +230,9 @@ function done(id, out) {
 const changed = from => { ver++; G.hist.length = Math.min(G.hist.length, from); store.set(G); render(); next(); };
 
 /* ---------- partidos ---------- */
-function draw(m) { // un marcador al azar con las probabilidades del modelo
-  const M = LigaSim.scoreMatrix(m[2], m[3], T.rho); let u = Math.random(), i = 0;
-  for (; i < M.length - 1; i++) { u -= M[i]; if (u < 0) break; }
-  return [Math.min(MAXG, Math.floor(i / 11)), Math.min(MAXG, i % 11)];
-}
+/* lo que se deja en blanco sale de una temporada normal según el modelo, siempre la misma mientras dure la partida */
+let tip = null;
+const blank = r => (tip && tip.seed === G.seed ? tip : tip = {seed: G.seed, res: temporadaTipica(T, G.seed, 1000)}).res[r];
 const odds = m => { const M = LigaSim.scoreMatrix(m[2], m[3], T.rho), p = [0, 0, 0]; for (let i = 0; i < M.length; i++) { const a = Math.floor(i / 11), b = i % 11; p[a > b ? 0 : a === b ? 1 : 2] += M[i]; } return p; };
 const mine = r => T.rounds[r].findIndex(m => m[0] === G.team || m[1] === G.team);
 function standings() {
@@ -281,7 +280,7 @@ document.addEventListener('click', ev => {
 /* ---------- jugar ---------- */
 function play(toEnd) {
   const r0 = G.res.length; G.back = toEnd && r0 < 37 ? r0 : null; let typed = read($('#playc'), r0);
-  do { const r = G.res.length; G.res.push(T.rounds[r].map((m, k) => typed[k] || draw(m))); typed = []; } while (toEnd && !over());
+  do { const r = G.res.length; G.res.push(blank(r).map((v, k) => typed[k] || [...v])); typed = []; } while (toEnd && !over());
   view = G.res.length - 1; edit = false; changed(r0 + 1);
   const f = $('#figs').getBoundingClientRect(); // si las cifras han quedado fuera de la pantalla, se vuelve a ellas
   if (f.top < 0) scrollTo({top: scrollY + f.top - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
@@ -315,7 +314,7 @@ function playCard() {
   c.innerHTML = `<div class="ph"><h2>Jornada ${r + 1} de 38</h2><span class="mut">${home ? 'En casa' : 'Fuera'}</span></div>${bigMatch(m, k)}`
     + `<p class="odds">Según el modelo, ${el(G.team)} gana en el ${nf0.format(100 * q[0])}&nbsp;% de los casos, empata en el ${nf0.format(100 * q[1])}&nbsp;% y pierde en el ${nf0.format(100 * q[2])}&nbsp;%.</p>`
     + (G.all ? `<div class="oth"><h3>Los otros nueve partidos</h3>${T.rounds[r].map((x, i) => i === k ? '' : miniMatch(x, i)).join('')}</div>` : '')
-    + `<div class="act"><button type="button" class="go" id="go" data-enter>Jugar la jornada ${r + 1}</button><p class="sm mut">${G.all ? 'Los que dejes en blanco los juega la simulación.' : 'Si lo dejas en blanco, lo juega la simulación.'}</p></div>`
+    + `<div class="act"><button type="button" class="go" id="go" data-enter>Jugar la jornada ${r + 1}</button><p class="sm mut">${G.all ? 'Los que dejes en blanco los pone la simulación, según el nivel de cada equipo.' : 'Si lo dejas en blanco, lo pone la simulación, según el nivel de los dos equipos.'}</p></div>`
     + `<div class="sw"><button type="button" class="lk" id="swm">${G.all ? `Poner solo los ${esc(del(G.team))}` : 'Poner también los demás partidos'}</button><button type="button" class="lk" id="rest">Simular lo que queda</button></div>`;
   $('#go').onclick = () => play(false); $('#rest').onclick = () => play(true);
   $('#swm').onclick = () => { const keep = read(c, r); G.all = !G.all; store.set(G); playCard(); c.querySelectorAll('input[data-k]').forEach(i => { const v = keep[+i.dataset.k]; if (v) i.value = v[+i.dataset.s]; }); };

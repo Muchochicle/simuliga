@@ -673,6 +673,38 @@ console.log(JSON.stringify([cero, fin]));
     assert json.loads((tmp_path / 'temporada.json').read_text()) == T
 
 
+def test_temporada_tipica():
+    # Los partidos que se dejan en blanco salen de una temporada normal: nada de Barça hundido o Betis campeón por azar.
+    code = f"""
+globalThis.self = globalThis; self.LigaSim = require({json.dumps(os.path.join(ROOT, 'site', 'sim.js'))}); require({json.dumps(os.path.join(ROOT, 'site', 'tu-temporada', 'calculo.js'))});
+const T = require({json.dumps(os.path.join(ROOT, 'site', 'temporada.json'))}), out = [];
+for (let s = 1; s <= 60; s++) out.push(self.temporadaTipica(T, s, 1000));
+console.log(JSON.stringify([out, self.temporadaTipica(T, 7, 1000), self.calculaTemporada(T, [], 10000, 3)]));
+"""
+    out, otra, cifras = json.loads(subprocess.run(['node', '-e', code], capture_output=True, text=True, check=True).stdout)
+    T = json.load(open(os.path.join(ROOT, 'site', 'temporada.json'), encoding='utf-8'))
+    ids = [t['id'] for t in T['teams']]
+    assert otra == out[6] and len({json.dumps(x) for x in out}) == 60  # misma semilla, misma temporada; otra semilla, otra
+    suma, empates = dict.fromkeys(ids, 0), 0
+    for temp in out:
+        assert len(temp) == 38 and all(len(j) == 10 and all(0 <= g <= 9 for m in j for g in m) for j in temp)
+        pts = dict.fromkeys(ids, 0)
+        for r, (cal, res) in enumerate(zip(T['rounds'], temp)):
+            for m, (x, y) in zip(cal, res):
+                empates += x == y
+                pts[m[0]] += 3 if x > y else x == y
+                pts[m[1]] += 3 if y > x else x == y
+            if r == 9:  # a las diez jornadas ya no hay disparates
+                assert sum(v > pts['BAR'] for v in pts.values()) < 10
+        orden = sorted(ids, key=lambda t: -pts[t])
+        fuertes = sorted(ids, key=lambda t: -cifras[t]['xpts'])
+        assert set(fuertes[:2]) <= set(orden[:5]) and orden[0] in fuertes[:4], orden
+        for t in ids:
+            suma[t] += pts[t] / 60
+    assert 0.20 < empates / (60 * 380) < 0.28  # los resultados sueltos siguen siendo los del modelo
+    assert all(abs(suma[t] - cifras[t]['xpts']) < 3 for t in ids)
+
+
 def test_temporada_desde_cero_en_el_sitemap(tmp_path):
     import shutil
     site = tmp_path / 'site'; (site / 'tu-temporada').mkdir(parents=True)
