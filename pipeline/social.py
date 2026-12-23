@@ -7,14 +7,15 @@ Solo publica en las redes cuyos secretos existan (si no hay ninguno, no hace nad
                                    app de X (console.x.com, pago por uso) con permiso de lectura y escritura.
                                    En X no se ponen enlaces: un post con enlace cuesta unas 13 veces más.
   SITE_URL                         dirección de la web, para añadirla al texto
-Uso: python pipeline/social.py titulo            (titulo, champions, descenso, jornada, hoy, miercoles, puntos, equipo o clave)
-     Los cinco últimos son textos sin imagen. En Bluesky (y X) van en 280 caracteres como mucho (el enlace cuenta 23) y nunca
+Uso: python pipeline/social.py titulo            (titulo, champions, descenso, jornada, hoy, miercoles, puntos, equipo, clave o anuncio)
+     De «hoy» a «clave» son textos sin imagen. En Bluesky (y X) van en 280 caracteres como mucho (el enlace cuenta 23) y nunca
      enlazan a /partido/; Telegram lleva el texto largo:
      «hoy»      los partidos del día, sus probabilidades y lo que más está en juego; enlaza a la pregunta que más se juega.
      «miercoles» un miércoles «puntos» y el siguiente «equipo» (se pueden lanzar también por separado):
        «puntos»   ¿cuántos puntos hacen falta para salvarse y para entrar en Champions?
        «equipo»   el equipo de la semana (los 20 por orden alfabético): puesto y puntos finales más probables.
      «clave»    el partido que más se juega en los próximos 5 días, con qué pasa si cada equipo gana, empata o pierde.
+     «anuncio»  una novedad de la web: la imagen y los textos de pipeline/anuncio/. Solo se lanza a mano.
      python pipeline/social.py titulo --dry-run  (enseña lo que publicaría, sin publicar)
 """
 from __future__ import annotations
@@ -469,11 +470,13 @@ def red(nombre):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('which', choices=['titulo', 'champions', 'descenso', 'jornada', 'hoy', 'miercoles', 'puntos', 'equipo', 'clave'])
+    ap.add_argument('which', choices=['titulo', 'champions', 'descenso', 'jornada', 'hoy', 'miercoles', 'puntos', 'equipo', 'clave', 'anuncio'])
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
     if a.which in ('hoy', 'miercoles', 'puntos', 'equipo', 'clave'):
         return main_texto(a.which, a.dry_run)
+    if a.which == 'anuncio':
+        return main_anuncio(a.dry_run)
     idx = json.load(open(os.path.join(SHARE, 'index.json')))
     item = next((i for i in idx['items'] if i['file'] == f'{a.which}.png'), None)
     if not item:
@@ -506,6 +509,32 @@ def post_hoy(data, now=None, url=''):
     """(texto largo, texto corto, enlace) de «Hoy en LaLiga», o None si hoy no hay partidos."""
     text = hoy_text(data, now, url)
     return (text, hoy_corto(data, now, url), enlace_hoy(_hoy(data, now)[2], url)) if text else None
+
+
+def post_anuncio(url=''):
+    """(texto de Telegram, de Bluesky, de X, texto alternativo, enlace, imagen) de la novedad de pipeline/anuncio/."""
+    d = os.path.join(ROOT, 'pipeline', 'anuncio')
+    a = json.load(open(os.path.join(d, 'anuncio.json'), encoding='utf-8'))
+    link = url + a['enlace'] if url else ''
+    largo = '\n\n'.join(x for x in (a['largo'] + (f' {link}' if link else ''), a.get('cierre')) if x)
+    corto = '\n\n'.join(x for x in (a['corto'], link) if x)
+    return largo, corto, a['x'], a['alt'], link, open(os.path.join(d, 'anuncio.png'), 'rb').read()
+
+
+def main_anuncio(dry):
+    """Publica la novedad de pipeline/anuncio/ (imagen y texto) en las redes que toquen."""
+    url = (os.environ.get('SITE_URL') or '').rstrip('/') + '/' if os.environ.get('SITE_URL') else ''
+    largo, corto, x, alt, link, png = post_anuncio(url)
+    print(f'Imagen: {len(png) // 1024} KB\n\nTelegram ({len(largo)} caracteres):\n{largo}\n\n'
+          f'Bluesky ({len(corto)} caracteres):\n{corto}\n\nX ({x_len(x)} caracteres):\n{x}')
+    if dry:
+        return
+    if red('telegram'):
+        telegram(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], largo, png); print('Publicado en Telegram')
+    if red('bluesky'):
+        bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], corto, png, alt, link); print('Publicado en Bluesky')
+    if red('x'):  # sin enlace
+        x_post(x, png); print('Publicado en X')
 
 
 SIN = {'hoy': 'Hoy no hay partidos', 'puntos': 'Aún no hay datos de los puntos que hacen falta',

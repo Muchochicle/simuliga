@@ -257,6 +257,18 @@ def test_posts_de_miercoles_y_jueves():
     assert social.post_clave(d, dt.datetime(2026, 12, 10, 10, 7, tzinfo=U), url) is None  # aún no hay jornada a la vista
 
 
+def test_anuncio_cabe_en_cada_red():
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+    import social
+    largo, corto, x, alt, link, png = social.post_anuncio('https://simuliga.es/')
+    assert os.path.exists(os.path.join(ROOT, 'site', link.replace('https://simuliga.es/', ''), 'index.html'))
+    assert len(largo) <= 1024 and link in largo  # pie de foto de Telegram
+    assert len(corto) <= 300 and social.x_len(corto) <= 280 and corto.endswith(link)
+    assert social.x_len(x) <= 280 and 'http' not in x and 'simuliga.es' not in x  # en X, sin enlaces
+    assert alt and png[:4] == b'\x89PNG' and len(png) < 1_000_000  # límite de Bluesky
+    assert int.from_bytes(png[16:20], 'big') == 1080 and int.from_bytes(png[20:24], 'big') == 1350
+
+
 def test_post_hoy_en_laliga():
     sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
     import datetime as dt

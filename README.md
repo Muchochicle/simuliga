@@ -117,7 +117,7 @@ Calendario semanal (lo lanza el vigilante; hora UTC, en Madrid es una más en in
 
 Los textos de Bluesky caben en X (280 caracteres, el enlace cuenta 23) para copiarlos tal cual; Telegram lleva una versión más larga.
 
-Para probar sin publicar: `python pipeline/social.py titulo --dry-run` (o `hoy`, `puntos`, `equipo`, `clave`), `python pipeline/cronica.py --dry-run` y `python pipeline/avisos.py --dry-run`.
+Para probar sin publicar: `python pipeline/social.py titulo --dry-run` (o `hoy`, `puntos`, `equipo`, `clave`, `anuncio`), `python pipeline/cronica.py --dry-run` y `python pipeline/avisos.py --dry-run`.
 
 ## Contador de visitas y newsletter (opcional)
 
