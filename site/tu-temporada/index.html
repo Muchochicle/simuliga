@@ -313,7 +313,7 @@ function playCard() {
   if (over()) return finalCard(c);
   const k = mine(r), m = T.rounds[r][k], home = m[0] === G.team, p = odds(m), q = home ? p : [p[2], p[1], p[0]], riv = home ? m[1] : m[0];
   c.innerHTML = `<div class="ph"><h2>Jornada ${r + 1} de 38</h2><span class="mut">${home ? 'En casa' : 'Fuera'}</span></div>${bigMatch(m, k)}`
-    + `<p class="odds">Según el modelo, ${el(G.team)} gana en el ${nf0.format(100 * q[0])} % de los casos, empata en el ${nf0.format(100 * q[1])} % y pierde en el ${nf0.format(100 * q[2])} %.</p>`
+    + `<p class="odds">Según el modelo, ${el(G.team)} gana en el ${nf0.format(100 * q[0])}&nbsp;% de los casos, empata en el ${nf0.format(100 * q[1])}&nbsp;% y pierde en el ${nf0.format(100 * q[2])}&nbsp;%.</p>`
     + (G.all ? `<div class="oth"><h3>Los otros nueve partidos</h3>${T.rounds[r].map((x, i) => i === k ? '' : miniMatch(x, i)).join('')}</div>` : '')
     + `<div class="act"><button type="button" class="go" id="go" data-enter>Jugar la jornada ${r + 1}</button><p class="sm mut">${G.all ? 'Los que dejes en blanco los juega la simulación.' : 'Si lo dejas en blanco, lo juega la simulación.'}</p></div>`
     + `<div class="sw"><button type="button" class="lk" id="swm">${G.all ? `Poner solo los ${esc(del(G.team))}` : 'Poner también los demás partidos'}</button><button type="button" class="lk" id="rest">Simular lo que queda</button></div>`;
@@ -332,7 +332,7 @@ function finalCard(c) {
   if (h0 && hz) { const v = h0[hz[0]];
     t += ` Antes de la jornada 1, ${el(id)} ${hz[1]} en ${v < .001 ? 'menos del 0,1 %' : v > .999 ? 'más del 99,9 %' : `el ${nf1.format(100 * v)} %`} de las simulaciones.`; }
   const share = `He jugado LaLiga ${T.season} desde cero con ${el(id)}: acaba ${pos}.º con ${pts(me.p)}${what ? ' y ' + what : ''}. ¿Y tu equipo?`;
-  c.innerHTML = `<div class="fin"><h2>${esc(cap(el(id)))} ${what ? `${what}: ${pos}.º` : `acaba ${pos}.º`} con ${pts(me.p)}</h2><p>${esc(t)}</p><div class="btns"><button type="button" class="go" id="again">Empezar otra temporada</button><a class="xb" href="${esc(xIntent(share))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg>Compartir en X</a></div>${G.back != null ? `<div><button type="button" class="lk" id="back" style="padding:0">Volver a la jornada ${G.back + 1} y seguir a mano</button></div>` : ''}</div>`;
+  c.innerHTML = `<div class="fin"><h2>${esc(cap(el(id)))} ${what ? `${what}: ${pos}.º` : `acaba ${pos}.º`} con ${pts(me.p)}</h2><p>${esc(t.replace(/ %/g, '\u00a0%'))}</p><div class="btns"><button type="button" class="go" id="again">Empezar otra temporada</button><a class="xb" href="${esc(xIntent(share))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg>Compartir en X</a></div>${G.back != null ? `<div><button type="button" class="lk" id="back" style="padding:0">Volver a la jornada ${G.back + 1} y seguir a mano</button></div>` : ''}</div>`;
   $('#again').onclick = reset;
   if (G.back != null) $('#back').onclick = () => { const r = G.back; G.res.length = r; G.back = null; view = Math.max(0, r - 1); edit = false; changed(r + 1); };
 }
