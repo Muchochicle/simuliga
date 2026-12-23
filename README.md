@@ -1,8 +1,10 @@
 # Simuliga
 
+**La web: [simuliga.es](https://simuliga.es/)**
+
 Web en directo que juega el resto de LaLiga 100.000 veces con un modelo de goles y goles esperados (xG). Publica la probabilidad de cada equipo de ser campeón, entrar en el top 4 o descender. Durante la jornada marca los partidos que se están jugando, enseña lo que está en juego con cada resultado y vuelve a simular la temporada en cuanto termina cada partido.
 
-«Simuliga» es un nombre provisional.
+Páginas principales: [¿Quién gana la Liga?](https://simuliga.es/quien-gana-la-liga/) · [¿Quién va a la Champions?](https://simuliga.es/quien-va-a-la-champions/) · [¿Quién baja a Segunda?](https://simuliga.es/quien-baja-a-segunda/) · [Pronósticos de cada partido](https://simuliga.es/partido/) · [Probabilidades por equipo](https://simuliga.es/equipo/)
 
 ## Qué la diferencia
 
