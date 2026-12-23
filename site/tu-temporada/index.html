@@ -133,6 +133,8 @@ tr.z4 td{border-bottom:2px solid var(--m4)}tr.z17 td{border-bottom:2px solid var
 tr.me td{background:var(--soft)}tr.me td.l{font-weight:800}
 .key{margin-top:10px}
 @media(max-width:480px){.dg{display:none}}
+/* al acabar ya no hay probabilidades: puntos y diferencia de goles */
+.end .dg{display:table-cell}.end tr>:nth-child(n+5){display:none}
 .how{display:grid;gap:10px 32px}.how p{color:var(--mut);max-width:70ch}@media(min-width:900px){.how{grid-template-columns:repeat(3,minmax(0,1fr))}.how h2{grid-column:1/-1}}
 #re{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 footer{color:var(--mut);font-size:14px;max-width:1132px;margin:0 auto;padding:0 16px 32px}
@@ -354,7 +356,7 @@ $('#rnext').onclick = () => { view++; edit = false; results(); };
 function table() {
   const n = G.res.length, F = full && full.out, L = n ? standings() : T.teams.map(t => ({id: t.id, p: 0, f: 0, c: 0})).sort((a, b) => F ? F[b.id].xpts - F[a.id].xpts : nm(a.id).localeCompare(nm(b.id), 'es'));
   $('#tt').textContent = !n ? 'Todos los equipos, antes de empezar' : over() ? 'Clasificación final' : `Clasificación tras la jornada ${n}`;
-  $('#tb').parentElement.classList.toggle('wait', !full || full.v !== ver);
+  $('#tb').parentElement.classList.toggle('wait', !full || full.v !== ver); $('#tb').parentElement.classList.toggle('end', over());
   $('#tb').innerHTML = L.map((t, i) => { const x = F && F[t.id], g = t.f - t.c;
     return `<tr class="${n && i === 3 ? 'z4' : n && i === 16 ? 'z17' : ''} ${t.id === G.team ? 'me' : ''}"><td>${n ? i + 1 : ''}</td><td class="l">${esc(sn(t.id))}</td><td class="s">${t.p}</td><td class="dg">${g > 0 ? '+' : g < 0 ? '−' : ''}${Math.abs(g)}</td>${['title', 'top4', 'releg'].map(m => `<td>${x ? pct0(x[m]) : ''}</td>`).join('')}</tr>`; }).join('');
   $('.key').hidden = !n;
