@@ -284,6 +284,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 #o-title .bar b{background:var(--mt)}#o-top4 .bar b{background:var(--m4)}#o-rel .bar b{background:var(--mr)}
 @media(max-width:520px){.out{padding:14px}.orow{grid-template-columns:6.4em minmax(0,1fr) 3.9em 3.4em;gap:6px}}
 .dl{font-size:14px;color:var(--mut)}
+.ysf{margin:4px 0 8px}
+.ysf label{display:block;font-weight:600;margin-bottom:4px}
+.ysf select{font:inherit;font-size:16px;min-height:44px;width:100%;max-width:26em;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink)}
+.also{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 4px;font-size:14px;color:var(--mut)}
+.also[hidden]{display:none}
+.also button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--soft);color:var(--ink);font-size:14px}
+.also button:hover{border-color:var(--ink)}.also svg{flex:none}
+#mmore{min-height:44px;margin-top:12px;border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:0 14px;font-weight:600}
+#mmore:hover{border-color:var(--ink)}#mmore[hidden]{display:none}
+#o-tm{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--rule)}#o-tm[hidden]{display:none}
+#o-tm p{margin:4px 0 0}
 #status{color:var(--mut);font-size:14px;min-height:1.5em}
 #sbar{display:none}
 @media(max-width:820px){.ys{grid-template-columns:minmax(0,1fr)}.out{position:static}#sbar{display:block;position:sticky;bottom:0;z-index:5;margin-inline:-16px;padding:10px 16px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600}}
@@ -291,10 +302,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="band" id="ysi">
 <div class="wrap">
   <h2>Juega tú: cambia resultados y vuelve a simular la Liga</h2>
-  <p class="lede">Fija el resultado de un partido y el navegador simula 20.000 temporadas nuevas. La raya negra de cada barra marca la probabilidad de partida.</p>
+  <p class="lede">Fija el resultado de un partido y el navegador simula 20.000 temporadas nuevas. Elige un equipo para ver todos los partidos que le quedan. La raya negra de cada barra marca la probabilidad de partida.</p>
   <div class="ys">
-    <div><div class="presets" id="presets"></div><div id="mlist"></div><div id="sbar" aria-hidden="true"></div></div>
-    <aside class="out" aria-live="polite"><div id="status"></div><div id="shareysi" hidden style="margin-bottom:10px"><button type="button" id="ysilink" style="min-height:44px;border:1px solid var(--rule);background:var(--soft);border-radius:8px;padding:0 12px">Copiar enlace a este escenario</button> <button type="button" class="xb" id="ysix" style="vertical-align:middle;margin:4px 0"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg>Compartir en X</button> <span class="dl" id="ysimsg"></span></div><h3>Campeón</h3><div id="o-title"></div><h3>Top 4</h3><div id="o-top4"></div><h3>Descenso</h3><div id="o-rel"></div></aside>
+    <div><div class="presets" id="presets"></div><div class="ysf"><label for="ysel">¿Qué partidos quieres cambiar?</label><select id="ysel"></select></div><div class="also" id="also" hidden></div><div id="mlist"></div><button type="button" id="mmore" hidden></button><div id="sbar" aria-hidden="true"></div></div>
+    <aside class="out" aria-live="polite"><div id="status"></div><div id="shareysi" hidden style="margin-bottom:10px"><button type="button" id="ysilink" style="min-height:44px;border:1px solid var(--rule);background:var(--soft);border-radius:8px;padding:0 12px">Copiar enlace a este escenario</button> <button type="button" class="xb" id="ysix" style="vertical-align:middle;margin:4px 0"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg>Compartir en X</button> <span class="dl" id="ysimsg"></span></div><div id="o-tm" hidden></div><h3>Campeón</h3><div id="o-title"></div><h3>Top 4</h3><div id="o-top4"></div><h3>Descenso</h3><div id="o-rel"></div></aside>
   </div>
 </div>
 </section>
@@ -781,15 +792,40 @@ $('#pd').addEventListener('mouseleave', hideTip);
 
 /* ---------- ¿Y si…? ---------- */
 const forced = {}; let wlist = [], presets = [], wtimer = null;
+/* lista de partidos: la próxima jornada y los duelos clave o, con el desplegable, todos los que le quedan a un equipo */
+let ysTeam = '', ysAll = false; const YS_FIRST = 8, OL = {H: '1', D: 'X', A: '2'};
+function nextList() {
+  const L = D.fixtures.map((f, k) => ({...f, k})).filter(f => f.when);
+  (D.marquee || []).forEach(mq => { const [h, a] = mq.split('-'); const k = D.fixtures.findIndex(x => x.h === h && x.a === a); if (k >= 0) L.push({...D.fixtures[k], k}); });
+  return L;
+}
+function drawList() {
+  const N = D.names, all = ysTeam ? D.fixtures.map((f, k) => ({...f, k})).filter(f => f.h === ysTeam || f.a === ysTeam) : nextList();
+  wlist = ysTeam && !ysAll ? all.slice(0, YS_FIRST) : all;
+  const day = f => f.status === 'aplazado' ? 'aplazado, sin fecha' : f.when ? f.when : f.date ? fdate(f.date) : 'por fijar';
+  $('#mlist').innerHTML = wlist.map(f => `<div class="mrow"><div><b>${esc(N[f.h])} – ${esc(N[f.a])}</b><small>${f.when && !ysTeam ? esc(f.when) : 'Jornada ' + f.round + ' · ' + esc(day(f))} · modelo ${f.p.map(p => nf0.format(100 * p)).join(' / ')} %</small></div>
+    <div class="seg" role="group" aria-label="Resultado ${esc(N[f.h])} – ${esc(N[f.a])}" data-k="${f.k}">${['', 'H', 'D', 'A'].map(o => `<button type="button" id="b${f.k}${o || 'auto'}" data-o="${o}" aria-pressed="${o === ''}">${o ? OL[o] : 'Auto'}</button>`).join('')}</div></div>`).join('')
+    || '<p class="dl">A este equipo no le quedan partidos.</p>';
+  const more = all.length - wlist.length;
+  $('#mmore').hidden = !more; $('#mmore').textContent = more === 1 ? 'Ver el partido que falta' : `Ver los otros ${more} partidos`;
+  syncSeg();
+}
+/* resultados fijados que no se ven en la lista de ahora (de otro equipo o de un enlace compartido): se pueden quitar */
+function drawAlso() {
+  const seen = new Set(wlist.map(f => String(f.k))), ks = Object.keys(forced).filter(k => !seen.has(k) && D.fixtures[+k]);
+  $('#also').hidden = !ks.length;
+  $('#also').innerHTML = ks.length ? '<span>También has fijado:</span>' + ks.map(k => { const f = D.fixtures[+k], t = `${esc(nm(f.h))} – ${esc(nm(f.a))}: ${OL[forced[k]]}`;
+    return `<button type="button" data-k="${k}" aria-label="Quitar ${t}">${t}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`; }).join('') : '';
+}
 function whatIf() {
-  const N = D.names; P = LigaSim.prepare(D); Object.keys(forced).forEach(k => delete forced[k]);
-  wlist = D.fixtures.map((f, k) => ({...f, k})).filter(f => f.when);
-  (D.marquee || []).forEach(mq => { const [h, a] = mq.split('-'); const k = D.fixtures.findIndex(x => x.h === h && x.a === a); if (k >= 0) wlist.push({...D.fixtures[k], k}); });
-  const lbl = {H: '1', D: 'X', A: '2'};
-  $('#mlist').innerHTML = wlist.map(f => `<div class="mrow"><div><b>${esc(N[f.h])} – ${esc(N[f.a])}</b><small>${f.when ? esc(f.when) : 'Jornada ' + f.round + ' · ' + fdate(f.date)} · modelo ${f.p.map(p => nf0.format(100 * p)).join(' / ')} %</small></div>
-    <div class="seg" role="group" aria-label="Resultado ${esc(N[f.h])} – ${esc(N[f.a])}" data-k="${f.k}">${['', 'H', 'D', 'A'].map(o => `<button type="button" id="b${f.k}${o || 'auto'}" data-o="${o}" aria-pressed="${o === ''}">${o ? lbl[o] : 'Auto'}</button>`).join('')}</div></div>`).join('');
+  P = LigaSim.prepare(D); Object.keys(forced).forEach(k => delete forced[k]);
+  if (ysTeam && !D.names[ysTeam]) ysTeam = '';
+  $('#ysel').innerHTML = '<option value="">La próxima jornada y los duelos clave</option><optgroup label="Todos los partidos que le quedan a…">'
+    + [...D.teams].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('') + '</optgroup>';
+  $('#ysel').value = ysTeam;
+  drawList(); const wnext = nextList();
   const S1 = D.teams[0].id, S2 = D.teams[1].id;
-  const nx = wlist.find(f => f.when && (f.h === S1 || f.a === S1)), duel = D.fixtures.findIndex(f => (f.h === S1 && f.a === S2) || (f.h === S2 && f.a === S1));
+  const nx = wnext.find(f => f.when && (f.h === S1 || f.a === S1)), duel = D.fixtures.findIndex(f => (f.h === S1 && f.a === S2) || (f.h === S2 && f.a === S1));
   presets = [['Todo según el modelo', {}]];
   if (duel >= 0) presets.push([`El ${nm(S2)} gana al ${nm(S1)}`, {[duel]: D.fixtures[duel].h === S2 ? 'H' : 'A'}]);
   if (nx) presets.push([`El ${nm(S1)} empata contra el ${nm(nx.h === S1 ? nx.a : nx.h)}`, {[nx.k]: 'D'}]);
@@ -798,6 +834,9 @@ function whatIf() {
   runWhatIf();
 }
 $('#presets').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; Object.keys(forced).forEach(k => delete forced[k]); Object.assign(forced, presets[+b.dataset.i][1]); syncSeg(); runWhatIf(); };
+$('#ysel').onchange = ev => { ysTeam = ev.target.value; ysAll = false; drawList(); runWhatIf(); };
+$('#mmore').onclick = () => { const n = wlist.length; ysAll = true; drawList(); drawAlso(); const r = $('#mlist').children[n]; if (r) r.querySelector('button').focus({preventScroll: true}); };
+$('#also').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; delete forced[b.dataset.k]; syncSeg(); runWhatIf(); };
 $('#mlist').onclick = ev => { const b = ev.target.closest('.seg button'); if (!b) return; const k = b.parentElement.dataset.k; if (b.dataset.o) forced[k] = b.dataset.o; else delete forced[k]; syncSeg(); runWhatIf(); };
 /* escenario en la dirección: #ysi-rmabar1-mcfbarx (local, visitante y 1/x/2) */
 const OC = {H: '1', D: 'x', A: '2'}, CO = {'1': 'H', x: 'D', '2': 'A'}; let scenarioReady = false;
@@ -827,10 +866,20 @@ function renderWhatIf(res) {
   $('#o-title').innerHTML = rows(pick('title', 3, 0.001), 'title');
   $('#o-top4').innerHTML = rows(pick('top4', 6, 0.05).filter(id => base[id].top4 < 0.999 || (res && res[id].top4 < 0.999)), 'top4');
   $('#o-rel').innerHTML = rows(pick('releg', 6, 0.05), 'releg');
-  $('#sbar').textContent = 'Campeón: ' + pick('title', 3, 0.001).map(id => nm(id) + ' ' + pct(res ? res[id].title : base[id].title)).join(' · ');
+  // el equipo elegido en el desplegable va arriba, con sus tres cifras y sus puntos
+  const tm = ysTeam && base[ysTeam], MT = [['title', 'Campeón', '--mt'], ['top4', 'Top 4', '--m4'], ['releg', 'Descenso', '--mr']];
+  $('#o-tm').hidden = !tm;
+  if (tm) {
+    const x = res ? res[ysTeam] : tm;
+    $('#o-tm').innerHTML = `<h3>${esc(tm.name)}</h3>` + MT.map(([k, lab, c]) => { const b = tm[k], n = x[k], d = n - b;
+      return `<div class="orow"><span class="tm">${lab}</span><div class="bar"><b style="width:${(100 * n).toFixed(1)}%;background:var(${c})"></b><u style="left:calc(${(100 * b).toFixed(1)}% - 1px)"></u></div><span class="num">${pct(n)}</span><span class="num dl">${res && Math.abs(d) >= 0.001 ? pp(d) : ''}</span></div>`; }).join('')
+      + `<p class="dl">Acaba con ${nf0.format(x.xpts)} puntos de media${res && Math.round(x.xpts) !== Math.round(tm.xpts) ? ` (de partida, ${nf0.format(tm.xpts)})` : ''}.</p>`;
+    const big = MT.filter(([k]) => x[k] >= 0.001).map(([k, lab]) => lab.toLowerCase() + ' ' + pct(x[k]));
+    $('#sbar').textContent = `${nm(ysTeam)}: ${big.length ? big.join(' · ') : nf0.format(x.xpts) + ' puntos de media'}`;
+  } else $('#sbar').textContent = 'Campeón: ' + pick('title', 3, 0.001).map(id => nm(id) + ' ' + pct(res ? res[id].title : base[id].title)).join(' · ');
 }
 function runWhatIf() {
-  clearTimeout(wtimer); const n = Object.keys(forced).length;
+  clearTimeout(wtimer); drawAlso(); const n = Object.keys(forced).length;
   const sh = scenarioHash(); $('#shareysi').hidden = !sh; $('#ysimsg').textContent = '';
   if (scenarioReady) try { if (sh && !D.demo) history.replaceState(null, '', sh); else if (!sh && /^#ysi-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* sin historial */ }
   if (!n) { $('#status').textContent = `Probabilidades de partida (${nf0.format(D.n_sims)} temporadas).`; renderWhatIf(null); return; }
