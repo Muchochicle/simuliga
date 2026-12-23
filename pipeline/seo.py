@@ -31,6 +31,39 @@ try:
     s = re.sub(r'(<(?:title|h1 id="h1")>[^<]*?LaLiga )\d{4}-\d{2}', lambda m: m.group(1) + temp, s)
 except (OSError, ValueError, KeyError, TypeError):
     pass
+# Cifras del día en el propio HTML de la portada. La página las dibuja con JavaScript al abrirse, pero ChatGPT y otras IA
+# leen el HTML sin ejecutarlo y se encontraban la tabla vacía. El JavaScript lo sustituye todo nada más cargar data.json.
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from pages import fecha, FEM
+    D = json.load(open(os.path.join(SITE, 'data.json'), encoding='utf-8'))
+
+    def num(x, d=1):
+        return f'{x:.{d}f}'.replace('.', ',')
+
+    def corto(x):
+        return '0 %' if x <= 0 else '&lt;0,1 %' if x < 0.001 else '&gt;99,9 %' if 0.999 < x < 1 else num(100 * x) + ' %'
+
+    def fila(i, t):
+        k = max(range(len(t['pos'])), key=t['pos'].__getitem__)
+        celdas = [t['pj'], t['pts'], corto(t['title']), corto(t['top4']), corto(t['releg']),
+                  f'{num(t["xpts"])} <span class="rng">({t["p10"]}–{t["p90"]})</span>', num(t['xgf'], 2), num(t['xga'], 2)]
+        return (f'<tr><td class="l num">{i}</td><td class="l tm tmc">{html.escape(t["name"])}</td>'
+                + ''.join(f'<td class="num">{c}</td>' for c in celdas)
+                + f'<td class="l">Más probable: {k + 1}.º ({corto(t["pos"][k])})</td></tr>')
+
+    lider = max(D['teams'], key=lambda t: t['title'])
+    nombre = {'BAR': 'Barça', 'RMA': 'Madrid'}.get(lider['id'], lider['name'])  # como en la portada
+    lead = f'{"La" if lider["id"] in FEM else "El"} {html.escape(nombre)} gana la Liga en {int(100 * lider["title"] + .5)} de cada 100 temporadas simuladas'
+    meta = (f'Datos oficiales del {fecha(D["updated"])} · {D["matches_played"]} partidos jugados, {D["matches_left"]} por jugar · '
+            + f'{D["n_sims"]:,}'.replace(',', '.') + ' simulaciones')
+    filas = ''.join(fila(i, t) for i, t in enumerate(D['teams'], 1))
+except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    pass  # sin datos se queda como estaba
+else:
+    s = re.sub(r'(<p class="lead" id="lead">)[^<]*', lambda m: m.group(1) + lead, s)
+    s = re.sub(r'(<p class="meta" id="meta">)[^<]*', lambda m: m.group(1) + meta, s)
+    s = re.sub(r'(<tbody id="tb">).*?(</tbody>)', lambda m: m.group(1) + filas + m.group(2), s, flags=re.S)
 # Enlaces a la página de cada equipo en el pie de la portada, que es la página que más visita Google. Sin ellos,
 # las de equipo solo se encontraban desde /equipo/ y se quedaban en «Descubierta: actualmente sin indexar».
 try:

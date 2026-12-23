@@ -599,3 +599,27 @@ def test_titulo_de_la_portada_para_google(tmp_path):
     assert 110 <= len(re.search(r'<meta name="description" content="([^"]*)"', s).group(1)) <= 160
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S).group(1))
     assert ld['@type'] == 'WebSite' and ld['name'] == 'Simuliga' and ld['url'] == 'https://simuliga.es/'
+
+
+def test_portada_lleva_las_cifras_en_el_html(tmp_path):
+    # ChatGPT y otras IA leen la portada sin ejecutar JavaScript: la tabla, el titular y la fecha van ya en el HTML.
+    import re, shutil
+    d = json.load(open(os.path.join(ROOT, 'site', 'data.json')))
+    site = tmp_path / 'site'; site.mkdir()
+    for f in ('index.html', 'data.json'):
+        shutil.copy(os.path.join(ROOT, 'site', f), site / f)
+    env = dict(os.environ, SITE_DIR=str(site), SITE_URL='https://simuliga.es/')
+    vistas = []
+    for _ in range(2):  # dos veces: no se duplica
+        subprocess.run([sys.executable, os.path.join(ROOT, 'pipeline', 'seo.py')], env=env, check=True, capture_output=True)
+        vistas.append((site / 'index.html').read_text(encoding='utf-8'))
+    assert vistas[0] == vistas[1]
+    s = vistas[1]
+    filas = re.findall(r'<tr>.*?</tr>', re.search(r'<tbody id="tb">(.*?)</tbody>', s, re.S).group(1), re.S)
+    assert len(filas) == 20
+    columnas = len(re.findall(r'<th\b', re.search(r'<thead>(.*?)</thead><tbody id="tb">', s, re.S).group(1)))
+    for t, f in zip(d['teams'], filas):
+        assert t['name'] in f and f'<td class="num">{t["pts"]}</td>' in f and len(re.findall(r'<td\b', f)) == columnas
+    lider = max(d['teams'], key=lambda t: t['title'])
+    assert f'gana la Liga en {int(100 * lider["title"] + .5)} de cada 100' in re.search(r'id="lead">([^<]*)', s).group(1)
+    assert f'{d["matches_played"]} partidos jugados, {d["matches_left"]} por jugar · 100.000 simulaciones' in re.search(r'id="meta">([^<]*)', s).group(1)
