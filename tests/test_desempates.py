@@ -264,7 +264,7 @@ def test_anuncio_cabe_en_cada_red():
     assert os.path.exists(os.path.join(ROOT, 'site', link.replace('https://simuliga.es/', ''), 'index.html'))
     assert len(largo) <= 1024 and link in largo  # pie de foto de Telegram
     assert len(corto) <= 300 and social.x_len(corto) <= 280 and corto.endswith(link)
-    assert social.x_len(x) <= 280 and 'http' not in x and 'simuliga.es' not in x  # en X, sin enlaces
+    assert social.x_len(x) <= 280 and x.endswith(link)  # en X, el enlace al final: su vista previa hace de foto
     assert alt and png[:4] == b'\x89PNG' and len(png) < 1_000_000  # límite de Bluesky
     assert int.from_bytes(png[16:20], 'big') == 1080 and int.from_bytes(png[20:24], 'big') == 1350
 

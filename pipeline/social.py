@@ -533,8 +533,8 @@ def main_anuncio(dry):
         telegram(os.environ['TELEGRAM_TOKEN'], os.environ['TELEGRAM_CHAT'], largo, png); print('Publicado en Telegram')
     if red('bluesky'):
         bluesky(os.environ['BSKY_HANDLE'], os.environ['BSKY_APP_PASSWORD'], corto, png, alt, link); print('Publicado en Bluesky')
-    if red('x'):  # sin enlace
-        x_post(x, png); print('Publicado en X')
+    if red('x'):  # con enlace y sin imagen: así X enseña la vista previa de la página como una foto que se pulsa
+        x_post(x); print('Publicado en X')
 
 
 SIN = {'hoy': 'Hoy no hay partidos', 'puntos': 'Aún no hay datos de los puntos que hacen falta',
